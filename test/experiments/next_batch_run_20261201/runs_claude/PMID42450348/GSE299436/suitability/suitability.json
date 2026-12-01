@@ -1,0 +1,177 @@
+{
+  "case_id": "GSE299436",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "trt"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "raw counts",
+      "route": "DESeq2 / edgeR / limma-voom",
+      "required": {
+        "data_type": "raw counts",
+        "key": "bulk_rnaseq_counts",
+        "files": [
+          "gene x sample raw (or estimated) count matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID matching the matrix columns",
+          "group / condition per sample",
+          "subject or animal ID when samples are repeated",
+          "sex (for the sex check)",
+          "batch, lane or sequencing run when the paper used it"
+        ],
+        "route": "DESeq2 / edgeR / limma-voom"
+      },
+      "count_evidence": {
+        "verdict": "raw_counts_likely",
+        "reasons": [
+          "integers, unequal library sizes, Poisson-or-wider dispersion",
+          "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "trt"
+      ],
+      "levels": {
+        "trt": {
+          "ET": 8,
+          "SED": 8
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "not_required",
+      "blocking_terms": [],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_selection",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_source",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_strategy",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(trt)",
+        "rank": 2,
+        "full_rank": true,
+        "residual_df": 14,
+        "min_cell_size": 8
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 2,
+      "n_analyzable": 2,
+      "too_small": [],
+      "planned_analyzable": [
+        "trt_ET_vs_SED_age-Old"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "pass",
+      "summary": "Sex inference completed on 16 samples.",
+      "metadata_sex_column": "characteristics_ch1.2.Sex",
+      "predicted": {
+        "male": 16
+      },
+      "mismatched": [],
+      "uncertain": [],
+      "table": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\suitability\\aligned_matrix_sex_check.tsv",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "trt_ET_vs_SED_age-Old",
+      "kind": "simple",
+      "factor": "trt",
+      "test": "ET",
+      "reference": "SED",
+      "within": {
+        "age": "Old"
+      },
+      "cells": [
+        {
+          "cell": {
+            "age": "Old",
+            "trt": "ET"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "age": "Old",
+            "trt": "SED"
+          },
+          "n": 4
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "trt_ET_vs_SED_age-Young",
+      "kind": "simple",
+      "factor": "trt",
+      "test": "ET",
+      "reference": "SED",
+      "within": {
+        "age": "Young"
+      },
+      "cells": [
+        {
+          "cell": {
+            "age": "Young",
+            "trt": "ET"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "age": "Young",
+            "trt": "SED"
+          },
+          "n": 4
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42722330",
+  "request": "Analyze GSE319401 for PMID 42722330 (Exercise mitigates cardiac dysfunction post MI in ovariectomized mice via miR-21/Sox7-mediated suppression of cardiac fibroblast activation): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE319401",
+      "accession": "GSE319401",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC13744379.paper.md"],
+        "metadata": "GSE319401/GSE319401_metadata.csv",
+        "matrix": "GSE319401/GSE319401_counts_anno.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE319401"],
+            "assay": "bulk RNA-seq of whole heart, Illumina HiSeq 2500, HISAT2 to GRCm39, HTSeq-count counts, Cufflinks FPKM (S2.12.p1)",
+            "samples": "OVX female mice, all MI-3W, 2x2: AAV9-Empty vs AAV9-OE miR-21 x Control (sedentary) vs Swim; n = 6 per group (S3.6.p1, Fig. 6 legend, Protocol C S2.2.1.p4)",
+            "factors": {"aav": ["Empty", "OE miR-21"], "exercise": ["Control", "Swim"]},
+            "primary_estimand": "Effect of 3-week swim training on whole-heart gene expression in AAV9-Empty OVX mice 3 weeks post MI (AAV9-Empty+Swim+MI vs AAV9-Empty+Control+MI)",
+            "planned_contrasts": [
+              "MES vs MEC: AAV9-Empty+Swim vs AAV9-Empty+Control (swim effect; S3.6.p1, genes upregulated by swim)",
+              "MOS vs MES: AAV9-OE miR-21+Swim vs AAV9-Empty+Swim (miR-21 effect under swim; S3.6.p1)",
+              "deposited but not discussed in text: MOC vs MEC, MOS vs MOC (GEO supplementary DE tables)"
+            ],
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5, "inclusive": false, "source_locator": "S2.12.p1"},
+            "paper_method": "DESeq R package (Anders and Huber 2010, original DESeq), pairwise group comparisons (S2.12.p1)",
+            "paper_results": "16 genes up with swim (MES vs MEC) and down with miR-21 OE (MOS vs MES), incl. Sox7, Ccna2, Top2a, Mest (S3.6.p1, Fig. 6A). DEG totals are not stated in the text; the GEO supplementary DE tables give 1177 (MES vs MEC), 479 (MOS vs MES), 1167 (MOC vs MEC), 170 (MOS vs MOC) at p<0.05 & |log2FC|>0.5."
+          },
+          "reasoning": "S2.12.p1 gives method (DESeq), counts source (HTSeq) and threshold (p < 0.05 and |log2FC| > 0.5). S3.6.p1 defines the 4 groups and the two contrasts used in Fig. 6A. The exercise estimand is MES vs MEC; MOS vs MOC is the swim effect under miR-21 overexpression (secondary).",
+          "confidence": "high",
+          "locator": "S2.12.p1; S3.6.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S8.p1 names GSE319401", "GEO groups match the four S3.6.p1 groups exactly", "heart tissue, Mus musculus, HiSeq 2500, TruSeq stranded mRNA as in S2.12.p1"]},
+          "reasoning": "Data availability S8.p1 deposits RNA-seq under GSE319401; metadata group labels equal the paper's group names.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "title",
+          "patterns": {"grp": ["title", "^(MEC|MES|MOC|MOS)\\d+$"]},
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {"GSM9517368": "MOS2039 is in GEO metadata but absent from every deposited matrix (counts, FPKM and the authors' MOS DE tables use 5 MOS samples)"},
+          "reasoning": "Matrix columns equal metadata title (23/24). Title prefix encodes group: MEC = Empty+Control, MES = Empty+Swim, MOC = OE miR-21+Control, MOS = OE miR-21+Swim; verified against characteristics group column for all 24 rows. Authors' DE tables list the same sample sets.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq",
+          "final": {"source": "GSE319401_counts_anno.txt.gz", "paper_input": "HTSeq-count read counts (S2.12.p1)"},
+          "reasoning": "integer_fraction 1.0, max 646734, median 59; data_processing says counts and FPKM provided; a separate FPKM file exists, so this file is the HTSeq count matrix the paper analysed. Annotation columns (Dbxref, product, GO...) are non-numeric and dropped.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "MEC"},
+          "subject": null,
+          "organism": "Mouse",
+          "planned": ["grp_MES_vs_MEC", "grp_MOS_vs_MOC", "grp_MOS_vs_MES", "grp_MOC_vs_MEC"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "multi-group (2x2 coded as 4 groups), pairwise contrasts as in the paper",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "grp_MES_vs_MEC", "control": "MEC", "treatment": "MES", "role": "primary"},
+              {"name": "grp_MOS_vs_MOC", "control": "MOC", "treatment": "MOS", "role": "secondary"},
+              {"name": "grp_MOS_vs_MES", "control": "MES", "treatment": "MOS", "role": "secondary"},
+              {"name": "grp_MOC_vs_MEC", "control": "MEC", "treatment": "MOC", "role": "secondary"}
+            ]
+          },
+          "candidates": [
+            {"value": "factorial ~ aav * exercise with interaction", "reason_rejected": "paper reports pairwise group comparisons; interaction not part of its estimand (kept out; the joint 4-level model covers all pairwise comparisons exploratorily)"}
+          ],
+          "reasoning": "All animals are OVX + MI; exercise is the swim-vs-control factor. Primary exercise contrast holds AAV constant (Empty). MOS vs MOC is the exercise effect under miR-21 OE. MOS vs MES and MOC vs MEC are miR-21 contrasts (not exercise) kept as secondary because the paper's Fig. 6A uses MOS vs MES.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, one sample each; no batch or sex column (all female OVX). Sample number prefixes (13xx vs 20xx) hint at collection batches: MEC/MOC all 13xx, MES all 20xx, MOS mixed; this is recorded as a caveat (possible batch partly aligned with swim in the Empty arm) but no batch variable is documented, so no covariate is added.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq (R, original package) nbinomTest, pairwise fit",
+            "formula": "~ grp",
+            "paper_route": {"method": "DESeq (Anders & Huber 2010)", "status": "reproduced"},
+            "deviations": ["exploratory joint DESeq2 (pydeseq2) ~ grp on all 23 samples as a sensitivity check"]
+          },
+          "transform": null,
+          "reasoning": "S2.12.p1 names the DESeq package; the R DESeq 1.38 executor (engine deseq1) is installed. pairwise_fit refits size factors and dispersions on the two compared groups, matching the authors' per-comparison tables that contain only those samples.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S2.12.p1: p value < 0.05 and |log2FoldChange| > 0.5 (raw p, as stated). Audit rule BH padj < 0.05 reported separately.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "paper_aligned",
+            "caveats": [
+              "Paper text gives no DEG totals; paper_counts are from the authors' GEO supplementary DE tables at the paper threshold.",
+              "MOS2039 (GSM9517368) is absent from the deposited matrix; MOS n = 5.",
+              "Raw-p threshold without multiple-testing correction, as the paper states.",
+              "Sample ID ranges (MES 20xx vs MEC 13xx) suggest swim and sedentary Empty animals may have been processed at different times; undocumented, not modelled."
+            ]
+          },
+          "paper_counts": {
+            "grp_MES_vs_MEC/grp_MES_vs_MEC": 1177,
+            "grp_MOS_vs_MOC/grp_MOS_vs_MOC": 170,
+            "grp_MOS_vs_MES/grp_MOS_vs_MES": 479,
+            "grp_MOC_vs_MEC/grp_MOC_vs_MEC": 1167
+          },
+          "paper_genes": {
+            "grp_MES_vs_MEC/grp_MES_vs_MEC": ["Sox7", "Tspan2", "Ccna2", "Top2a", "Mest", "Vash1", "Cav1", "Nrp2", "Icam2", "Bcl6b", "Wif1", "Nes", "Nos2", "Ift122", "Igf2", "Lrtm1"],
+            "grp_MOS_vs_MES/grp_MOS_vs_MES": ["Sox7", "Tspan2", "Ccna2", "Top2a", "Mest", "Vash1", "Cav1", "Nrp2", "Icam2", "Bcl6b", "Wif1", "Nes", "Nos2", "Ift122", "Igf2", "Lrtm1"]
+          },
+          "reasoning": "Primary exercise contrast reproduced on the paper's method and threshold; expected: the 16 genes up in MES vs MEC and down in MOS vs MES.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "sample count", "paper": "n = 6 per group (Fig. 6 legend)", "data": "MOS has 5 samples in the matrix (MOS2039 missing)", "disposition": "executable_without_change"},
+        {"item": "DEG totals", "paper": "not stated in text", "data": "authors' GEO DE tables: 1177/479/1167/170", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "grp_MES_vs_MEC", "tool": "tools.r_de_tools:run_r_de", "role": "primary",
+         "args": {"engine": "deseq1", "design": "~ grp", "condition": "grp", "pairwise_fit": true, "levels": {"grp": ["MEC", "MES", "MOC", "MOS"]},
+                  "contrasts": [{"name": "grp_MES_vs_MEC", "factor": "grp", "test": "MES", "ref": "MEC"}], "label": "MES_vs_MEC"},
+         "reasoning": "Paper's exercise contrast with the paper's DESeq (v1) method."},
+        {"name": "grp_MOS_vs_MOC", "tool": "tools.r_de_tools:run_r_de", "role": "secondary",
+         "args": {"engine": "deseq1", "design": "~ grp", "condition": "grp", "pairwise_fit": true, "levels": {"grp": ["MEC", "MES", "MOC", "MOS"]},
+                  "contrasts": [{"name": "grp_MOS_vs_MOC", "factor": "grp", "test": "MOS", "ref": "MOC"}], "label": "MOS_vs_MOC"},
+         "reasoning": "Swim effect under miR-21 overexpression (authors deposited this table)."},
+        {"name": "grp_MOS_vs_MES", "tool": "tools.r_de_tools:run_r_de", "role": "secondary",
+         "args": {"engine": "deseq1", "design": "~ grp", "condition": "grp", "pairwise_fit": true, "levels": {"grp": ["MEC", "MES", "MOC", "MOS"]},
+                  "contrasts": [{"name": "grp_MOS_vs_MES", "factor": "grp", "test": "MOS", "ref": "MES"}], "label": "MOS_vs_MES"},
+         "reasoning": "miR-21 OE under swim; the paper's second Fig. 6A contrast."},
+        {"name": "grp_MOC_vs_MEC", "tool": "tools.r_de_tools:run_r_de", "role": "secondary",
+         "args": {"engine": "deseq1", "design": "~ grp", "condition": "grp", "pairwise_fit": true, "levels": {"grp": ["MEC", "MES", "MOC", "MOS"]},
+                  "contrasts": [{"name": "grp_MOC_vs_MEC", "factor": "grp", "test": "MOC", "ref": "MEC"}], "label": "MOC_vs_MEC"},
+         "reasoning": "miR-21 OE in sedentary mice (authors deposited this table)."},
+        {"name": "joint_deseq2", "tool": "tools.joint_contrasts:run_joint_deseq2", "role": "exploratory",
+         "args": {"comparisons": "all"},
+         "reasoning": "Sensitivity: one DESeq2 model on all 23 samples, every pairwise comparison."}
+      ],
+      "enrichment": []
+    }
+  ]
+}

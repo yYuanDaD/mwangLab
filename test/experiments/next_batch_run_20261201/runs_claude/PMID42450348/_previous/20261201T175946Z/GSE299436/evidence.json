@@ -1,0 +1,967 @@
+{
+  "schema_version": "1.0",
+  "run_id": "PMID42450348",
+  "subject_id": "GSE299436",
+  "created_at": "2026-12-01T12:58:25",
+  "finished_at": "2026-12-01T12:59:31",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC13362261.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\papers\\PMC13362261.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T12:58:25",
+      "sha256": null,
+      "attributes": {
+        "sha256": "de17e291dc470f2c9a266a911c7cd33d39470f02bece9f9b6e0fa0c22072416a",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE299436_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE299436\\GSE299436_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T12:58:25",
+      "sha256": null,
+      "attributes": {
+        "sha256": "f9519359d7c6f2a4f1bfabb4e121a01f0f003241ca355229c722f9186f2ad6d8",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "artifact",
+      "label": "GSE299436_raw_counts_all_samples.txt.gz",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE299436\\GSE299436_raw_counts_all_samples.txt.gz",
+      "locator": null,
+      "captured_at": "2026-12-01T12:58:25",
+      "sha256": null,
+      "attributes": {
+        "sha256": "897c63f2db91016fea48bb88527bd675dae92bd9aa0cb6403c070c1856a8b8bd",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE299436"
+        ],
+        "assay": "bulk RNA-seq, rat hippocampus, raw counts",
+        "primary_estimand": "Effect of 10-week exercise training vs sedentary in old (20-month) male F344 rat hippocampus; one of 13 primary discovery datasets, intervention-like class oriented toward exercise (TAB1; S4.1.p3)",
+        "sample_inclusion": "Old exercise (OE_1-4) vs old sedentary (OS_1-4), 4 vs 4 (TAB1); young samples not part of the paper's contrast",
+        "factors": {
+          "age": [
+            "Young (6 mo)",
+            "Old (20 mo)"
+          ],
+          "trt": [
+            "SED",
+            "ET"
+          ]
+        },
+        "planned_contrasts": [
+          "Old exercise vs old sedentary (TAB1; no per-dataset DEG count reported)"
+        ],
+        "paper_method": "DESeq2 ~ analysis_group; features with >=10 counts in >=2 samples (S4.3.p3); no covariates (S4.3.p4)",
+        "paper_threshold": {
+          "metric": "none",
+          "cutoff": null,
+          "effect_metric": null,
+          "effect_cutoff": null,
+          "source_locator": "S4.3.p3, S4.4.p3: dataset-level tables feed signed-z aggregation via nominal p; no per-dataset DEG threshold"
+        },
+        "paper_results": "No per-dataset DEG counts; cross-study M1 (19 genes, higher in intervention-like) / M2 (81 genes, lower) reciprocal modules (S2.2.p2)"
+      },
+      "reason": "TAB1 lists GSE299436 as Old exercise vs old sedentary, 4 vs 4, primary discovery (intervention-like). S4.3.p3: integer counts -> DESeq2 with analysis_group as only term, filter >=10 counts in >=2 samples. The paper uses the full DE table (nominal p, log2FC) for Stouffer aggregation and never states a per-dataset DEG threshold or count.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:25"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "matrix_file": "E:\\agent\\mwangLab_pdf\\data\\GSE299436\\GSE299436_raw_counts_all_samples.txt.gz",
+        "owned": true,
+        "checks": [
+          "TAB1 names GSE299436 rat hippocampus bulk counts",
+          "GEO: Rattus norvegicus hippocampus, 6 vs 20 months x exercise/sedentary, n=4 per group",
+          "matrix columns YE/OE/YS/OS_1-4 match GEO description 'Column name in processed file'"
+        ],
+        "accession": "GSE299436",
+        "metadata_file": "E:\\agent\\mwangLab_pdf\\data\\GSE299436\\GSE299436_metadata.csv"
+      },
+      "reason": "Paper table and GEO series agree on species, tissue, groups and 4-per-group size.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:25"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact:key",
+        "n_aligned": 16,
+        "n_metadata": 16,
+        "coverage": 1.0,
+        "unmatched_matrix_columns": [],
+        "unmatched_metadata_samples": [],
+        "excluded_samples": {},
+        "derived_columns": {
+          "source": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\aligned_metadata.csv",
+          "columns": {
+            "age": {
+              "alias_of": "characteristics_ch1.3.age",
+              "recode": {
+                "6 months": "Young",
+                "20 months": "Old"
+              }
+            },
+            "trt": {
+              "alias_of": "characteristics_ch1.5.treatment",
+              "recode": {
+                "exercise training": "ET",
+                "sedentary": "SED"
+              }
+            }
+          },
+          "output": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\design_metadata.csv",
+          "sha256": "eaa42d3b8b4a5da5250a92ab0462d54b54020de7d352ce6ff6e2806c08104beb",
+          "levels": {
+            "age": {
+              "Young": 8,
+              "Old": 8
+            },
+            "trt": {
+              "ET": 8,
+              "SED": 8
+            }
+          }
+        }
+      },
+      "reason": "Exact match of matrix column names to the processed-file column name stated in GEO description; age and treatment from characteristics.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0003",
+        "SRC-0002",
+        "ART-0003",
+        "ART-0004",
+        "ART-0005"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:25"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "source": "GSE299436_raw_counts_all_samples.txt.gz",
+        "paper_input": "integer-like count matrix (S4.3.p3)",
+        "matrix_type": "raw counts",
+        "recommended_method": "DESeq2",
+        "profile": {
+          "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\aligned_matrix.csv",
+          "sha256": "cde1d59c4b1424d34e78105b0473cadb3263793053c68fbcc3ce522838d63265",
+          "n_features": 32754,
+          "n_samples": 16,
+          "annotation_columns_dropped": [],
+          "duplicated_feature_ids": 0,
+          "missing_values": 0,
+          "negative_values": 0,
+          "negative_fraction": 0.0,
+          "min": 0.0,
+          "max": 352151.0,
+          "median": 3.0,
+          "integer_fraction": 1.0,
+          "candidates": [
+            "raw_counts (confirm against provenance: normalized integers and rounded estimated counts look the same)"
+          ],
+          "count_evidence": {
+            "n_complete_features": 32754,
+            "non_integer_fraction": 0.0,
+            "column_sum_min": 8630396.0,
+            "column_sum_median": 11388668.5,
+            "column_sum_max": 14576687.0,
+            "column_sum_cv": 0.132535,
+            "column_sums_equal": false,
+            "column_sums_near_1e6": false,
+            "dispersion": {
+              "window": [
+                0.5,
+                10.0
+              ],
+              "n_genes": 4477,
+              "median_var_to_mean": 1.2523,
+              "pattern": "poisson_or_wider"
+            },
+            "verdict": "raw_counts_likely",
+            "reasons": [
+              "integers, unequal library sizes, Poisson-or-wider dispersion",
+              "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+            ]
+          }
+        }
+      },
+      "reason": "All values integers (integer_fraction 1.0), max 352151, median 3; file named raw counts; data_processing describes alignment to the rat genome and read counting. Paper treats it as counts for DESeq2.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:26"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "two-group within stratum",
+        "design_column": "trt",
+        "control": "SED",
+        "treatment": "ET",
+        "contrasts": [
+          {
+            "name": "trt_ET_vs_SED_age-Old",
+            "control": "SED",
+            "treatment": "ET",
+            "stratum": {
+              "age": "Old"
+            },
+            "role": "primary"
+          },
+          {
+            "name": "trt_ET_vs_SED_age-Young",
+            "control": "SED",
+            "treatment": "ET",
+            "stratum": {
+              "age": "Young"
+            },
+            "role": "exploratory"
+          }
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\suitability\\suitability.md",
+          "n_comparisons": 2,
+          "n_analyzable": 2
+        }
+      },
+      "reason": "Paper's estimand is exercise within old animals; randomized ET vs SED, independent animals, 4 per arm. Young stratum is exploratory.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0004",
+        "ART-0006"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:32"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "not_required",
+        "blocking_terms": [],
+        "covariates": [],
+        "design_check": {
+          "formula_equivalent": "~ C(trt)",
+          "n_samples": 16,
+          "n_columns": 2,
+          "columns": [
+            "Intercept",
+            "trt_SED"
+          ],
+          "rank": 2,
+          "full_rank": true,
+          "residual_df": 14,
+          "levels": {
+            "trt": {
+              "ET": 8,
+              "SED": 8
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "ET"
+              ],
+              "n": 8
+            },
+            {
+              "cell": [
+                "SED"
+              ],
+              "n": 8
+            }
+          ],
+          "min_cell_size": 8,
+          "missing_values": {}
+        },
+        "confounding": [
+          {
+            "column": "title",
+            "n_levels": 16,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "geo_accession",
+            "n_levels": 16,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "status",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "submission_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "last_update_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "type",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "channel_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "source_name_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "organism_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "taxid_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.0.tissue",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.1.strain",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.2.Sex",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.3.age",
+            "n_levels": 2,
+            "status": "crossed",
+            "crosstab": {
+              "ET": {
+                "20 months": 4,
+                "6 months": 4
+              },
+              "SED": {
+                "20 months": 4,
+                "6 months": 4
+              }
+            }
+          },
+          {
+            "column": "characteristics_ch1.4.genotype",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.5.treatment",
+            "n_levels": 2,
+            "status": "complete_confounding",
+            "crosstab": {
+              "ET": {
+                "exercise training": 8,
+                "sedentary": 0
+              },
+              "SED": {
+                "exercise training": 0,
+                "sedentary": 8
+              }
+            }
+          },
+          {
+            "column": "treatment_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "molecule_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "extract_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "description",
+            "n_levels": 16,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "data_processing",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "platform_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_name",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_email",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_department",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_institute",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_address",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_city",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_state",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_zip/postal_code",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_country",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "instrument_model",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_selection",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_source",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_strategy",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "relation",
+            "n_levels": 16,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "supplementary_file_1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "series_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_row_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "key",
+            "n_levels": 16,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "age",
+            "n_levels": 2,
+            "status": "crossed",
+            "crosstab": {
+              "ET": {
+                "Old": 4,
+                "Young": 4
+              },
+              "SED": {
+                "Old": 4,
+                "Young": 4
+              }
+            }
+          }
+        ]
+      },
+      "reason": "Independent animals randomized to arm; no batch/lane recorded; paper applies no covariates (S4.3.p4). Age is handled by stratification.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0004",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:32"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "matrix_type": "raw counts",
+        "method": "DESeq2 (pydeseq2 Wald)",
+        "formula": "~ trt",
+        "paper_route": {
+          "method": "DESeq2 ~ analysis_group with >=10 counts in >=2 samples",
+          "status": "reproduced"
+        },
+        "deviations": [
+          "pydeseq2 instead of Bioconductor DESeq2"
+        ]
+      },
+      "reason": "Raw counts, 8 samples (>=6 so paper uses DESeq2 not voom, S4.3.p3); low-count filter as in paper applied per execution.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:32"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": null,
+        "threshold_source": "workflow_default",
+        "applied_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": null,
+          "inclusive": false
+        },
+        "audit_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": null,
+          "inclusive": false
+        },
+        "deviation_note": "Paper states no per-dataset DEG rule; it uses nominal p for signed-z aggregation, so nominal p < 0.05 is reported as an audit count only."
+      },
+      "reason": "No per-dataset threshold in the paper (S4.3.p3, S4.4.p3); workflow default BH padj < 0.05, no fold-change cutoff.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:32"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "trt_ET_vs_SED_age-Old",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 8,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Old\\input\\matrix_filtered.csv",
+        "formula": "~ trt",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Old\\DEG_results_ET_vs_SED.csv"
+        ],
+        "counts": {
+          "trt_ET_vs_SED_age-Old": {
+            "applied": {
+              "rule": "padj < 0.05",
+              "n_tested": 15258,
+              "n_significant": 3106,
+              "n_up": 1498,
+              "n_down": 1608,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "pvalue < 0.05",
+              "n_tested": 15258,
+              "n_significant": 4701,
+              "n_up": 2336,
+              "n_down": 2365,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paper's DESeq2 group-only model on old ET vs old SED with its >=10 counts in >=2 samples filter (S4.3.p3).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:58:52"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "trt_ET_vs_SED_age-Young",
+        "role": "exploratory",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 8,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Young\\input\\matrix_filtered.csv",
+        "formula": "~ trt",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Young\\DEG_results_ET_vs_SED.csv"
+        ],
+        "counts": {
+          "trt_ET_vs_SED_age-Young": {
+            "applied": {
+              "rule": "padj < 0.05",
+              "n_tested": 15107,
+              "n_significant": 3184,
+              "n_up": 1565,
+              "n_down": 1619,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "pvalue < 0.05",
+              "n_tested": 15107,
+              "n_significant": 4918,
+              "n_up": 2409,
+              "n_down": 2509,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Same route in the young stratum; not analysed by the paper.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:59:05"
+    },
+    {
+      "decision_id": "DEC-0011",
+      "step": "study",
+      "selected": {
+        "route": "paper_aligned",
+        "caveats": [
+          "Paper reports no per-dataset DEG count for GSE299436, so counts cannot be compared.",
+          "Paper genes listed are cross-study M1/M2 representatives (S2.2.p2), not GSE299436-specific findings; lookups are context only.",
+          "4 vs 4 per arm; low power."
+        ],
+        "results": {
+          "trt_ET_vs_SED_age-Old": {
+            "n_deg": 3106,
+            "up": 1498,
+            "down": 1608,
+            "rule": "padj < 0.05",
+            "audit_n": 4701
+          },
+          "trt_ET_vs_SED_age-Young": {
+            "n_deg": 3184,
+            "up": 1565,
+            "down": 1619,
+            "rule": "padj < 0.05",
+            "audit_n": 4918
+          }
+        },
+        "paper_counts": {},
+        "comparison": {},
+        "paper_gene_check": {
+          "trt_ET_vs_SED_age-Old": {
+            "Adgrl4": {
+              "baseMean": 97.4565,
+              "log2FoldChange": -0.1048,
+              "padj": 0.741,
+              "pvalue": 0.526
+            },
+            "Zfp40": {
+              "baseMean": 118.3446,
+              "log2FoldChange": 0.1738,
+              "padj": 0.564,
+              "pvalue": 0.321
+            },
+            "Aim2": {
+              "baseMean": 7.4822,
+              "log2FoldChange": 0.2688,
+              "padj": 0.819,
+              "pvalue": 0.634
+            },
+            "Serinc3": {
+              "baseMean": 3167.5762,
+              "log2FoldChange": 0.1271,
+              "padj": 0.173,
+              "pvalue": 0.0544
+            },
+            "Mpeg1": null,
+            "Wfikkn2": {
+              "baseMean": 204.1651,
+              "log2FoldChange": -1.3653,
+              "padj": 1.08e-07,
+              "pvalue": 1.1e-09
+            },
+            "Slc2a12": {
+              "baseMean": 152.3023,
+              "log2FoldChange": -0.7126,
+              "padj": 0.00444,
+              "pvalue": 0.000435
+            },
+            "Togaram2": {
+              "baseMean": 56.8855,
+              "log2FoldChange": -1.7095,
+              "padj": 7.94e-06,
+              "pvalue": 1.56e-07
+            },
+            "Adamtsl4": {
+              "baseMean": 132.3458,
+              "log2FoldChange": -1.2956,
+              "padj": 8.15e-06,
+              "pvalue": 1.6e-07
+            },
+            "Id1": {
+              "baseMean": 319.8598,
+              "log2FoldChange": -0.3089,
+              "padj": 0.0518,
+              "pvalue": 0.0107
+            }
+          }
+        }
+      },
+      "reason": "Primary contrast reproduces TAB1 route; young stratum exploratory.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0003"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T12:59:31"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\paper_reconstruction.json",
+      "role": "paper_reconstruction",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "354bd7ddc543b79e3a34d6f96fb453a33e633f7d7fc07e799e3a2c36d72577d3",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\paper_data_discrepancies.json",
+      "role": "paper_data_discrepancies",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "67af9c72b9625fa4be5f30798c2ac9da086f05f03b9195ad335389c696ab1b4a",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\aligned_matrix.csv",
+      "role": "aligned_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "cde1d59c4b1424d34e78105b0473cadb3263793053c68fbcc3ce522838d63265",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\design_metadata.csv",
+      "role": "design_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "eaa42d3b8b4a5da5250a92ab0462d54b54020de7d352ce6ff6e2806c08104beb",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\aligned\\alignment_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "beefe7bcc776e0dd5b75f80e315a166646ae2f37ee6918ce2447dd989859593c",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "c4ade2ad4284ae8b94d0651f7d36e5d476477a1a84e14421204911def055f90c",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Old\\DEG_results_ET_vs_SED.csv",
+      "role": "deg_trt_ET_vs_SED_age-Old",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "eef5613a9ef64dbf54f9250c565b7712b1c5de5e1cf1b552b577b9615467e4c4",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\results\\trt_ET_vs_SED_age-Young\\DEG_results_ET_vs_SED.csv",
+      "role": "deg_trt_ET_vs_SED_age-Young",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "af0d160477e05ef5a0722c89261fada397b6dbe2d9a08a39416a63d33a35d113",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0009",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID42450348\\GSE299436\\reproduction_summary.json",
+      "role": "reproduction_summary",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "61c20b1ec8092f20fdde1199363e27b12820a9f7703ebee35acbd6e9e1c4c6a9",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

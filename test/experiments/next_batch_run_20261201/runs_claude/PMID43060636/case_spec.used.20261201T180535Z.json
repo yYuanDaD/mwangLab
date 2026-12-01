@@ -1,0 +1,131 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID43060636",
+  "request": "Analyze GSE287100 (bulk RNA-seq) for PMID 43060636 (Sex-Specific Extracellular Matrix Remodeling in Skeletal Muscle After Immobilization.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE287100",
+      "accession": "GSE287100",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC13782410.paper.md"],
+        "metadata": "GSE287100/GSE287100_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID43060636/prep/GSE287100_counts_merged.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID43060636/prep_merge.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE287100"],
+            "assay": "bulk total RNA-seq (Ribo-Zero), gastrocnemius, NextSeq 2000 (S2.5.p1)",
+            "organism": "Mouse (Diversity Outbred, 16 wk at casting)",
+            "primary_estimand": "Within-mouse effect of 3 weeks of single-limb immobilization (casted right limb vs contralateral uncasted left limb) on gastrocnemius gene expression, estimated separately in males and females (S2.2.p1, S2.6.p1, S3.1.p1). This is a disuse/mechanical-unloading paradigm, i.e. the inverse of loading/exercise; no exercise-training arm exists.",
+            "factors": {"treatment": ["control (left limb)", "immobilized (right limb)"], "sex": ["Male", "Female"], "subject": "mouse (each contributes both limbs)"},
+            "sample_inclusion": "112 samples = both limbs of male and female mice from cohorts 1-3 (S2.5.p1); PCA outliers removed from all analyses (S3.1.p1, Fig. S1A-B; identities not given in the main text)",
+            "planned_contrasts": [
+              "Male: immobilized vs control limb, paired by mouse (S3.1.p1, Fig 1A; paper: 139 DEGs, 103 up / 36 down)",
+              "Female: immobilized vs control limb, paired by mouse (S3.1.p1, Fig 1B; paper: 86 DEGs, 70 up / 16 down)"
+            ],
+            "repeated_measure_unit": "mouse (left/right limbs of the same animal); S2.6.p1 'fixed effects model, which takes into account multiple observations from the same subject'",
+            "normalization": "Galaxy count matrix, DESeq2 size factors (S2.6.p1)",
+            "paper_method": "Galaxy DESeq2, fixed-effect subject term (~ subject + treatment), per sex",
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "source_locator": "S2.9.p1; FIG1 legend"},
+            "paper_results": "Male 139 DEGs (103 up, 36 down); female 86 DEGs (70 up, 16 down); 21 shared up, 9 shared down (S3.1.p1). Myh4 log2FC 0.213 M / 0.243 F; Myh7 -0.586 M / -0.414 F (FIG2). IPA: OXPHOS and AMPK inhibited in both sexes; Col1a1 predicted activated in males, inhibited in females."
+          },
+          "reasoning": "Methods S2.2.p1 (SLI, contralateral control), S2.5.p1 (112 samples sequenced), S2.6.p1 (DESeq2 with subject fixed effect), S2.9.p1 (FDR<0.05 and log2FC > |1|), Results S3.1.p1 (per-sex DEG counts). The exercise-related intervention here is disuse (immobilization); it is in scope as the loading manipulation the paper studies, and is described as an effect of immobilization, not of exercise.",
+          "confidence": "high",
+          "locator": "S2.6.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE287100", "GEO: DO mice gastrocnemius, control vs immobilized, 56 F + 56 M = 112 samples = S2.5.p1's 112", "contact Jessica Williamson = first author", "supplementary files are per-sex raw gene counts (data_processing)"]},
+          "reasoning": "Data availability DA.p1 and sample count/design match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_patterns": {"key": ["title", "^(\\d+)[FfMm] ([LR])G$"]},
+          "key_column": "key",
+          "matrix_column_pattern": "^(\\d+)([LR])$",
+          "patterns": {"subject": ["title", "^(\\d+)[FfMm] [LR]G$"]},
+          "aliases": {"treat": "characteristics_ch1.1.treatment", "sexraw": "characteristics_ch1.2.Sex"},
+          "recode": {"treat": {"control": "ctrl", "immobilized": "imm"}, "sexraw": {"Female": "F", "Male": "M"}},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are '<mouse><L|R>' (e.g. 10L); GEO titles are '<mouse><F|M> <L|R>G' (e.g. '10F LG'). Key = mouse number + side from both, exact match. Mouse numbers are unique across sexes (F 1-10,21-30,41-50; M 11-20,31-40,51-59). Side L = control, R = immobilized in the treatment field, consistent with S2.2.p1 (right hindlimb casted). Paper PCA outliers (Fig. S1) cannot be identified from the main text, so no samples are excluded.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {"source": "GSE287100 per-sex supplementary raw count files merged (prep_merge.py)", "paper_input": "Galaxy gene count matrix fed to DESeq2 (S2.6.p1)"},
+          "reasoning": "100% integers, max 6.5e5, many zeros; data_processing says 'raw gene counts'; paper ran DESeq2 on the count matrix.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["treat"],
+          "references": {"treat": "ctrl"},
+          "subject": "subject",
+          "strata": ["sexraw"],
+          "organism": "Mouse",
+          "planned": ["treat_imm_vs_ctrl_sexraw-M", "treat_imm_vs_ctrl_sexraw-F"],
+          "final": {
+            "analysis_type": "paired two-group within stratum (sex)",
+            "formula": "~ subject + treat",
+            "contrasts": [
+              {"name": "imm_vs_ctrl_male", "control": "ctrl", "treatment": "imm", "stratum": {"sexraw": "M"}, "role": "primary"},
+              {"name": "imm_vs_ctrl_female", "control": "ctrl", "treatment": "imm", "stratum": {"sexraw": "F"}, "role": "primary"}
+            ]
+          },
+          "candidates": [
+            {"value": "pooled sexes ~ subject + treat as the primary", "reason_rejected": "paper analyzes and reports each sex separately (S3.1.p1); pooled is run only as exploratory"},
+            {"value": "unpaired treat-only model", "reason_rejected": "each mouse contributes both limbs; paper uses a subject fixed effect (S2.6.p1)"}
+          ],
+          "reasoning": "S2.2.p1: each mouse is its own control (right casted, left untouched). S3.1.p1/Fig 1: DEGs per sex. Sex is a stratum, treatment is within-mouse.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "fixed-effect blocking term (paired limbs)"}]},
+          "confounding_candidates": ["subject"],
+          "reasoning": "Limbs are nested in mice; S2.6.p1 fixed-effect subject term. Cohort (generation 45/46/50) is not recorded in GEO and is absorbed by the subject term anyway since every mouse contributes both arms.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {"method": "DESeq2 (pydeseq2 Wald)", "formula": "~ subject + treat", "paper_route": {"method": "Galaxy DESeq2 ~ subject + treatment", "status": "reproduced"}, "deviations": ["pydeseq2 instead of R DESeq2 (Galaxy)", "paper's PCA outliers not removed (identities only in Fig. S1)"]},
+          "transform": null,
+          "reasoning": "Raw counts, paired design; same model as the paper.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S2.9.p1 and FIG1 legend: FDR < 0.05 and |log2FC| > 1. Audit: FDR < 0.05 alone (the paper's pathway-input rule, S2.9.p1).",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["Intervention is disuse (cast immobilization), not exercise: results describe unloading versus normal cage activity in the contralateral limb.", "Paper removed unnamed PCA outliers (Fig. S1); all 112 samples kept here.", "Contralateral limb may experience compensatory loading (S4.p7).", "Direction contradicting the paper: paper's IPA predicts TGF-beta signaling activated in males (S3.1.p1, S3.3.p1); our male Hallmark GSEA gives TGF_BETA_SIGNALING NES -1.44 (FDR 0.02). Male Col1a1 log2FC +0.29 (padj 0.61) and female Col1a1 +0.50 (padj 0.30): the paper's female Col1a1 inhibition is not seen (IPA prediction, not a measured DEG).", "Agreements: Hallmark OXIDATIVE_PHOSPHORYLATION and FATTY_ACID_METABOLISM down in both sexes (paper: OXPHOS inhibited); Myh4/Myh7 log2FC within 0.06 of FIG2 values; Mstn/Trim63/Fbxo32 not DE (S3.3.p4)."]},
+          "paper_counts": {"imm_vs_ctrl_male": 139, "imm_vs_ctrl_female": 86},
+          "paper_genes": {"imm_vs_ctrl_male": ["Myh4", "Myh7", "Col1a1", "Axin2", "Mstn", "Trim63", "Fbxo32"], "imm_vs_ctrl_female": ["Myh4", "Myh7", "Col1a1", "Axin2", "Mstn", "Trim63", "Fbxo32"]},
+          "reasoning": "Per-sex paired DESeq2 as in the paper; counts from S3.1.p1, genes from FIG2/S3.3.",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "PCA outlier exclusion", "paper": "outliers removed from all analyses (S3.1.p1, Fig. S1A-B)", "data": "outlier identities not available in the main text; GEO has all 112 samples", "disposition": "executable_with_deviation"},
+        {"item": "Count matrix origin", "paper": "Galaxy count matrix (S2.6.p1)", "data": "GEO data_processing names BioJupies", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "imm_vs_ctrl_male", "tool": "tools.deseq2_tools:run_deseq2_analysis", "args": {"design_column": "treat", "control_group": "ctrl", "treatment_group": "imm", "covariate_columns": ["subject"], "alpha": 0.05}, "subset": {"sexraw": ["M"]}, "role": "primary", "reasoning": "paper Fig 1A: males, paired DESeq2"},
+        {"name": "imm_vs_ctrl_female", "tool": "tools.deseq2_tools:run_deseq2_analysis", "args": {"design_column": "treat", "control_group": "ctrl", "treatment_group": "imm", "covariate_columns": ["subject"], "alpha": 0.05}, "subset": {"sexraw": ["F"]}, "role": "primary", "reasoning": "paper Fig 1B: females, paired DESeq2"},
+        {"name": "imm_vs_ctrl_pooled", "tool": "tools.deseq2_tools:run_deseq2_analysis", "args": {"design_column": "treat", "control_group": "ctrl", "treatment_group": "imm", "covariate_columns": ["subject"], "alpha": 0.05}, "role": "exploratory", "reasoning": "both sexes, paired by mouse; not reported by the paper"}
+      ],
+      "enrichment": [
+        {"execution": "imm_vs_ctrl_male", "ora": false, "gsea": true, "ranking_metric": "stat", "reasoning": "paper reports pathway results (IPA: OXPHOS inhibited)"},
+        {"execution": "imm_vs_ctrl_female", "ora": false, "gsea": true, "ranking_metric": "stat", "reasoning": "paper reports pathway results (IPA: OXPHOS inhibited)"}
+      ]
+    }
+  ]
+}

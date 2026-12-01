@@ -1,0 +1,141 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID40122927",
+  "request": "Analyze GSE309457 (bulk RNA-seq, screen route limma) for PMID 40122927 (Voluntary exercise alleviates neural functional deficits in Parkinson's disease mice by inhibiting microglial ferroptosis via SLC7A11/ALOX12 axis.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE309457",
+      "accession": "GSE309457",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC11930983.paper.md"],
+        "metadata": "GSE309457/GSE309457_metadata.csv",
+        "matrix": "GSE309457/GSE309457_gene_sample_FPKM.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE309457"],
+            "assay": "bulk RNA-seq (Illumina), substantia nigra, male C57BL/6J mice, chronic MPTP model",
+            "factors": {"grp": ["V (vehicle/saline)", "M (MPTP, no wheel)", "P (MPTP + 2 months voluntary wheel running)"]},
+            "sample_inclusion": "Methods S4.9.p1: SN from three MPTP and three MPTP+exercise mice; GEO additionally deposits three vehicle mice (V1-V3)",
+            "primary_estimand": "Effect of 2 months voluntary wheel exercise on substantia nigra gene expression in MPTP mice (MPTP+PE vs MPTP)",
+            "planned_contrasts": ["MPTP+PE (P) vs MPTP (M) (S2.3.p1, Fig. 3A volcano; no DEG count reported; Alox12 down)"],
+            "paper_threshold": {"metric": null, "cutoff": null, "effect_metric": null, "effect_cutoff": null, "stated": false, "source_locator": "S4.9.p1 (none stated for RNA-seq); S4.17.p1 'P<0.05' refers to t-test/ANOVA of non-sequencing assays"},
+            "paper_method": "HTSeq counts + DESeq2 (S4.9.p1); GO by TopGO, KEGG",
+            "repeated_measure_unit": "none (independent animals)",
+            "paper_results": "Alox12 significantly downregulated in MPTP+PE vs MPTP (S2.3.p1, Fig. 3A); GO/KEGG terms on lipid oxidation and iron ion binding (Fig. 3B,C). No DEG count in text."
+          },
+          "reasoning": "S4.1.p2 defines vehicle/MPTP/MPTP+PE groups; S4.9.p1 says RNA-seq on SN of 3 MPTP vs 3 MPTP+exercise mice with HTSeq+DESeq2; S2.3.p1/Fig.3A report the MPTP vs MPTP+PE volcano with Alox12 down. No DEG threshold stated for the RNA-seq.",
+          "confidence": "high",
+          "locator": "S4.9.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S8.p1 names GSE309457 and PRJNA1332253", "GEO contact Jinghui Xu = first author, Sun Yat-sen Univ. 3rd Affiliated Hospital", "brain tissue, Mus musculus, groups M/P/V match MPTP/MPTP+PE/Vehicle"]},
+          "reasoning": "Data availability S8.p1 cites GSE309457; contact and design match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "title",
+          "patterns": {"grp": ["title", "^([MPV])\\d$"]},
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns M1..V3 equal metadata title exactly (9/9). grp derived from title letter; matches characteristics 'sample group' M/P/V.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "final": {"source": "GSE309457_gene_sample_FPKM.txt.gz", "paper_input": "HTSeq raw counts into DESeq2"},
+          "matrix_type": "FPKM",
+          "recommended_method": "limma on log2(FPKM+1)",
+          "reasoning": "File name says FPKM and the companion _FPKM_stat file bins genes by FPKM; ~75% of nonzero values are non-integer, column sums ~3.2-3.5e5 (not library sizes). GEO data_processing claims 'raw counts' but the values contradict that; raw counts are not deposited (only SRA). So the paper's DESeq2 input is unavailable.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "M"},
+          "organism": "Mouse",
+          "planned": ["grp_P_vs_M"],
+          "final": {
+            "analysis_type": "multi-group (one control level for the planned exercise contrast)",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "grp_P_vs_M", "control": "M", "treatment": "P", "role": "primary"},
+              {"name": "grp_V_vs_M", "control": "M", "treatment": "V", "role": "exploratory"}
+            ]
+          },
+          "reasoning": "Exercise estimand = P (MPTP+PE) vs M (MPTP), both MPTP-treated, differing only by wheel access (S4.1.p2, S4.5.p1). V vs M is the MPTP disease effect (exploratory, not an exercise effect). P vs V mixes MPTP and exercise so it is not an exercise estimand. n=3 per group.",
+          "confidence": "high",
+          "candidates": [{"value": "P vs V", "reason_rejected": "confounds exercise with MPTP; not an exercise estimand"}]
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, one per sample; all male (S4.1.p1); no batch or pairing recorded in GEO.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, eBayes) on log2(FPKM+1)",
+            "formula": "~ grp",
+            "paper_route": {"method": "DESeq2 on HTSeq counts", "status": "blocked", "reason": "Only FPKM deposited in GEO; raw counts unavailable without reprocessing SRA"},
+            "deviations": ["limma on log2(FPKM+1) instead of DESeq2 on counts", "model fitted on all 9 samples (incl. vehicle) for the joint run; a 6-sample M/P-only fit is run as sensitivity matching the paper's sequenced set"]
+          },
+          "transform": "log2(x+1)",
+          "reasoning": "Matrix-method policy: FPKM -> log2(x+1) -> limma. DESeq2 cannot use FPKM.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": null, "cutoff": null, "effect_metric": null, "effect_cutoff": null, "stated": false},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Paper states no RNA-seq DEG threshold; workflow default BH padj<0.05 applied. Audit raw p<0.05 mirrors the paper's general significance rule (S4.17.p1) for volcano-style comparison."
+          },
+          "reasoning": "S4.9.p1 gives no cutoff; S4.17.p1 P<0.05 is for t-test/ANOVA assays.",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": ["limma on log2 FPKM rather than paper's DESeq2 on counts", "n=3 per group", "paper reports no DEG count; comparison limited to Alox12 direction", "threshold is workflow default (paper states none)"]
+          },
+          "paper_counts": {},
+          "paper_genes": {"joint/grp_P_vs_M": ["Alox12"], "sens_P_vs_M_6samples": ["Alox12"]},
+          "reasoning": "Paper-method blocked by deposited FPKM; run as declared deviation.",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "matrix scale", "paper": "HTSeq raw counts -> DESeq2", "data": "only FPKM deposited (GEO data_processing mislabels it as raw counts)", "disposition": "requires_explicit_deviation"},
+        {"item": "sample set", "paper": "3 MPTP + 3 MPTP+PE sequenced (S4.9.p1)", "data": "GEO also has 3 vehicle samples", "disposition": "executable_without_change"},
+        {"item": "platform", "paper": "Illumina HiSeq (S4.9.p1)", "data": "Illumina NovaSeq 6000 (GEO)", "disposition": "executable_without_change"},
+        {"item": "threshold", "paper": "not stated", "data": "workflow default BH padj<0.05", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "joint",
+          "tool": "tools.joint_contrasts:run_joint_limma",
+          "args": {"comparisons": "all", "covariates": []},
+          "role": "primary",
+          "reasoning": "One limma model on all 9 samples; grp_P_vs_M is the planned exercise contrast, others exploratory."
+        },
+        {
+          "name": "sens_P_vs_M_6samples",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "grp", "control_group": "M", "treatment_group": "P"},
+          "subset": {"grp": ["M", "P"]},
+          "role": "sensitivity",
+          "reasoning": "Two-arm fit on only the 6 samples the paper describes sequencing."
+        }
+      ],
+      "enrichment": [
+        {"execution": "joint/grp_P_vs_M", "ora": true, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Paper reports GO/KEGG for MPTP vs MPTP+PE (Fig. 3B,C)."}
+      ]
+    }
+  ]
+}

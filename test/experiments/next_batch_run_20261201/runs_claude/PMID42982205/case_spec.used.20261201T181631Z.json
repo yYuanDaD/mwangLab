@@ -1,0 +1,172 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42982205",
+  "request": "Analyze GSE343656 (bulk RNA-seq, screen route counts) for PMID 42982205 (Exercise mode and intensity interact to shape brain-region-specific transcriptional adaptation in obese mice.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE343656",
+      "accession": "GSE343656",
+      "inputs": {
+        "paper": ["test/experiments/next_batch_run_20261201/runs_claude/PMID42982205/pubmed_abstract.txt"],
+        "metadata": "GSE343656/GSE343656_metadata.csv",
+        "matrix": "GSE343656/GSE343656_All_gene_count.csv",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE343656"],
+            "assay": "bulk RNA-seq (Illumina NovaSeq 6000), mouse hippocampus, cerebral cortex, cerebellum",
+            "sample_inclusion": "54 libraries: 6 groups (C normal-diet control, M HFD obese sedentary, HA high-intensity aerobic, LA moderate-intensity aerobic, HR high-intensity resistance, LR moderate-intensity resistance) x 3 brain regions x n=3 male C57BL/6J mice; each mouse contributes all three regions",
+            "factors": {"grp": ["C", "M", "LA", "HA", "LR", "HR"], "region": ["cebe", "cebr", "hipp"]},
+            "primary_estimand": "Within each brain region of HFD-obese mice: effect of 12 weeks of exercise (each mode x intensity arm vs the obese sedentary M group), and the factorial Mode x Intensity structure (mode, intensity, interaction) among the four exercise arms",
+            "planned_contrasts": [
+              "M vs C per region (obesity effect; abstract: 'no FDR-significant DEGs shared by all three regions')",
+              "HA, LA, HR, LR vs M per region (exercise effect in obese mice; GEO overall_design names M as the obese non-exercise reference)",
+              "Mode x Intensity factorial per region (abstract: significant mode, intensity and interaction effects)",
+              "Mode x Intensity x Region joint analysis (abstract) - not reproduced here"
+            ],
+            "repeated_measure_unit": "mouse (three regions per mouse); comparisons are within region so each mouse appears once per model",
+            "paper_method": "not stated in abstract (factorial analysis; FDR control)",
+            "paper_threshold": {"metric": "FDR", "cutoff": null, "effect_metric": null, "effect_cutoff": null, "source_locator": "abstract: 'FDR-significant'; exact cutoff not available"},
+            "paper_results": "No DEG counts in abstract; obesity DEGs not shared across all three regions; most Mode x Intensity interaction genes show opposite intensity responses under aerobic vs resistance; clearest region differences involve hippocampus"
+          },
+          "reasoning": "No full text available; the study map rests on the PubMed abstract (efetch, PMID 42982205) and the GEO series summary/overall_design of GSE343656. Group coding taken from GEO overall_design.",
+          "confidence": "medium",
+          "locator": "PubMed abstract; GEO GSE343656 Series_overall_design"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["GEO Series_pubmed_id = 42982205", "GEO series summary is verbatim the paper abstract", "54 matrix columns match 54 GSM titles exactly"]},
+          "reasoning": "GSE343656 links PMID 42982205; supplementary All_gene_count is the only expression file.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "title",
+          "patterns": {
+            "grp": ["title", "^(C|M|HA|HR|LA|LR)(?:cebe|cebr|hipp)_\\d$"],
+            "region": ["title", "^(?:C|M|HA|HR|LA|LR)(cebe|cebr|hipp)_\\d$"]
+          },
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "inspect: title equals matrix column names 54/54. grp and region parsed from title and agree with characteristics group and tissue columns.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {"source": "GSE343656_All_gene_count.csv (GEO supplementary All_gene_count.xlsx converted)", "paper_input": "gene counts (file name); method not stated in abstract"},
+          "reasoning": "100% integers, range 0-978973, median 114, Ensembl mouse gene IDs with ENTREZID/SYMBOL annotation columns; file named All_gene_count; data_processing describes Cutadapt + GRCm39 read processing. Consistent with raw read counts.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "M"},
+          "strata": ["region"],
+          "organism": "Mouse",
+          "planned": [
+            "grp_HA_vs_M_region-hipp", "grp_LA_vs_M_region-hipp", "grp_HR_vs_M_region-hipp", "grp_LR_vs_M_region-hipp",
+            "grp_HA_vs_M_region-cebr", "grp_LA_vs_M_region-cebr", "grp_HR_vs_M_region-cebr", "grp_LR_vs_M_region-cebr",
+            "grp_HA_vs_M_region-cebe", "grp_LA_vs_M_region-cebe", "grp_HR_vs_M_region-cebe", "grp_LR_vs_M_region-cebe"
+          ],
+          "final": {
+            "analysis_type": "multilevel, stratified by brain region",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "HA_vs_M", "control": "M", "treatment": "HA", "role": "primary"},
+              {"name": "LA_vs_M", "control": "M", "treatment": "LA", "role": "primary"},
+              {"name": "HR_vs_M", "control": "M", "treatment": "HR", "role": "primary"},
+              {"name": "LR_vs_M", "control": "M", "treatment": "LR", "role": "primary"},
+              {"name": "M_vs_C", "control": "C", "treatment": "M", "role": "secondary (obesity, not an exercise effect)"},
+              {"name": "mode x intensity interaction, mode main effect, intensity main effect among exercise arms", "role": "secondary (limma factorial)"}
+            ]
+          },
+          "candidates": [
+            {"value": "exercise arms vs C (lean control)", "reason_rejected": "confounds exercise with obesity; GEO overall_design names M as the obese non-exercise reference"},
+            {"value": "pool all exercise arms vs M", "reason_rejected": "one control with several levels: planned contrasts per arm, never pooled levels; paper's question is mode/intensity-specific"},
+            {"value": "pool regions with region covariate", "reason_rejected": "paper reports region-specific responses; mouse contributes three regions, so pooling needs mouse blocking plus region interactions; analyzed per region instead"}
+          ],
+          "reasoning": "One model per region with 6 group cells, n=3 each; exercise arms each vs obese sedentary M per GEO overall_design. Mode x Intensity factorial within the four exercise arms as limma contrasts. The 3-way Mode x Intensity x Region joint model needs mouse as a random/blocking term crossed with region and is not reproduced.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Within a region every mouse contributes one sample, so animals are independent in each per-region model. No batch, sex (all male) or other covariate recorded in GEO.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald), one model per region",
+            "formula": "~ grp",
+            "paper_route": {"method": "not stated in abstract", "status": "unknown", "reason": "no full text available"},
+            "deviations": ["Mode x Intensity factorial fitted with limma on log2(CPM+1) (~ 0 + C(grp)) per region because the DESeq2 executor refuses interaction contrasts; paper's factorial method unknown", "3-way Mode x Intensity x Region joint analysis not run"]
+          },
+          "transform": null,
+          "reasoning": "Raw counts -> DESeq2 per matrix policy. Factorial contrasts expressed as cell-means coefficient vectors in limma.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "FDR", "cutoff": null, "effect_metric": null, "effect_cutoff": null},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Abstract says 'FDR-significant' without a cutoff; workflow default BH padj < 0.05, no fold-change rule."
+          },
+          "reasoning": "Paper threshold value unavailable (abstract only).",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "Comparison with the paper rests on the abstract only (no full text); paper DEG counts are unknown.",
+              "Paper threshold value and DE method unknown; workflow default applied.",
+              "n = 3 per group per region.",
+              "3-way Mode x Intensity x Region analysis not reproduced."
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {},
+          "reasoning": "Abstract provides no DEG counts or named genes."
+        }
+      },
+      "discrepancies": [
+        {"item": "paper threshold / method", "paper": "abstract: FDR-significant, factorial analysis", "data": "raw counts", "disposition": "executable_with_declared_deviation"}
+      ],
+      "executions": [
+        {"name": "ex_hipp", "tool": "tools.joint_contrasts:run_joint_deseq2", "subset": {"region": ["hipp"]},
+         "args": {"comparisons": ["grp_HA_vs_M_region-hipp", "grp_LA_vs_M_region-hipp", "grp_HR_vs_M_region-hipp", "grp_LR_vs_M_region-hipp", "grp_M_vs_C_region-hipp"]},
+         "role": "primary", "reasoning": "hippocampus: each exercise arm vs obese sedentary, plus obesity M vs C, one DESeq2 model"},
+        {"name": "ex_cebr", "tool": "tools.joint_contrasts:run_joint_deseq2", "subset": {"region": ["cebr"]},
+         "args": {"comparisons": ["grp_HA_vs_M_region-cebr", "grp_LA_vs_M_region-cebr", "grp_HR_vs_M_region-cebr", "grp_LR_vs_M_region-cebr", "grp_M_vs_C_region-cebr"]},
+         "role": "primary", "reasoning": "cortex"},
+        {"name": "ex_cebe", "tool": "tools.joint_contrasts:run_joint_deseq2", "subset": {"region": ["cebe"]},
+         "args": {"comparisons": ["grp_HA_vs_M_region-cebe", "grp_LA_vs_M_region-cebe", "grp_HR_vs_M_region-cebe", "grp_LR_vs_M_region-cebe", "grp_M_vs_C_region-cebe"]},
+         "role": "primary", "reasoning": "cerebellum"},
+        {"name": "fact_hipp", "tool": "tools.multigroup_tools:run_multigroup_analysis", "subset": {"region": ["hipp"]}, "transform": "log2(CPM+1)",
+         "args": {"plan": {"analysis_type": "multilevel", "formula": "~ 0 + C(grp)", "contrasts": [
+           {"name": "interaction", "coefficients": {"C(grp)[HA]": 1, "C(grp)[LA]": -1, "C(grp)[HR]": -1, "C(grp)[LR]": 1}},
+           {"name": "mode_aer_vs_res", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[LA]": 0.5, "C(grp)[HR]": -0.5, "C(grp)[LR]": -0.5}},
+           {"name": "intensity_high_vs_mod", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[HR]": 0.5, "C(grp)[LA]": -0.5, "C(grp)[LR]": -0.5}}]}},
+         "role": "secondary", "reasoning": "paper's factorial mode x intensity analysis, hippocampus"},
+        {"name": "fact_cebr", "tool": "tools.multigroup_tools:run_multigroup_analysis", "subset": {"region": ["cebr"]}, "transform": "log2(CPM+1)",
+         "args": {"plan": {"analysis_type": "multilevel", "formula": "~ 0 + C(grp)", "contrasts": [
+           {"name": "interaction", "coefficients": {"C(grp)[HA]": 1, "C(grp)[LA]": -1, "C(grp)[HR]": -1, "C(grp)[LR]": 1}},
+           {"name": "mode_aer_vs_res", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[LA]": 0.5, "C(grp)[HR]": -0.5, "C(grp)[LR]": -0.5}},
+           {"name": "intensity_high_vs_mod", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[HR]": 0.5, "C(grp)[LA]": -0.5, "C(grp)[LR]": -0.5}}]}},
+         "role": "secondary", "reasoning": "factorial, cortex"},
+        {"name": "fact_cebe", "tool": "tools.multigroup_tools:run_multigroup_analysis", "subset": {"region": ["cebe"]}, "transform": "log2(CPM+1)",
+         "args": {"plan": {"analysis_type": "multilevel", "formula": "~ 0 + C(grp)", "contrasts": [
+           {"name": "interaction", "coefficients": {"C(grp)[HA]": 1, "C(grp)[LA]": -1, "C(grp)[HR]": -1, "C(grp)[LR]": 1}},
+           {"name": "mode_aer_vs_res", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[LA]": 0.5, "C(grp)[HR]": -0.5, "C(grp)[LR]": -0.5}},
+           {"name": "intensity_high_vs_mod", "coefficients": {"C(grp)[HA]": 0.5, "C(grp)[HR]": 0.5, "C(grp)[LA]": -0.5, "C(grp)[LR]": -0.5}}]}},
+         "role": "secondary", "reasoning": "factorial, cerebellum"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

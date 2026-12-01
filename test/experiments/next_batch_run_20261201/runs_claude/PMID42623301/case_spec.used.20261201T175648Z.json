@@ -1,0 +1,155 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42623301",
+  "request": "Analyze GSE344191 for PMID 42623301 (Exercise Modulates Microbial Metabolites and Induces Stromal Remodeling in Pancreatic Cancer.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE344191",
+      "accession": "GSE344191",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC13589411.paper.md"],
+        "metadata": "GSE344191/GSE344191_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID42623301/GSE344191_fpkm_dedup.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID42623301/prep_drop_excel_dup.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE344191"],
+            "assay": "bulk total RNA-seq of orthotopic KPC-4662 pancreatic tumors (S2.9.p1, S3.4.p1)",
+            "factors": {"exercise": ["Ctr (no exercise)", "Ex (treadmill 12 m/min, 45 min/day, 29 days)"], "mouse cohort": ["Tac", "TacATBx (Taconic + antibiotics)", "Jax"]},
+            "sample_inclusion": "29 tumors: Tac Ctr 4 / Ex 5, TacATBx Ctr 5 / Ex 5, Jax Ctr 5 / Ex 5 (GEO); paper does not give per-group RNA-seq n",
+            "primary_estimand": "Effect of treadmill exercise vs control on tumor gene expression, estimated separately within Tac and within TacATBx mice (microbiome-dependent exercise effect)",
+            "planned_contrasts": [
+              "Ex vs Ctr within Tac (S3.4.p1, Fig S4J: 7 iCAF genes up; total DEG count not reported)",
+              "Ex vs Ctr within TacATBx (S3.4.p1, Fig S4K: 7 iCAF genes down; total DEG count not reported)"
+            ],
+            "repeated_measure_unit": "none; one tumor per mouse",
+            "paper_normalization": "Cufflinks 2.0.2 FPKM (S2.9.p1)",
+            "paper_method": "not stated (S2.9.p1 describes only alignment and Cufflinks quantification)",
+            "paper_threshold": null,
+            "paper_results": "Only iCAF-gene subsets are reported (S4I-K), genes not named in the text; Il6 lower in CAFs/iCAFs with exercise in TacATBx by qPCR/RNAscope, not by RNA-seq"
+          },
+          "reasoning": "S2.9.p1 gives library prep and Cufflinks quantification only; S3.4.p1 states DEGs between Ex and Ctr in Tac and TacATBx. No DE method, no DEG threshold and no DEG totals in the text; supplementary figure legends are not in the paper file. S2.19.p1 general stats use p<0.05 (GraphPad), not stated for RNA-seq. Jax tumors were sequenced (GEO) but the paper reports no RNA-seq DEGs for Jax.",
+          "confidence": "medium",
+          "locator": "S2.9.p1; S3.4.p1; S2.20.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.20.p1 names GSE344191", "GEO samples are orthotopic KPC-4662 tumors with Exercise/No Exercise and Tac/Tac_ATBx/Jax labels matching S3.2-S3.4", "data_processing = Cufflinks 2.0.2 as in S2.9.p1"]},
+          "reasoning": "Data availability statement names GSE344191; design labels and processing match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_patterns": {"key": ["description", "^Library name: (\\d+)$"]},
+          "key_column": "key",
+          "aliases": {"trt_raw": "characteristics_ch1.4.treatment", "cohort_raw": "characteristics_ch1.5.mouse"},
+          "patterns": {"trt": ["title", "_(Ctr|Ex)_\\d+$"], "cohort": ["title", "^(Tac_ATBx|Tac|Jax)_"]},
+          "recode": {"cohort": {"Tac_ATBx": "TacATBx", "Tac": "Tac", "Jax": "Jax"}},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns 1..29 equal the 'Library name: N' in description (29/29). Exercise arm and cohort parsed from title; they agree with characteristics treatment/mouse columns.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "FPKM",
+          "recommended_method": "limma",
+          "final": {"source": "GSE344191_abundance.fpkm.txt.gz (only deposited matrix), 2 Excel-collided IDs dropped (prep script)", "paper_input": "Cufflinks FPKM (S2.9.p1)"},
+          "reasoning": "File name abundance.fpkm, data_processing says Cufflinks 2.0.2 with abundance.fpkm.txt; values mostly non-integer (integer fraction 0.29, many zeros), column sums vary 0.6-1.6M, consistent with FPKM. No raw counts deposited.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["trt"],
+          "references": {"trt": "Ctr"},
+          "strata": ["cohort"],
+          "organism": "Mouse",
+          "planned": ["trt_Ex_vs_Ctr_cohort-Tac", "trt_Ex_vs_Ctr_cohort-TacATBx"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "two-group within strata",
+            "design_column": "trt",
+            "control": "Ctr",
+            "treatment": "Ex",
+            "contrasts": [
+              {"name": "trt_Ex_vs_Ctr_cohort-Tac", "control": "Ctr", "treatment": "Ex", "role": "primary"},
+              {"name": "trt_Ex_vs_Ctr_cohort-TacATBx", "control": "Ctr", "treatment": "Ex", "role": "primary"},
+              {"name": "trt_Ex_vs_Ctr_cohort-Jax", "control": "Ctr", "treatment": "Ex", "role": "exploratory"}
+            ]
+          },
+          "candidates": [
+            {"value": "Pooled Ex vs Ctr across all 29 tumors", "reason_rejected": "Paper analyses exercise within each microbiome cohort and reports opposite iCAF directions in Tac vs TacATBx; pooling mixes the estimands"},
+            {"value": "Cohort x exercise interaction model", "reason_rejected": "Not what the paper reports; kept out of the primary route"}
+          ],
+          "reasoning": "S3.4.p1: DEGs between Ex and Ctr in Tac and in TacATBx. Cohort is a stratum (vendor/antibiotics), comparisons never cross it. Jax Ex vs Ctr is in GEO but not analysed by the paper: exploratory.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent mice, one tumor each; no batch, sex or lane recorded in GEO; separate fit per cohort removes cohort effects.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, empirical Bayes) on log2(FPKM+1)",
+            "formula": "~ trt",
+            "paper_route": {"method": "not stated", "status": "blocked", "reason": "paper does not name a DE method; only FPKM deposited, so count-based methods are not possible"},
+            "deviations": ["limma-trend style analysis on log2(FPKM+1) chosen by policy for FPKM input", "low-expression filter FPKM >= 1 in >= 3 samples of each contrast's subset (not stated in paper)"]
+          },
+          "transform": "log2(x+1)",
+          "reasoning": "FPKM is linear-normalized, not counts: limma on log2(FPKM+1) is the matrix-policy route. Separate fit per cohort matches the paper's per-cohort comparisons.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": null,
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Paper states no RNA-seq DEG threshold; workflow default BH padj<0.05 applied. Audit: raw p<0.05 because the paper's general statistics (S2.19.p1) use p<0.05 and the small iCAF-gene DEG sets suggest a lenient rule."
+          },
+          "reasoning": "No threshold in S2.9.p1 or S3.4.p1.",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "Paper gives no DE method, threshold, or DEG totals; comparison limited to direction of iCAF-related genes (Tac up, TacATBx down)",
+              "The 7 iCAF genes in Fig S4J/K are not named in the text; Il6 is used only as a lookup",
+              "Small n (4-5 per arm)"
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {
+            "trt_Ex_vs_Ctr_cohort-Tac": ["Il6", "Cxcl1", "Lif", "Has1", "Pdpn", "Acta2"],
+            "trt_Ex_vs_Ctr_cohort-TacATBx": ["Il6", "Cxcl1", "Lif", "Has1", "Pdpn", "Acta2"]
+          },
+          "reasoning": "Analysis method and threshold are workflow choices, not the paper's; lookups are iCAF/myCAF markers (Il6, Cxcl1, Lif, Has1 iCAF; Acta2 myCAF; Pdpn pan-CAF) used to check the paper's direction claims.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "DE method and threshold", "paper": "not stated", "data": "FPKM only", "disposition": "executable_with_declared_deviation"},
+        {"item": "Jax tumors", "paper": "no RNA-seq DEGs reported for Jax", "data": "10 Jax tumors deposited", "disposition": "exploratory"},
+        {"item": "Gene IDs", "paper": "-", "data": "Excel-date-mangled symbols; '1-Mar' and '2-Mar' duplicated", "disposition": "duplicated IDs dropped by prep script; other mangled IDs kept"}
+      ],
+      "executions": [
+        {"name": "trt_Ex_vs_Ctr_cohort-Tac", "tool": "tools.limma_tools:run_limma_analysis",
+         "args": {"design_column": "trt", "control_group": "Ctr", "treatment_group": "Ex"},
+         "subset": {"cohort": ["Tac"]}, "filter_low_counts": {"min_value": 1, "min_samples": 3},
+         "role": "primary", "reasoning": "Paper's Tac Ex vs Ctr (S3.4.p1), 5 vs 4"},
+        {"name": "trt_Ex_vs_Ctr_cohort-TacATBx", "tool": "tools.limma_tools:run_limma_analysis",
+         "args": {"design_column": "trt", "control_group": "Ctr", "treatment_group": "Ex"},
+         "subset": {"cohort": ["TacATBx"]}, "filter_low_counts": {"min_value": 1, "min_samples": 3},
+         "role": "primary", "reasoning": "Paper's TacATBx Ex vs Ctr (S3.4.p1), 5 vs 5"},
+        {"name": "trt_Ex_vs_Ctr_cohort-Jax", "tool": "tools.limma_tools:run_limma_analysis",
+         "args": {"design_column": "trt", "control_group": "Ctr", "treatment_group": "Ex"},
+         "subset": {"cohort": ["Jax"]}, "filter_low_counts": {"min_value": 1, "min_samples": 3},
+         "role": "exploratory", "reasoning": "Jax sequenced but not analysed in paper"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

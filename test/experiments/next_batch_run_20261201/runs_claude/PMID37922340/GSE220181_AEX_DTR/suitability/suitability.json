@@ -1,0 +1,294 @@
+{
+  "case_id": "GSE220181_AEX_DTR",
+  "verdict": "partially_analyzable",
+  "failed": [],
+  "warnings": [
+    "sample_size"
+  ],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "raw counts",
+      "route": "DESeq2 / edgeR / limma-voom",
+      "required": {
+        "data_type": "raw counts",
+        "key": "bulk_rnaseq_counts",
+        "files": [
+          "gene x sample raw (or estimated) count matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID matching the matrix columns",
+          "group / condition per sample",
+          "subject or animal ID when samples are repeated",
+          "sex (for the sex check)",
+          "batch, lane or sequencing run when the paper used it"
+        ],
+        "route": "DESeq2 / edgeR / limma-voom"
+      },
+      "count_evidence": {
+        "verdict": "raw_counts_likely",
+        "reasons": [
+          "integers, unequal library sizes, Poisson-or-wider dispersion",
+          "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "d1": 6,
+          "d0": 5,
+          "d7": 4
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "not_required",
+      "blocking_terms": [],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_selection",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_source",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_strategy",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time)",
+        "rank": 3,
+        "full_rank": true,
+        "residual_df": 12,
+        "min_cell_size": 4
+      }
+    },
+    "sample_size": {
+      "status": "partial",
+      "n_comparisons": 6,
+      "n_analyzable": 1,
+      "too_small": [
+        "time_d7_vs_d0_geno-neg",
+        "time_d7_vs_d1_geno-neg",
+        "time_d1_vs_d0_geno-pos",
+        "time_d7_vs_d0_geno-pos",
+        "time_d7_vs_d1_geno-pos"
+      ],
+      "planned_analyzable": [
+        "time_d1_vs_d0_geno-neg"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "pass",
+      "summary": "Sex inference completed on 15 samples.",
+      "metadata_sex_column": "",
+      "predicted": {
+        "male": 15
+      },
+      "mismatched": [],
+      "uncertain": [],
+      "table": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID37922340\\GSE220181_AEX_DTR\\suitability\\aligned_matrix_sex_check.tsv",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_d1_vs_d0_geno-neg",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d1",
+      "reference": "d0",
+      "within": {
+        "geno": "neg"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d1"
+          },
+          "n": 3
+        },
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d0"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_d7_vs_d0_geno-neg",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d7",
+      "reference": "d0",
+      "within": {
+        "geno": "neg"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d7"
+          },
+          "n": 2
+        },
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d0"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": false
+    },
+    {
+      "name": "time_d7_vs_d1_geno-neg",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d7",
+      "reference": "d1",
+      "within": {
+        "geno": "neg"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d7"
+          },
+          "n": 2
+        },
+        {
+          "cell": {
+            "geno": "neg",
+            "time": "d1"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": false
+    },
+    {
+      "name": "time_d1_vs_d0_geno-pos",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d1",
+      "reference": "d0",
+      "within": {
+        "geno": "pos"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d1"
+          },
+          "n": 3
+        },
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d0"
+          },
+          "n": 2
+        }
+      ],
+      "analyzable": false
+    },
+    {
+      "name": "time_d7_vs_d0_geno-pos",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d7",
+      "reference": "d0",
+      "within": {
+        "geno": "pos"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d7"
+          },
+          "n": 2
+        },
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d0"
+          },
+          "n": 2
+        }
+      ],
+      "analyzable": false
+    },
+    {
+      "name": "time_d7_vs_d1_geno-pos",
+      "kind": "simple",
+      "factor": "time",
+      "test": "d7",
+      "reference": "d1",
+      "within": {
+        "geno": "pos"
+      },
+      "cells": [
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d7"
+          },
+          "n": 2
+        },
+        {
+          "cell": {
+            "geno": "pos",
+            "time": "d1"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": false
+    }
+  ]
+}

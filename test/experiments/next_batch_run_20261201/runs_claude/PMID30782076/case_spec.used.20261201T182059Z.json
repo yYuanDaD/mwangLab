@@ -1,0 +1,144 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID30782076",
+  "request": "Analyze GSE115156 (bulk RNA-seq, screen route counts) for PMID 30782076 (Locomotor Training Increases Synaptic Structure With High NGL-2 Expression After Spinal Cord Hemisection.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE115156",
+      "accession": "GSE115156",
+      "inputs": {
+        "paper": [
+          "test/experiments/next_batch_run_20261201/runs_claude/PMID30782076/abstract_PMID30782076.txt",
+          "test/experiments/next_batch_run_20261201/runs_claude/PMID30782076/geo_GSE115156_series.txt"
+        ],
+        "metadata": "GSE115156/GSE115156_metadata.csv",
+        "matrix": "GSE115156/GSE115156_umi_counts.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE115156"],
+            "assay": "CEL-Seq2 bulk RNA-seq (UMI counts), rat lumbar/upper-lumbar spinal cord caudal to T9 hemisection",
+            "primary_estimand": "Effect of post-hemisection step/treadmill training on spinal cord gene expression at 23 days post-injury: trained vs nontrained HX rats",
+            "factors": {"training": ["without training (N)", "with training (T)"]},
+            "sample_inclusion": "All 8 GEO samples: 4 nontrained + 4 trained HX rats, independent animals",
+            "planned_contrasts": ["trained vs nontrained (abstract METHODS/RESULTS; GEO summary: 650 genes increased >2-fold in trained)"],
+            "paper_threshold": {
+              "metric": "unstated",
+              "cutoff": null,
+              "effect_metric": "fold change (up only)",
+              "effect_cutoff": 1.0,
+              "source_locator": "GEO Series_summary: 'expression levels of 650 genes ... increased (> 2-fold)'; abstract states no statistical rule"
+            },
+            "paper_method": "not stated in abstract or GEO record (HISAT2 + HTSeq UMI counting per GEO data_processing)",
+            "paper_results": "650 genes up >2-fold (GEO summary); 36 synapse-related GO genes up in trained; Lrrc4 (NGL-2) most highly expressed synaptic gene"
+          },
+          "reasoning": "No full text available; plan reconstructed from PubMed abstract and GEO series description only. Single two-arm comparison trained vs nontrained.",
+          "confidence": "medium",
+          "locator": "PubMed abstract METHODS/RESULTS; GEO Series_summary"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["GEO Series_pubmed_id = 30782076", "8 samples, Sprague Dawley rat spinal cord, 23 dpi with/without training, matching abstract", "single supplementary matrix GSE115156_umi_counts.txt.gz with 8 columns matching sample titles"]},
+          "reasoning": "GEO series links PMID 30782076; matrix columns N1-4/T1-4 (lane L1) correspond to titles L1N1..L1T4.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "key",
+          "key_patterns": {"key": ["title", "^L1([NT]\\d):"]},
+          "matrix_column_pattern": "^([NT]\\d)-L1$",
+          "patterns": {"grp": ["title", "^L1([NT])\\d:"]},
+          "recode": {"grp": {"N": "UT", "T": "TR"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix column 'N1-L1' = metadata title 'L1N1: Spinal cord' (sample N1 on lane L1). Exact match on derived key N1..T4. Group letter N/T agrees with characteristics group 'without/with training' (verify in levels).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {"source": "GEO data_processing: HISAT2 + HTSeq counting with UMI duplicates removed; 'UMI count matrix'", "paper_input": "UMI counts"},
+          "reasoning": "integer_fraction 1.0, max 4012, median 0; deposited as UMI count matrix. UMI-deduplicated counts are integer molecule counts suitable for negative-binomial DE.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "UT"},
+          "subject": null,
+          "organism": "Rat",
+          "planned": ["grp_TR_vs_UT"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "UT",
+            "treatment": "TR",
+            "contrasts": [{"name": "grp_TR_vs_UT", "control": "UT", "treatment": "TR", "role": "primary"}]
+          },
+          "reasoning": "Both arms are hemisected; only training differs, so TR vs UT isolates the exercise (step training) effect after SCI. n=4 per arm, independent animals.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, single lane L1 for all samples, no batch/sex column recorded (all SD rats).",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald)",
+            "formula": "~ grp",
+            "paper_route": {"method": "unstated", "status": "unknown", "reason": "abstract and GEO record do not name the DE method"},
+            "deviations": ["Paper's DE method unknown (abstract only); DESeq2 used as the validated count-based route"]
+          },
+          "transform": null,
+          "reasoning": "UMI counts are integer counts; DESeq2 two-group Wald test.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "unstated", "cutoff": null, "effect_metric": "fold change (up only)", "effect_cutoff": 1.0},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "deviation_note": "Paper (GEO summary) reports only a >2-fold increase with no stated significance rule; we apply BH padj<0.05 (workflow default) and audit padj<0.05 & |log2FC|>1. The paper's 650 is up-regulated only; compare with our 'up' count."
+          },
+          "reasoning": "No statistical rule in abstract/GEO; workflow default applied.",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "Paper comparison rests on the PubMed abstract and GEO summary only (no full text).",
+              "Paper's 650 genes are up-regulated >2-fold with unknown significance filter; our counts use padj<0.05 and are not strictly comparable.",
+              "n=4 per arm."
+            ]
+          },
+          "paper_counts": {"grp_TR_vs_UT": 650},
+          "paper_genes": {"grp_TR_vs_UT": ["Lrrc4"]},
+          "reasoning": "Method and threshold unknown -> declared deviation.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "DE method and significance threshold", "paper": "not stated (abstract/GEO: '>2-fold' increased, 650 genes)", "data": "UMI counts support DESeq2", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "grp_TR_vs_UT",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "grp", "control_group": "UT", "treatment_group": "TR", "alpha": 0.05},
+          "role": "primary",
+          "reasoning": "Two-group DESeq2, trained vs untrained hemisected rats."
+        }
+      ],
+      "enrichment": [
+        {"execution": "grp_TR_vs_UT", "ora": true, "gsea": true, "direction": "up", "ranking_metric": "stat", "reasoning": "Paper reports GO clustering of genes up in trained rats (synapse-related)."}
+      ]
+    }
+  ]
+}

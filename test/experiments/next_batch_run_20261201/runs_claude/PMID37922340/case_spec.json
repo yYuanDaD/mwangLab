@@ -1,0 +1,936 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID37922340",
+ "request": "Analyze GSE220181 for PMID 37922340 (Regulatory T cells shield muscle mitochondria from interferon-gamma-mediated damage to promote the beneficial effects of exercise.): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [
+  {
+   "case_id": "GSE220181_EXT",
+   "accession": "GSE220181",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC10860652.paper.md"
+    ],
+    "metadata": "GSE220181/GSE220181_metadata.csv",
+    "matrix": "GSE220181/GSE220181_Genes_count_table.tsv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE220181"
+      ],
+      "primary_estimand": "Effect of exercise on whole-quadriceps (Qd) transcriptome: 2-week voluntary wheel training vs sedentary (Fig. 2D-E) and recovery time course after one acute treadmill bout vs sedentary d0 (Fig. 1J WT Qd/TA; Fig. 3G DTR-/DTR+ Qd).",
+      "planned_contrasts": [
+       "EXT 2wk vs SED, Qd (Fig. 2D volcano, Fig. 2E Hallmark GSEA; S2.2.p2-p3; n=3) - no DEG count stated",
+       "EXT vs SED within DTR- and within DTR+ (Fig. 3H/I FC/FC plots, S2.3.p2) - no count stated",
+       "Acute exercise d1/d2/d7 vs d0 sedentary per muscle TA and Qd (Fig. 1J, maSigPro time course; S2.1.p2)",
+       "Acute exercise d1/d7 vs d0 per genotype DTR-/DTR+ (Fig. 3G, maSigPro; S2.3.p2)",
+       "Not an exercise contrast: EXT DTR+ vs DTR- (Fig. 6A), anti-IFNg vs IgG in trained DTR+, aged sedentary anti-IFNg vs IgG"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "paper_method": "DESeq2 median-of-ratios normalization, gene filter (<15 reads total, CV>0.30) in Multiplot; time-course DE by maSigPro two-step regression (alpha 0.05, FDR 5%, cluster r2>=0.65); volcano/FC-FC plots in Multiplot Studio; GSEA Hallmark (S4.7.p1-p2)",
+      "inclusion": "Qd and TA whole muscle; replicates with Pearson r<0.9 or PCA outliers removed (S4.7.p1)",
+      "factors": "exercise (SED/EXT; d0/d1/d2/d7 after AEX), muscle (TA/Qd), genotype (Foxp3-DTR- / DTR+, all DT-injected)",
+      "paper_results": "No numeric DEG totals in text; cluster sizes only shown in Fig. 1J/3G. Named genes listed in study gate."
+     },
+     "reasoning": "Methods S4.7.p1-p2 define normalization and maSigPro FDR 5%. Fig. 2 legend: RNA-seq of Qd from sedentary and 2-week trained mice, n=3. Fig. 1 legend J: TA and Qd before AEX and during recovery, FC vs d0. Fig. 3 legend G: Qd of DTR- and DTR+ before AEX and during recovery.",
+     "locator": "S4.7.p1; S4.7.p2; FIG1; FIG2; FIG3; DA.p1",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true,
+      "checks": [
+       "DA.p1 names GSE220181",
+       "Qd/TA muscle, Foxp3DTR, EXT/AEX naming match paper",
+       "data_processing matches S4.7.p1 (STAR 2.7.3a, featureCounts, QC text identical)"
+      ]
+     },
+     "reasoning": "DA.p1 deposits whole-muscle transcriptomes as GSE220181; sample titles reproduce the paper's arms.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": "title",
+     "patterns": {
+      "ex": [
+       "title",
+       "^(SED|EXT)_"
+      ],
+      "geno": [
+       "title",
+       "Foxp3DTR(neg|pos)_"
+      ]
+     },
+     "recode": {},
+     "aliases": {},
+     "exclude_samples": {
+      "GSM6793175": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793176": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793177": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793178": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793179": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793180": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793181": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793182": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793183": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793184": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793185": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793186": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793187": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793188": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793189": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793190": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793191": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793192": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793193": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793194": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793195": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793196": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793197": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793198": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793199": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793200": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793201": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793202": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793203": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793204": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793205": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793206": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793207": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793208": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793209": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793210": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793211": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793212": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793213": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793226": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793227": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793228": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793229": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793230": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793231": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793232": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793233": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793234": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793235": "not part of this case's sample set (other experiment in the same series)"
+     },
+     "reasoning": "Matrix columns equal GEO titles (61/61). The training experiment uses 'SED_/EXT_Foxp3DTRneg|pos' titles (all DT-injected, n=3 each); the 'Sed_Foxp3DTR+/-' sedentary mice belong to the acute experiment (same title style as ExerD1/ExerD7) and are not mixed in. IgG/anti-IFNg trained mice and aged mice are other experiments.",
+     "confidence": "medium"
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "DESeq2",
+     "reasoning": "GSE220181_Genes_count_table.tsv.gz: 100% integers, max ~1e6, many zeros; data_processing: 'tab-delimited text files include raw read counts' from featureCounts; paper normalized raw counts with DESeq2 (S4.7.p1).",
+     "confidence": "high"
+    },
+    "design": {
+     "factors": [
+      "ex"
+     ],
+     "references": {
+      "ex": "SED"
+     },
+     "organism": "Mouse",
+     "strata": [
+      "geno"
+     ],
+     "planned": [
+      "ex_EXT_vs_SED_geno-neg",
+      "ex_EXT_vs_SED_geno-pos"
+     ],
+     "final": {
+      "analysis_type": "two-group per genotype stratum",
+      "design_column": "ex",
+      "control": "SED",
+      "treatment": "EXT",
+      "contrasts": [
+       {
+        "name": "ex_EXT_vs_SED_geno-neg",
+        "control": "SED",
+        "treatment": "EXT",
+        "role": "primary"
+       },
+       {
+        "name": "ex_EXT_vs_SED_geno-pos",
+        "control": "SED",
+        "treatment": "EXT",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Fig. 2D: sedentary vs 2-week trained Qd, n=3. The series holds no C57BL/6J trained mice, so the Treg-replete DT-injected DTR- littermates (functionally wild type) are the Fig. 2D arms; DTR+ EXT vs SED is the Treg-depleted training response used in Fig. 3H/I. Genotype is a stratum so the exercise effect is estimated within genotype.",
+     "candidates": [
+      {
+       "value": "EXT DTR+ vs EXT DTR- (Fig. 6A)",
+       "reason_rejected": "genotype (Treg depletion) effect, not an exercise effect"
+      },
+      {
+       "value": "pool DTR- and DTR+",
+       "reason_rejected": "Treg depletion changes the training response (paper's main finding)"
+      }
+     ],
+     "confidence": "medium"
+    },
+    "covariance": {
+     "final": {
+      "status": "not_required",
+      "blocking_terms": [],
+      "covariates": []
+     },
+     "confounding_candidates": null,
+     "reasoning": "Independent mice per arm; no batch/sex column recorded; one stratum per fit.",
+     "confidence": "medium"
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald)",
+      "formula": "~ ex",
+      "paper_route": {
+       "method": "DESeq2 normalization + Multiplot Studio volcano (test unstated)",
+       "status": "blocked",
+       "reason": "Multiplot Studio test for Fig. 2D is not specified; GenePattern tool not available"
+      },
+      "deviations": [
+       "DESeq2 Wald test per genotype stratum instead of Multiplot volcano",
+       "paper's <15-reads / CV>0.30 gene filter not applied (DESeq2 independent filtering instead)"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Raw counts; paper normalized with DESeq2.",
+     "confidence": "medium"
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": 1.0,
+       "inclusive": false
+      },
+      "deviation_note": "Paper's FDR 5% (maSigPro / Multiplot) applied to DESeq2 Wald BH padj; audit adds |log2FC|>1."
+     },
+     "reasoning": "S4.7.p2 states FDR 5% for differential transcripts; no fold-change cutoff.",
+     "confidence": "medium"
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation",
+      "caveats": [
+       "Fig. 2D WT arms taken as DT-injected DTR- littermates (no C57BL/6J trained mice deposited)",
+       "paper gives no DEG count for Fig. 2D; comparison is by named genes and Hallmark GSEA direction"
+      ]
+     },
+     "paper_counts": {},
+     "paper_genes": {
+      "ex_EXT_vs_SED_geno-neg": [
+       "Actn2",
+       "Ankrd2",
+       "Cryab",
+       "Myh1",
+       "Myh2",
+       "Postn",
+       "Cd44",
+       "Cd68",
+       "Cd274",
+       "Lyz2",
+       "Col4a2",
+       "Mmp14",
+       "Angpt1"
+      ]
+     },
+     "reasoning": "S2.2.p2 lists genes up-regulated after 2wk EXT; Fig. 2E OXPHOS/IFNg/IFNa Hallmarks up.",
+     "confidence": "medium"
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "wild-type trained arm",
+     "paper": "Fig. 2D 'sedentary and 2-week exercise-trained mice'",
+     "data": "trained Qd only from DT-injected Foxp3-DTR- / DTR+ mice",
+     "disposition": "executable_with_declared_deviation"
+    },
+    {
+     "item": "annotation",
+     "paper": "GENCODE vM16 (S4.7.p1)",
+     "data": "GENCODE vM25 (GEO data_processing)",
+     "disposition": "executable_without_change"
+    }
+   ],
+   "executions": [
+    {
+     "name": "ex_EXT_vs_SED_geno-neg",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "ex",
+      "control_group": "SED",
+      "treatment_group": "EXT",
+      "alpha": 0.05
+     },
+     "subset": {
+      "geno": [
+       "neg"
+      ]
+     },
+     "role": "primary",
+     "reasoning": "Fig. 2D training effect in Treg-replete muscle"
+    },
+    {
+     "name": "ex_EXT_vs_SED_geno-pos",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "ex",
+      "control_group": "SED",
+      "treatment_group": "EXT",
+      "alpha": 0.05
+     },
+     "subset": {
+      "geno": [
+       "pos"
+      ]
+     },
+     "role": "secondary",
+     "reasoning": "Training effect in Treg-depleted muscle (Fig. 3H/I FC/FC axis)"
+    }
+   ],
+   "enrichment": [
+    {
+     "execution": "ex_EXT_vs_SED_geno-neg",
+     "ora": false,
+     "gsea": true,
+     "direction": "all",
+     "ranking_metric": "stat",
+     "reasoning": "Fig. 2E Hallmark GSEA EXT vs SED"
+    },
+    {
+     "execution": "ex_EXT_vs_SED_geno-pos",
+     "ora": false,
+     "gsea": true,
+     "direction": "all",
+     "ranking_metric": "stat",
+     "reasoning": "IFN Hallmarks in Treg-depleted training (Fig. 3H/I)"
+    }
+   ]
+  },
+  {
+   "case_id": "GSE220181_AEX_WT",
+   "accession": "GSE220181",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC10860652.paper.md"
+    ],
+    "metadata": "GSE220181/GSE220181_metadata.csv",
+    "matrix": "GSE220181/GSE220181_Genes_count_table.tsv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE220181"
+      ],
+      "primary_estimand": "Effect of exercise on whole-quadriceps (Qd) transcriptome: 2-week voluntary wheel training vs sedentary (Fig. 2D-E) and recovery time course after one acute treadmill bout vs sedentary d0 (Fig. 1J WT Qd/TA; Fig. 3G DTR-/DTR+ Qd).",
+      "planned_contrasts": [
+       "EXT 2wk vs SED, Qd (Fig. 2D volcano, Fig. 2E Hallmark GSEA; S2.2.p2-p3; n=3) - no DEG count stated",
+       "EXT vs SED within DTR- and within DTR+ (Fig. 3H/I FC/FC plots, S2.3.p2) - no count stated",
+       "Acute exercise d1/d2/d7 vs d0 sedentary per muscle TA and Qd (Fig. 1J, maSigPro time course; S2.1.p2)",
+       "Acute exercise d1/d7 vs d0 per genotype DTR-/DTR+ (Fig. 3G, maSigPro; S2.3.p2)",
+       "Not an exercise contrast: EXT DTR+ vs DTR- (Fig. 6A), anti-IFNg vs IgG in trained DTR+, aged sedentary anti-IFNg vs IgG"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "paper_method": "DESeq2 median-of-ratios normalization, gene filter (<15 reads total, CV>0.30) in Multiplot; time-course DE by maSigPro two-step regression (alpha 0.05, FDR 5%, cluster r2>=0.65); volcano/FC-FC plots in Multiplot Studio; GSEA Hallmark (S4.7.p1-p2)",
+      "inclusion": "Qd and TA whole muscle; replicates with Pearson r<0.9 or PCA outliers removed (S4.7.p1)",
+      "factors": "exercise (SED/EXT; d0/d1/d2/d7 after AEX), muscle (TA/Qd), genotype (Foxp3-DTR- / DTR+, all DT-injected)",
+      "paper_results": "No numeric DEG totals in text; cluster sizes only shown in Fig. 1J/3G. Named genes listed in study gate."
+     },
+     "reasoning": "Methods S4.7.p1-p2 define normalization and maSigPro FDR 5%. Fig. 2 legend: RNA-seq of Qd from sedentary and 2-week trained mice, n=3. Fig. 1 legend J: TA and Qd before AEX and during recovery, FC vs d0. Fig. 3 legend G: Qd of DTR- and DTR+ before AEX and during recovery.",
+     "locator": "S4.7.p1; S4.7.p2; FIG1; FIG2; FIG3; DA.p1",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true,
+      "checks": [
+       "DA.p1 names GSE220181",
+       "Qd/TA muscle, Foxp3DTR, EXT/AEX naming match paper",
+       "data_processing matches S4.7.p1 (STAR 2.7.3a, featureCounts, QC text identical)"
+      ]
+     },
+     "reasoning": "DA.p1 deposits whole-muscle transcriptomes as GSE220181; sample titles reproduce the paper's arms.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": "title",
+     "patterns": {
+      "time": [
+       "title",
+       "^(Sed|Exer_d\\d)_"
+      ],
+      "muscle": [
+       "title",
+       "SKM\\.(Qd|TA)_"
+      ],
+      "subject": [
+       "title",
+       "_ID#(\\d+)$"
+      ]
+     },
+     "recode": {
+      "time": {
+       "Sed": "d0",
+       "Exer_d1": "d1",
+       "Exer_d2": "d2",
+       "Exer_d7": "d7"
+      }
+     },
+     "aliases": {},
+     "exclude_samples": {
+      "GSM6793199": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793200": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793201": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793202": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793203": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793204": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793205": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793206": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793207": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793208": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793209": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793210": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793211": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793212": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793213": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793214": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793215": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793216": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793217": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793218": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793219": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793220": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793221": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793222": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793223": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793224": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793225": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793226": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793227": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793228": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793229": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793230": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793231": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793232": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793233": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793234": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793235": "not part of this case's sample set (other experiment in the same series)"
+     },
+     "reasoning": "C57BL/6J AEX series: Sed (d0) and d1/d2/d7 recovery, TA and Qd from the same mice (ID#).",
+     "confidence": "high"
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "DESeq2",
+     "reasoning": "GSE220181_Genes_count_table.tsv.gz: 100% integers, max ~1e6, many zeros; data_processing: 'tab-delimited text files include raw read counts' from featureCounts; paper normalized raw counts with DESeq2 (S4.7.p1).",
+     "confidence": "high"
+    },
+    "design": {
+     "factors": [
+      "time"
+     ],
+     "references": {
+      "time": "d0"
+     },
+     "organism": "Mouse",
+     "strata": [
+      "muscle"
+     ],
+     "subject": "subject",
+     "planned": [
+      "time_d1_vs_d0_muscle-Qd",
+      "time_d2_vs_d0_muscle-Qd",
+      "time_d7_vs_d0_muscle-Qd",
+      "time_d1_vs_d0_muscle-TA",
+      "time_d2_vs_d0_muscle-TA",
+      "time_d7_vs_d0_muscle-TA"
+     ],
+     "final": {
+      "analysis_type": "multigroup time course per muscle",
+      "design_column": "time",
+      "contrasts": [
+       {
+        "name": "time_d1_vs_d0_muscle-Qd",
+        "control": "d0",
+        "treatment": "d1",
+        "role": "primary"
+       },
+       {
+        "name": "time_d2_vs_d0_muscle-Qd",
+        "control": "d0",
+        "treatment": "d2",
+        "role": "primary"
+       },
+       {
+        "name": "time_d7_vs_d0_muscle-Qd",
+        "control": "d0",
+        "treatment": "d7",
+        "role": "primary"
+       },
+       {
+        "name": "time_d1_vs_d0_muscle-TA",
+        "control": "d0",
+        "treatment": "d1",
+        "role": "secondary"
+       },
+       {
+        "name": "time_d2_vs_d0_muscle-TA",
+        "control": "d0",
+        "treatment": "d2",
+        "role": "secondary"
+       },
+       {
+        "name": "time_d7_vs_d0_muscle-TA",
+        "control": "d0",
+        "treatment": "d7",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Fig. 1J: FC vs d0 controls per muscle; each post-exercise time vs sedentary d0 within muscle. Each mouse gives one TA and one Qd sample; muscle is a stratum so no comparison crosses muscles, and within a muscle every mouse appears once (independent groups).",
+     "candidates": [
+      {
+       "value": "maSigPro time x muscle regression",
+       "reason_rejected": "maSigPro executor not available in the runner"
+      },
+      {
+       "value": "muscle x time interaction (Qd-specific response)",
+       "reason_rejected": "exploratory; paired muscles would need subject blocking across strata - not planned here"
+      }
+     ],
+     "confidence": "medium"
+    },
+    "covariance": {
+     "final": {
+      "status": "not_required",
+      "blocking_terms": [],
+      "covariates": []
+     },
+     "confounding_candidates": null,
+     "reasoning": "Within each muscle stratum, time groups are different mice; subject key needed only for cross-muscle contrasts, which are not run.",
+     "confidence": "medium"
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald)",
+      "formula": "~ time",
+      "paper_route": {
+       "method": "maSigPro two-step regression",
+       "status": "blocked",
+       "reason": "no maSigPro executor in this environment"
+      },
+      "deviations": [
+       "pairwise DESeq2 Wald vs d0 from one model per muscle instead of maSigPro time-course regression"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Raw counts.",
+     "confidence": "medium"
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": 1.0,
+       "inclusive": false
+      },
+      "deviation_note": "Paper's FDR 5% (maSigPro / Multiplot) applied to DESeq2 Wald BH padj; audit adds |log2FC|>1."
+     },
+     "reasoning": "S4.7.p2 maSigPro FDR 5%; applied to DESeq2 padj.",
+     "confidence": "medium"
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation",
+      "caveats": [
+       "paper's maSigPro DE set is a time-course union per muscle, not pairwise counts; counts are not directly comparable"
+      ]
+     },
+     "paper_counts": {},
+     "paper_genes": {
+      "aexwt/time_d1_vs_d0_muscle-Qd": [
+       "Ankrd2",
+       "Cryab",
+       "Des"
+      ],
+      "aexwt/time_d7_vs_d0_muscle-Qd": [
+       "H19",
+       "Myog",
+       "Ncam1",
+       "Ifi27"
+      ]
+     },
+     "reasoning": "S2.1.p2: C1.2 early-induced (Ankrd2, Cryab, Des), C1.8 late-induced in Qd (H19, Myog, Ncam1, Ifi27).",
+     "confidence": "medium"
+    }
+   },
+   "discrepancies": [],
+   "executions": [
+    {
+     "name": "aexwt",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": "planned",
+      "covariates": []
+     },
+     "role": "primary",
+     "reasoning": "every planned time vs d0 contrast; one model per muscle stratum"
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE220181_AEX_DTR",
+   "accession": "GSE220181",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC10860652.paper.md"
+    ],
+    "metadata": "GSE220181/GSE220181_metadata.csv",
+    "matrix": "GSE220181/GSE220181_Genes_count_table.tsv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE220181"
+      ],
+      "primary_estimand": "Effect of exercise on whole-quadriceps (Qd) transcriptome: 2-week voluntary wheel training vs sedentary (Fig. 2D-E) and recovery time course after one acute treadmill bout vs sedentary d0 (Fig. 1J WT Qd/TA; Fig. 3G DTR-/DTR+ Qd).",
+      "planned_contrasts": [
+       "EXT 2wk vs SED, Qd (Fig. 2D volcano, Fig. 2E Hallmark GSEA; S2.2.p2-p3; n=3) - no DEG count stated",
+       "EXT vs SED within DTR- and within DTR+ (Fig. 3H/I FC/FC plots, S2.3.p2) - no count stated",
+       "Acute exercise d1/d2/d7 vs d0 sedentary per muscle TA and Qd (Fig. 1J, maSigPro time course; S2.1.p2)",
+       "Acute exercise d1/d7 vs d0 per genotype DTR-/DTR+ (Fig. 3G, maSigPro; S2.3.p2)",
+       "Not an exercise contrast: EXT DTR+ vs DTR- (Fig. 6A), anti-IFNg vs IgG in trained DTR+, aged sedentary anti-IFNg vs IgG"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "paper_method": "DESeq2 median-of-ratios normalization, gene filter (<15 reads total, CV>0.30) in Multiplot; time-course DE by maSigPro two-step regression (alpha 0.05, FDR 5%, cluster r2>=0.65); volcano/FC-FC plots in Multiplot Studio; GSEA Hallmark (S4.7.p1-p2)",
+      "inclusion": "Qd and TA whole muscle; replicates with Pearson r<0.9 or PCA outliers removed (S4.7.p1)",
+      "factors": "exercise (SED/EXT; d0/d1/d2/d7 after AEX), muscle (TA/Qd), genotype (Foxp3-DTR- / DTR+, all DT-injected)",
+      "paper_results": "No numeric DEG totals in text; cluster sizes only shown in Fig. 1J/3G. Named genes listed in study gate."
+     },
+     "reasoning": "Methods S4.7.p1-p2 define normalization and maSigPro FDR 5%. Fig. 2 legend: RNA-seq of Qd from sedentary and 2-week trained mice, n=3. Fig. 1 legend J: TA and Qd before AEX and during recovery, FC vs d0. Fig. 3 legend G: Qd of DTR- and DTR+ before AEX and during recovery.",
+     "locator": "S4.7.p1; S4.7.p2; FIG1; FIG2; FIG3; DA.p1",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true,
+      "checks": [
+       "DA.p1 names GSE220181",
+       "Qd/TA muscle, Foxp3DTR, EXT/AEX naming match paper",
+       "data_processing matches S4.7.p1 (STAR 2.7.3a, featureCounts, QC text identical)"
+      ]
+     },
+     "reasoning": "DA.p1 deposits whole-muscle transcriptomes as GSE220181; sample titles reproduce the paper's arms.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": "title",
+     "patterns": {
+      "time": [
+       "title",
+       "^(Sed|ExerD1|ExerD7)_"
+      ],
+      "geno": [
+       "title",
+       "Foxp3DTR([+-])_"
+      ]
+     },
+     "recode": {
+      "time": {
+       "Sed": "d0",
+       "ExerD1": "d1",
+       "ExerD7": "d7"
+      },
+      "geno": {
+       "+": "pos",
+       "-": "neg"
+      }
+     },
+     "aliases": {},
+     "exclude_samples": {
+      "GSM6793175": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793176": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793177": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793178": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793179": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793180": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793181": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793182": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793183": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793184": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793185": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793186": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793187": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793188": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793189": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793190": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793191": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793192": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793193": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793194": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793195": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793196": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793197": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793198": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793214": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793215": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793216": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793217": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793218": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793219": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793220": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793221": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793222": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793223": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793224": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793225": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793226": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793227": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793228": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793229": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793230": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793231": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793232": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793233": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793234": "not part of this case's sample set (other experiment in the same series)",
+      "GSM6793235": "not part of this case's sample set (other experiment in the same series)"
+     },
+     "reasoning": "Acute experiment with Treg ablation: 'Sed_/ExerD1_/ExerD7_Foxp3DTR+/-' titles, all DT-injected.",
+     "confidence": "high"
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "DESeq2",
+     "reasoning": "GSE220181_Genes_count_table.tsv.gz: 100% integers, max ~1e6, many zeros; data_processing: 'tab-delimited text files include raw read counts' from featureCounts; paper normalized raw counts with DESeq2 (S4.7.p1).",
+     "confidence": "high"
+    },
+    "design": {
+     "factors": [
+      "time"
+     ],
+     "references": {
+      "time": "d0"
+     },
+     "organism": "Mouse",
+     "strata": [
+      "geno"
+     ],
+     "planned": [
+      "time_d1_vs_d0_geno-neg",
+      "time_d7_vs_d0_geno-neg",
+      "time_d1_vs_d0_geno-pos",
+      "time_d7_vs_d0_geno-pos"
+     ],
+     "final": {
+      "analysis_type": "multigroup time course per genotype",
+      "design_column": "time",
+      "contrasts": [
+       {
+        "name": "time_d1_vs_d0_geno-neg",
+        "control": "d0",
+        "treatment": "d1",
+        "role": "exploratory"
+       },
+       {
+        "name": "time_d7_vs_d0_geno-neg",
+        "control": "d0",
+        "treatment": "d7",
+        "role": "exploratory"
+       },
+       {
+        "name": "time_d1_vs_d0_geno-pos",
+        "control": "d0",
+        "treatment": "d1",
+        "role": "exploratory"
+       },
+       {
+        "name": "time_d7_vs_d0_geno-pos",
+        "control": "d0",
+        "treatment": "d7",
+        "role": "exploratory"
+       }
+      ]
+     },
+     "reasoning": "Fig. 3G: FC vs d0 per genotype. Several cells have n=2 after the paper's QC removal (DTR+ d0, DTR+ d7, DTR- d7) -> run as exploratory small-n contrasts.",
+     "candidates": [
+      {
+       "value": "genotype x time interaction",
+       "reason_rejected": "Treg effect on the response, not the exercise effect; n=2 cells"
+      }
+     ],
+     "confidence": "medium"
+    },
+    "covariance": {
+     "final": {
+      "status": "not_required",
+      "blocking_terms": [],
+      "covariates": []
+     },
+     "confounding_candidates": null,
+     "reasoning": "Independent mice per cell.",
+     "confidence": "medium"
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald)",
+      "formula": "~ time",
+      "paper_route": {
+       "method": "maSigPro two-step regression",
+       "status": "blocked",
+       "reason": "no maSigPro executor in this environment"
+      },
+      "deviations": [
+       "pairwise DESeq2 Wald vs d0 per genotype instead of maSigPro"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Raw counts.",
+     "confidence": "medium"
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S4.7.p2"
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": 1.0,
+       "inclusive": false
+      },
+      "deviation_note": "Paper's FDR 5% (maSigPro / Multiplot) applied to DESeq2 Wald BH padj; audit adds |log2FC|>1."
+     },
+     "reasoning": "S4.7.p2 maSigPro FDR 5%; applied to DESeq2 padj.",
+     "confidence": "medium"
+    },
+    "study": {
+     "final": {
+      "route": "exploratory",
+      "caveats": [
+       "n=2 in three of six cells; exploratory only"
+      ]
+     },
+     "paper_counts": {},
+     "paper_genes": {
+      "aexdtr/time_d7_vs_d0_geno-pos": [
+       "Ankrd2",
+       "Cryab",
+       "Dysf",
+       "Hif1a",
+       "Stat1",
+       "Irf1",
+       "H2-Ab1"
+      ],
+      "aexdtr/time_d7_vs_d0_geno-neg": [
+       "Ankrd2",
+       "Cryab",
+       "Stat1",
+       "Irf1"
+      ]
+     },
+     "reasoning": "S2.3.p2: C2.2/C2.12 more strongly induced in DTR+ muscle.",
+     "confidence": "medium"
+    }
+   },
+   "discrepancies": [],
+   "executions": [
+    {
+     "name": "aexdtr",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": "planned",
+      "covariates": [],
+      "include": [
+       "time_d1_vs_d0_geno-neg",
+       "time_d7_vs_d0_geno-neg",
+       "time_d1_vs_d0_geno-pos",
+       "time_d7_vs_d0_geno-pos"
+      ]
+     },
+     "role": "exploratory",
+     "reasoning": "small-n planned contrasts per genotype"
+    }
+   ],
+   "enrichment": []
+  }
+ ]
+}

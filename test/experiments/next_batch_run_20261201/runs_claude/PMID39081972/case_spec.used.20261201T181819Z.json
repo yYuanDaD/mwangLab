@@ -1,0 +1,534 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID39081972",
+  "request": "Analyze GSE203554 (bulk RNA-seq, screen route limma) for PMID 39081972 (Beneficial effects of physical exercise and an orally active mGluR2/3 antagonist pro-drug on neurogenesis and behavior in an Alzheimer's amyloidosis model.): how exercise affects gene expression as the paper intends. Run label PMID39081972.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE203554",
+      "accession": "GSE203554",
+      "inputs": {
+        "paper": [
+          "E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC11285632.paper.md"
+        ],
+        "metadata": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID39081972/GSE203554_metadata_authorsSV.csv",
+        "matrix": "GSE203554/GSE203554_borchelt.final.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": [
+          "test/experiments/next_batch_run_20261201/runs_claude/PMID39081972/prep_sva_authors.R",
+          "test/experiments/next_batch_run_20261201/runs_claude/PMID39081972/prep_gene_universe.py"
+        ]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": [
+              "GSE203554"
+            ],
+            "assay": "bulk RNA-seq (paired-end, HiSeq 2500) of hippocampal dentate gyrus, 4-month-old mice (S2.10.p1, S3.4.p1)",
+            "primary_estimand": "Effect of one month of voluntary wheel running (physical exercise, PE) on dentate-gyrus gene expression in APP/PS1 mice: APP/PS1+PE vs APP/PS1 control (S2.13.p1, S3.4.p3)",
+            "factors": {
+              "group": [
+                "WT",
+                "APP/PS1 control",
+                "APP/PS1 + BCI-838",
+                "APP/PS1 + PE",
+                "APP/PS1 combination (BCI-838 + PE)"
+              ]
+            },
+            "sample_inclusion": "all 24 DG samples, 5 groups (S2.13.p1); paper states WT 5, APP/PS1 control 5, BCI-838 5, PE 4, combination 5",
+            "planned_contrasts": [
+              "APP/PS1+PE vs APP/PS1 control (S3.4.p3; paper: 7 DEGs, 2 up / 5 down) - exercise, primary",
+              "APP/PS1 combination vs APP/PS1+BCI-838 (S3.4.p3; paper: 0 DEGs) - exercise on the BCI-838 background",
+              "APP/PS1 combination vs APP/PS1 control (S3.4.p3; paper: 17 DEGs, 7 up / 10 down) - exercise + drug",
+              "APP/PS1+BCI-838 vs APP/PS1 control (S3.4.p2; paper: 319 DEGs, 191 up / 128 down) - drug only",
+              "APP/PS1 combination vs APP/PS1+PE (S3.4.p3; paper: 772 DEGs) - drug on exercise background",
+              "APP/PS1+BCI-838 vs APP/PS1+PE (S2.13.p1; count not reported)",
+              "APP/PS1 control vs WT (S3.4.p4; paper: 60 DEGs, 41 up / 19 down) - genotype"
+            ],
+            "repeated_measure_unit": "none; one DG sample per animal",
+            "normalization": "DESeq2 library-size normalisation; 18,357 genes analysed (S2.13.p1)",
+            "paper_method": "featureCounts/htseq counts -> svaseq (n.sv = 5) surrogate variables as covariates -> DESeq2, BH (S2.12.p1, S2.13.p1); GEO data_processing: 'DEG analysis of SVA-adjusted readcounts using DeSeq package in R'",
+            "paper_threshold": {
+              "metric": "FDR",
+              "cutoff": 0.05,
+              "effect_metric": null,
+              "effect_cutoff": null,
+              "source_locator": "S2.13.p1",
+              "inclusive": true
+            },
+            "paper_results": {
+              "PE_vs_control": 7,
+              "combination_vs_BCI": 0,
+              "combination_vs_control": 17,
+              "BCI_vs_control": 319,
+              "combination_vs_PE": 772,
+              "control_vs_WT": 60
+            },
+            "authors_script": "github.com/MesudeBicak/AlzheimersDiseaseResearch BCI838vsExerciseAPPPS1Mice/deseq-sva-deg-analysis.R (S2.15.p1): labels by column order WT5/BNN5/BNY4/BYN5/BYY5; svaseq on full-matrix DESeq-normalised counts filtered to <=3 zeros, mod ~group, mod0 ~1, n.sv auto, no seed; design line 47 ~ BCI + Exercise + BCI:Exercise + SVs (columns not defined in coldata; results use contrast on group, so ~group + SVs is what can run); DESeq on all genes, then <=3 zeros and rowSums>=10 before results(); padj <= 0.05."
+          },
+          "reasoning": "Methods S2.11-S2.13 and Results S3.4 define five groups, seven pairwise comparisons from one count matrix, svaseq with 5 SVs as covariates, DESeq2, BH FDR 0.05 with no fold-change rule. The exercise question of this request is answered by PE vs control (primary) and combination vs BCI-838 (exercise effect with the drug held constant); combination vs control mixes exercise and drug. The other four paper comparisons are run from the same model as secondary context, not as exercise estimands.",
+          "confidence": "high",
+          "locator": "S2.12.p1, S2.13.p1, S3.4.p2-p4"
+        },
+        "ownership": {
+          "final": {
+            "owned": true,
+            "checks": [
+              "S6.p1 names GSE203554",
+              "GEO series: 24 DG samples, WT/APP-PS1, treatments control/BCI-838/PE/both, matching S2.13.p1",
+              "normalised file has exactly the 18,357 genes the paper analysed (S2.13.p1)",
+              "data_processing names SVA + DESeq, matching S2.12-S2.13"
+            ]
+          },
+          "reasoning": "The paper's data availability statement cites GSE203554; sample count, groups, gene count and processing match.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "key",
+          "key_patterns": {
+            "key": [
+              "description",
+              ",([^,]+)$"
+            ]
+          },
+          "patterns": {
+            "grp": [
+              "title",
+              "^(WT|APP/PS1) hippocampal dentate gyrus (control|administered|exposed|presented)"
+            ]
+          },
+          "recode": {
+            "grp": {
+              "WT_control": "WT",
+              "APP/PS1_control": "APP",
+              "APP/PS1_administered": "BCI",
+              "APP/PS1_exposed": "PE",
+              "APP/PS1_presented": "COMBO"
+            }
+          },
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns (WT_191, APPPI184, ...) are the last comma field of GEO 'description'; exact match on that derived key for all 24. Group from GEO title (genotype + treatment), cross-checked against characteristics genotype/treatment columns. prep_sva_authors.R also checks GEO group labels equal the authors column-order labels (WT5, BNN=control 5, BNY=BCI 4, BYN=exercise 5, BYY=combination 5).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {
+            "source": "GSE203554_borchelt.final.txt.gz restricted to the 18,357 genes of the authors' normalised file (prep_gene_universe.py)",
+            "paper_input": "gene counts (featureCounts per S2.11.p1; htseq-count per GEO) analysed with DESeq2"
+          },
+          "reasoning": "All values integers (integer_fraction 1.0, median 123, max 1.49e6); GEO supplementary description: 'Raw readcounts provided in matrix format'. Paper's input is the same count matrix.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": [
+            "grp"
+          ],
+          "references": {
+            "grp": "APP"
+          },
+          "organism": "Mouse",
+          "planned": [
+            "grp_PE_vs_APP",
+            "grp_COMBO_vs_BCI",
+            "grp_COMBO_vs_APP"
+          ],
+          "final": {
+            "analysis_type": "multi-group, one model over five groups with planned pairwise contrasts",
+            "design_column": "grp",
+            "contrasts": [
+              {
+                "name": "grp_PE_vs_APP",
+                "control": "APP",
+                "treatment": "PE",
+                "role": "primary"
+              },
+              {
+                "name": "grp_COMBO_vs_BCI",
+                "control": "BCI",
+                "treatment": "COMBO",
+                "role": "secondary"
+              },
+              {
+                "name": "grp_COMBO_vs_APP",
+                "control": "APP",
+                "treatment": "COMBO",
+                "role": "secondary"
+              }
+            ]
+          },
+          "candidates": [
+            {
+              "value": "2x2 factorial drug x exercise within APP/PS1 (interaction term)",
+              "reason_rejected": "the paper reports pairwise group comparisons, not a factorial model; pairwise contrasts from the one five-group model are the paper's estimands"
+            },
+            {
+              "value": "APP/PS1+PE vs APP/PS1 control fitted on those 9-10 samples only",
+              "reason_rejected": "the paper fitted one matrix over all 24 samples (S2.13.p1); one model with contrasts"
+            }
+          ],
+          "reasoning": "Five independent groups of mice; one control (APP/PS1 control) and several treated levels, so one model with planned contrasts, no pooling. Exercise estimands: PE vs APP (primary), COMBO vs BCI (exercise with drug held constant), COMBO vs APP (exercise + drug). The remaining four paper comparisons are run from the same model as secondary (non-exercise) context.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {
+            "status": "required",
+            "blocking_terms": [],
+            "covariates": [
+              {
+                "name": "SV1",
+                "disposition": "svaseq surrogate variable, included as the paper did (S2.12.p1); omitted in the sensitivity run"
+              },
+              {
+                "name": "SV2",
+                "disposition": "svaseq surrogate variable, included as the paper did (S2.12.p1); omitted in the sensitivity run"
+              },
+              {
+                "name": "SV3",
+                "disposition": "svaseq surrogate variable, included as the paper did (S2.12.p1); omitted in the sensitivity run"
+              },
+              {
+                "name": "SV4",
+                "disposition": "svaseq surrogate variable, included as the paper did (S2.12.p1); omitted in the sensitivity run"
+              },
+              {
+                "name": "SV5",
+                "disposition": "svaseq surrogate variable, included as the paper did (S2.12.p1); omitted in the sensitivity run"
+              }
+            ]
+          },
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, one sample each; no batch/sex/lane recorded in GEO. The paper adds 5 svaseq surrogate variables for unexplained variance (S2.12.p1); these are estimated from the data, not metadata columns, computed by prep_sva_authors.R and passed as numeric metadata columns SV1..SV5. Group sizes differ slightly between paper and GEO (see discrepancies).",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (R) Wald with 5 svaseq surrogate variables",
+            "formula": "~ SV1 + SV2 + SV3 + SV4 + SV5 + grp",
+            "paper_route": {
+              "method": "svaseq (n.sv=5) + DESeq2, BH FDR",
+              "status": "reproduced"
+            },
+            "deviations": [
+              "SVs computed by prep_sva_authors.R with the authors svaseq call (identical to the executor-internal SVs, r=1.0); n.sv fixed at 5 as the paper reports, whereas the script auto-estimates (num.sv gives 4 here: sensitivity run autosva_deseq2)",
+              "script design line 47 (~ BCI + Exercise + BCI:Exercise + SVs) cannot run as written (no BCI/Exercise columns, results on group); used ~ SVs + group",
+              "script filters genes (<=3 zeros, rowSums>=10) after DESeq() and before results(); the executor fits all 26,667 genes with no post-fit filter (sensitivity sva_deseq2_genefilter fits the 18,357 <=3-zero genes)",
+              "R 4.6 / DESeq2 1.51.7 / sva 3.60 vs the paper R 4.0.2"
+            ],
+            "reasoning": "Raw counts support DESeq2; route rebuilt from the authors script (S2.15.p1). Screen hint limma not used."
+          },
+          "transform": null,
+          "reasoning": "Raw counts support DESeq2; the R executor reproduces svaseq + DESeq2. The screen hint 'limma' is not used because the paper's own route is DESeq2 on counts. A pydeseq2 ~grp run without SVs is a sensitivity analysis.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {
+              "metric": "padj",
+              "cutoff": 0.05,
+              "effect_metric": null,
+              "effect_cutoff": null,
+              "inclusive": true
+            },
+            "threshold_source": "paper",
+            "applied_threshold": {
+              "metric": "padj",
+              "cutoff": 0.05,
+              "effect_metric": null,
+              "effect_cutoff": null,
+              "inclusive": true
+            },
+            "audit_threshold": {
+              "metric": "padj",
+              "cutoff": 0.05,
+              "effect_metric": "log2FoldChange",
+              "effect_cutoff": 0.5849625
+            }
+          },
+          "reasoning": "S2.13.p1: BH, DEGs at FDR 0.05, no FC rule; authors script line 84 counts padj <= 0.05 (inclusive). Audit rule (labelled) adds |log2FC| > log2(1.5).",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "paper_aligned",
+            "caveats": [
+              "GEO and the authors script both label 4 BCI-838 and 5 PE samples; the paper text (BCI n=5, PE n=4) is wrong.",
+              "Exercise result is small and direction-consistent with the paper but not reproduced in count, and depends on SV handling (no-SVA run gives many choroid-plexus-like DEGs)."
+            ]
+          },
+          "paper_counts": {
+            "sva_deseq2/grp_PE_vs_APP": 7,
+            "sva_deseq2/grp_COMBO_vs_BCI": 0,
+            "sva_deseq2/grp_COMBO_vs_APP": 17,
+            "sva_deseq2/grp_BCI_vs_APP": 319,
+            "sva_deseq2/grp_COMBO_vs_PE": 772,
+            "sva_deseq2/grp_APP_vs_WT": 60
+          },
+          "paper_genes": {
+            "sva_deseq2/grp_BCI_vs_APP": [
+              "Bdnf",
+              "Pik3c2a",
+              "Il11ra1",
+              "Eif5a",
+              "Itgb8",
+              "Grm1",
+              "Grm5",
+              "Abca1"
+            ]
+          },
+          "reasoning": "Paper-aligned route: same matrix, svaseq 5 SVs, DESeq2, FDR 0.05.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {
+          "item": "group sizes",
+          "paper": "BCI-838 n=5, PE n=4 (S2.13.p1)",
+          "data": "GEO: BCI-838 4 samples, PE 5 samples; the authors script (line 25) also has BCI (BNY) 4 and exercise (BYN) 5, so the paper text n is the error",
+          "disposition": "executable_without_change"
+        },
+        {
+          "item": "counting tool",
+          "paper": "featureCounts (S2.11.p1)",
+          "data": "GEO data_processing: htseq-count",
+          "disposition": "executable_without_change"
+        },
+        {
+          "item": "gene universe",
+          "paper": "18,357 genes (S2.13.p1); script line 33/66: <=3 zero samples, then rowSums>=10 after fitting",
+          "data": "raw file 26,667 genes",
+          "disposition": "executable_with_deviation"
+        },
+        {
+          "item": "n.sv",
+          "paper": "5 (S2.12.p1)",
+          "data": "script auto-estimates; num.sv gives 4 with sva 3.60 seed 1",
+          "disposition": "executable_with_deviation"
+        }
+      ],
+      "executions": [
+        {
+          "name": "sva_deseq2",
+          "tool": "tools.r_de_tools:run_r_de",
+          "role": "primary",
+          "args": {
+            "engine": "deseq2",
+            "levels": {
+              "grp": [
+                "APP",
+                "WT",
+                "BCI",
+                "PE",
+                "COMBO"
+              ]
+            },
+            "alpha": 0.1,
+            "contrasts": [
+              {
+                "name": "grp_PE_vs_APP",
+                "factor": "grp",
+                "test": "PE",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_COMBO_vs_BCI",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "BCI"
+              },
+              {
+                "name": "grp_COMBO_vs_APP",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_BCI_vs_APP",
+                "factor": "grp",
+                "test": "BCI",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_COMBO_vs_PE",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "PE"
+              },
+              {
+                "name": "grp_BCI_vs_PE",
+                "factor": "grp",
+                "test": "BCI",
+                "ref": "PE"
+              },
+              {
+                "name": "grp_APP_vs_WT",
+                "factor": "grp",
+                "test": "APP",
+                "ref": "WT"
+              }
+            ],
+            "design": "~ SV1 + SV2 + SV3 + SV4 + SV5 + grp",
+            "numeric": [
+              "SV1",
+              "SV2",
+              "SV3",
+              "SV4",
+              "SV5"
+            ],
+            "label": "sva_deseq2"
+          },
+          "reasoning": "Authors script (deseq-sva-deg-analysis.R): DESeq2 on the full raw matrix, 5 svaseq SVs (computed by prep_sva_authors.R exactly as script lines 27-45, n.sv=5 as S2.12.p1) + group, results() default alpha 0.1, the paper seven comparisons from one model."
+        },
+        {
+          "name": "sva_deseq2_genefilter",
+          "tool": "tools.r_de_tools:run_r_de",
+          "role": "sensitivity",
+          "filter_low_counts": {
+            "min_count": 1,
+            "min_samples": 21
+          },
+          "args": {
+            "engine": "deseq2",
+            "levels": {
+              "grp": [
+                "APP",
+                "WT",
+                "BCI",
+                "PE",
+                "COMBO"
+              ]
+            },
+            "alpha": 0.1,
+            "contrasts": [
+              {
+                "name": "grp_PE_vs_APP",
+                "factor": "grp",
+                "test": "PE",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_COMBO_vs_BCI",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "BCI"
+              },
+              {
+                "name": "grp_COMBO_vs_APP",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_BCI_vs_APP",
+                "factor": "grp",
+                "test": "BCI",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_COMBO_vs_PE",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "PE"
+              },
+              {
+                "name": "grp_BCI_vs_PE",
+                "factor": "grp",
+                "test": "BCI",
+                "ref": "PE"
+              },
+              {
+                "name": "grp_APP_vs_WT",
+                "factor": "grp",
+                "test": "APP",
+                "ref": "WT"
+              }
+            ],
+            "design": "~ SV1 + SV2 + SV3 + SV4 + SV5 + grp",
+            "numeric": [
+              "SV1",
+              "SV2",
+              "SV3",
+              "SV4",
+              "SV5"
+            ],
+            "label": "sva_deseq2_genefilter"
+          },
+          "reasoning": "Sensitivity: same model fitted on the 18,357 genes with <=3 zeros (script applies this filter after fitting; the executor can only filter before)."
+        },
+        {
+          "name": "autosva_deseq2",
+          "tool": "tools.r_de_tools:run_r_de",
+          "role": "sensitivity",
+          "args": {
+            "engine": "deseq2",
+            "levels": {
+              "grp": [
+                "APP",
+                "WT",
+                "BCI",
+                "PE",
+                "COMBO"
+              ]
+            },
+            "alpha": 0.1,
+            "contrasts": [
+              {
+                "name": "grp_PE_vs_APP",
+                "factor": "grp",
+                "test": "PE",
+                "ref": "APP"
+              },
+              {
+                "name": "grp_COMBO_vs_BCI",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "BCI"
+              },
+              {
+                "name": "grp_COMBO_vs_APP",
+                "factor": "grp",
+                "test": "COMBO",
+                "ref": "APP"
+              }
+            ],
+            "design": "~ ASV1 + ASV2 + ASV3 + ASV4 + grp",
+            "numeric": [
+              "ASV1",
+              "ASV2",
+              "ASV3",
+              "ASV4"
+            ],
+            "label": "autosva_deseq2"
+          },
+          "reasoning": "Sensitivity: n.sv auto-estimated as the script leaves it (num.sv gives 4 with sva 3.60, seed 1; paper reports 5)."
+        },
+        {
+          "name": "nosva_deseq2",
+          "tool": "tools.joint_contrasts:run_joint_deseq2",
+          "role": "sensitivity",
+          "args": {
+            "comparisons": [
+              "grp_PE_vs_APP",
+              "grp_COMBO_vs_BCI",
+              "grp_COMBO_vs_APP"
+            ]
+          },
+          "reasoning": "Sensitivity: pydeseq2 ~grp without surrogate variables."
+        }
+      ],
+      "enrichment": [
+        {
+          "execution": "sva_deseq2/grp_PE_vs_APP",
+          "ora": true,
+          "gsea": true,
+          "direction": "all",
+          "ranking_metric": "stat",
+          "reasoning": "Paper ran Enrichr on the PE vs control DEG set (S2.14.p1, S3.4.p3); GSEA on the full ranking adds a threshold-free view."
+        }
+      ]
+    }
+  ]
+}

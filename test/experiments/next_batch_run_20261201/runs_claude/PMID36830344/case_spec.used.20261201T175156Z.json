@@ -1,0 +1,133 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID36830344",
+  "request": "Analyze GSE220191 (bulk RNA-seq, screen route limma) for PMID 36830344 (Acupoint Catgut Embedding Improves Lipid Metabolism in Exercise-Induced Fatigue Rats via the PPAR Signaling Pathway.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE220191",
+      "accession": "GSE220191",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC9951690.paper.md"],
+        "metadata": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID36830344/GSE220191_metadata_sex.csv",
+        "matrix": "GSE220191/GSE220191_4_genes_fpkm_expression.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID36830344/prep_sex_metadata.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE220191"],
+            "assay": "bulk RNA-seq (Illumina, paired-end) of rat quadriceps femoris",
+            "primary_estimand": "Effect of 7 weeks incremental treadmill exercise ending in an exhaustive run (exercise-induced fatigue model) vs sedentary control on quadriceps gene expression (group B treadmill vs A control)",
+            "factors": {"group": ["A control", "B treadmill", "C catgut embedding 1 + treadmill", "D catgut embedding 2 + treadmill"]},
+            "sample_inclusion": "n=6 per group, half male / half female (S2.2.p1); all 24 deposited",
+            "planned_contrasts": [
+              "B (treadmill) vs A (control) - exercise effect (S2.11.p1, S3.1.p1; paper: 346 DEGs, 221 up / 125 down)",
+              "C (catgut 1) vs B (treadmill) - treatment effect, not an exercise contrast (S3.1.p1; paper: 363 DEGs, 144 up / 219 down)",
+              "D (catgut 2) vs B (treadmill) - treatment effect, not an exercise contrast (S3.1.p1; paper: 458 DEGs, 248 up / 210 down)"
+            ],
+            "repeated_measure_unit": "none (one sample per animal)",
+            "normalization": "FPKM (S2.8.p1, used for WGCNA)",
+            "paper_method": "DE tool not stated; FC + raw p-value rule (S2.8.p1); sequencing by LianChuan (S6.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "effect_cutoff_down": 0.5842413, "source_locator": "S2.8.p1"},
+            "paper_results": {"B_vs_A": 346, "C_vs_B": 363, "D_vs_B": 458, "genes_named": "Slc27a2 up in treadmill vs control (S4.p6); Fabp1, Apoc3, Lpl PPAR genes (Fig 9)"}
+          },
+          "reasoning": "S2.2.p1 defines four groups (n=6, half male/half female); S2.11.p1 states exercise effect = exercise-only vs control, treatment effect = each catgut group vs treadmill; S2.8.p1 gives DEG rule FC>1.5 or FC<0.667 and p<0.05 (raw p, no FDR); S3.1.p1 gives counts. DE software not named.",
+          "confidence": "high",
+          "locator": "S2.2.p1; S2.8.p1; S2.11.p1; S3.1.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["paper S10.p1 names GSE220191", "24 samples A1-D6 = 4 groups x 6, matching S2.2.p1", "tissue quadriceps muscle, Rattus norvegicus, matching S2.6.p1"]},
+          "reasoning": "Data availability statement S10.p1 names GSE220191; sample structure and tissue match.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "title",
+          "matrix_column_pattern": "^count\\.(.+)$",
+          "aliases": {"sex": "sex_inferred"},
+          "patterns": {"grp": ["title", "^([ABCD])\\d$"]},
+          "recode": {"grp": {"A": "CON", "B": "EX", "C": "ACE1", "D": "ACE2"}},
+          "exclude_samples": {},
+          "reasoning": "The deposited file holds FPKM.<title> and count.<title> blocks; keep the integer count.* block and strip the prefix so columns equal metadata title (A1..D6). Group letter from title, consistent with characteristics treatment (blank/treadmill/catgut 1/catgut 2). sex_inferred was added by prep_sex_metadata.py from chrY genes (Kdm5d, Eif2s3y, Uty CPM); GEO has no sex field.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "final": {"source": "count.* columns of GSE220191_4_genes_fpkm_expression.txt.gz", "paper_input": "FPKM for WGCNA (S2.8.p1); DE input not stated"},
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "reasoning": "count.* columns are 100% integers with library sizes 46-78M; the FPKM.* block is the normalized companion. Raw counts allow a count model; the screen's limma route is kept as a sensitivity on log2(CPM+1).",
+          "confidence": "high",
+          "candidates": [{"value": "FPKM block with limma", "reason_rejected": "raw counts are deposited alongside; count model preferred, limma kept as sensitivity"}]
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "CON"},
+          "organism": "Rat",
+          "planned": ["grp_EX_vs_CON"],
+          "covariate_candidates": ["sex"],
+          "final": {
+            "analysis_type": "multi-group, one model with planned contrasts",
+            "design_column": "grp",
+            "control": "CON",
+            "treatment": "EX",
+            "contrasts": [
+              {"name": "grp_EX_vs_CON", "control": "CON", "treatment": "EX", "role": "primary"}
+            ]
+          },
+          "reasoning": "Exercise estimand = B treadmill vs A sedentary control (S2.11.p1). Catgut groups C/D also run treadmill, so C/D vs B estimate the acupoint treatment, not exercise; they are run as secondary paper contrasts from the same model. All 24 samples fit one ~grp model.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": [{"name": "sex", "disposition": "sensitivity only; paper pooled sexes; balanced 3M/3F in CON and EX"}]},
+          "confounding_candidates": ["sex"],
+          "reasoning": "Independent animals, one sample each. Sex (inferred) is balanced in CON and EX (3/3) and ACE1 (3/3), ACE2 has 2M/4F; not confounded. Paper did not adjust for sex, so the primary model is ~grp; ~sex+grp runs as sensitivity and per-sex fits as exploratory.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald), one model on all four groups",
+            "formula": "~ grp",
+            "paper_route": {"method": "unstated (FC + raw p rule)", "status": "not_specified", "reason": "S2.8.p1 gives only the threshold; tool not named"},
+            "deviations": ["paper DE software unknown; DESeq2 on deposited counts used", "limma-trend on log2(CPM+1) run as sensitivity (screen route)"]
+          },
+          "transform": null,
+          "reasoning": "Integer counts support DESeq2; paper's tool is not stated so DESeq2 is the standard count route.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "effect_cutoff_down": 0.5842413, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "effect_cutoff_down": 0.5842413, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S2.8.p1: FC > 1.5 or FC < 0.667 and p-value < 0.05 (raw p). Up cutoff log2(1.5)=0.5849625, down cutoff -log2(0.667)=0.5842413. Audit: BH padj < 0.05, no FC rule.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["paper DE tool not named; DESeq2 chosen", "paper threshold uses raw p (no multiple-testing correction); audit FDR counts reported separately", "exercise is a 7-week training program ending with an exhaustive run; tissue collected after the final session, so acute exhaustion and training are not separable"]},
+          "paper_counts": {"primary/grp_EX_vs_CON": 346, "secondary_treatment/grp_ACE1_vs_EX": 363, "secondary_treatment/grp_ACE2_vs_EX": 458},
+          "paper_genes": {"primary/grp_EX_vs_CON": ["Slc27a2", "Fabp1", "Apoc3", "Lpl"]},
+          "reasoning": "Paper counts from S3.1.p1; Slc27a2 reported up in treadmill vs control (S4.p6); Fabp1/Apoc3/Lpl are the PPAR genes validated in Fig 9."
+        }
+      },
+      "discrepancies": [
+        {"item": "sex annotation", "paper": "half male, half female per group (S2.2.p1)", "data": "no sex field in GEO; chrY inference gives 3M/3F in A, B, C and 2M/4F in D", "disposition": "executable_without_change"},
+        {"item": "DE software", "paper": "not stated", "data": "integer counts deposited", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "primary", "tool": "tools.joint_contrasts:run_joint_deseq2", "args": {"comparisons": ["grp_EX_vs_CON"]}, "role": "primary", "reasoning": "Exercise effect B vs A from one ~grp DESeq2 model on all 24 samples."},
+        {"name": "secondary_treatment", "tool": "tools.joint_contrasts:run_joint_deseq2", "args": {"comparisons": ["grp_ACE1_vs_EX", "grp_ACE2_vs_EX"]}, "role": "secondary", "reasoning": "Paper's catgut-vs-treadmill contrasts (treatment, not exercise), same model."},
+        {"name": "sens_sex", "tool": "tools.joint_contrasts:run_joint_deseq2", "args": {"comparisons": ["grp_EX_vs_CON"], "covariates": ["sex"]}, "role": "sensitivity", "reasoning": "Sex-adjusted exercise effect; sex is a major expression axis."},
+        {"name": "sens_limma", "tool": "tools.limma_tools:run_limma_analysis", "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"}, "subset": {"grp": ["CON", "EX"]}, "transform": "log2(CPM+1)", "role": "sensitivity", "reasoning": "Screen route limma on log2(CPM+1)."},
+        {"name": "explor_male", "tool": "tools.deseq2_tools:run_deseq2_analysis", "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"}, "subset": {"grp": ["CON", "EX"], "sex": ["M"]}, "role": "exploratory", "reasoning": "Per-sex exploratory, n=3 vs 3."},
+        {"name": "explor_female", "tool": "tools.deseq2_tools:run_deseq2_analysis", "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"}, "subset": {"grp": ["CON", "EX"], "sex": ["F"]}, "role": "exploratory", "reasoning": "Per-sex exploratory, n=3 vs 3."}
+      ],
+      "enrichment": [
+        {"execution": "primary/grp_EX_vs_CON", "ora": true, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Paper reports GO/KEGG enrichment of DEGs and the PPAR pathway."}
+      ]
+    }
+  ]
+}

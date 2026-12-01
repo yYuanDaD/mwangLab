@@ -1,0 +1,153 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42450348",
+  "request": "Analyze GSE299436 (bulk RNA-seq, screen route counts) for PMID 42450348 (Systematic Evaluation of Competing Brain Transcriptomic Representations Reveals Reciprocal Patterns Across Heterogeneous Contexts.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE299436",
+      "accession": "GSE299436",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC13362261.paper.md"],
+        "metadata": "GSE299436/GSE299436_metadata.csv",
+        "matrix": "GSE299436/GSE299436_raw_counts_all_samples.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE299436"],
+            "assay": "bulk RNA-seq, rat hippocampus, raw counts",
+            "primary_estimand": "Effect of 10-week exercise training vs sedentary in old (20-month) male F344 rat hippocampus; one of 13 primary discovery datasets, intervention-like class oriented toward exercise (TAB1; S4.1.p3)",
+            "sample_inclusion": "Old exercise (OE_1-4) vs old sedentary (OS_1-4), 4 vs 4 (TAB1); young samples not part of the paper's contrast",
+            "factors": {"age": ["Young (6 mo)", "Old (20 mo)"], "trt": ["SED", "ET"]},
+            "planned_contrasts": ["Old exercise vs old sedentary (TAB1; no per-dataset DEG count reported)"],
+            "paper_method": "DESeq2 ~ analysis_group; features with >=10 counts in >=2 samples (S4.3.p3); no covariates (S4.3.p4)",
+            "paper_threshold": {"metric": "none", "cutoff": null, "effect_metric": null, "effect_cutoff": null, "source_locator": "S4.3.p3, S4.4.p3: dataset-level tables feed signed-z aggregation via nominal p; no per-dataset DEG threshold"},
+            "paper_results": "No per-dataset DEG counts; cross-study M1 (19 genes, higher in intervention-like) / M2 (81 genes, lower) reciprocal modules (S2.2.p2)"
+          },
+          "reasoning": "TAB1 lists GSE299436 as Old exercise vs old sedentary, 4 vs 4, primary discovery (intervention-like). S4.3.p3: integer counts -> DESeq2 with analysis_group as only term, filter >=10 counts in >=2 samples. The paper uses the full DE table (nominal p, log2FC) for Stouffer aggregation and never states a per-dataset DEG threshold or count.",
+          "confidence": "high",
+          "locator": "TAB1; S4.3.p3; S4.3.p4"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["TAB1 names GSE299436 rat hippocampus bulk counts", "GEO: Rattus norvegicus hippocampus, 6 vs 20 months x exercise/sedentary, n=4 per group", "matrix columns YE/OE/YS/OS_1-4 match GEO description 'Column name in processed file'"]},
+          "reasoning": "Paper table and GEO series agree on species, tissue, groups and 4-per-group size.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_patterns": {"key": ["description", "Column name in processed file: (\\w+)"]},
+          "key_column": "key",
+          "aliases": {"age": "characteristics_ch1.3.age", "trt": "characteristics_ch1.5.treatment"},
+          "recode": {
+            "age": {"6 months": "Young", "20 months": "Old"},
+            "trt": {"exercise training": "ET", "sedentary": "SED"}
+          },
+          "combine": {},
+          "exclude_samples": {},
+          "reasoning": "Exact match of matrix column names to the processed-file column name stated in GEO description; age and treatment from characteristics.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {"source": "GSE299436_raw_counts_all_samples.txt.gz", "paper_input": "integer-like count matrix (S4.3.p3)"},
+          "reasoning": "All values integers (integer_fraction 1.0), max 352151, median 3; file named raw counts; data_processing describes alignment to the rat genome and read counting. Paper treats it as counts for DESeq2.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["trt"],
+          "references": {"trt": "SED"},
+          "strata": ["age"],
+          "organism": "Rat",
+          "planned": ["trt_ET_vs_SED_age-Old"],
+          "final": {
+            "analysis_type": "two-group within stratum",
+            "design_column": "trt",
+            "control": "SED",
+            "treatment": "ET",
+            "contrasts": [
+              {"name": "trt_ET_vs_SED_age-Old", "control": "SED", "treatment": "ET", "stratum": {"age": "Old"}, "role": "primary"},
+              {"name": "trt_ET_vs_SED_age-Young", "control": "SED", "treatment": "ET", "stratum": {"age": "Young"}, "role": "exploratory"}
+            ]
+          },
+          "candidates": [
+            {"value": "pooled 2x2 ~ age + trt (+ interaction)", "reason_rejected": "Paper analyses only the old arm with a simple group design (TAB1, S4.3.p3); young ET vs SED run separately as exploratory instead"}
+          ],
+          "reasoning": "Paper's estimand is exercise within old animals; randomized ET vs SED, independent animals, 4 per arm. Young stratum is exploratory.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals randomized to arm; no batch/lane recorded; paper applies no covariates (S4.3.p4). Age is handled by stratification.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald)",
+            "formula": "~ trt",
+            "paper_route": {"method": "DESeq2 ~ analysis_group with >=10 counts in >=2 samples", "status": "reproduced"},
+            "deviations": ["pydeseq2 instead of Bioconductor DESeq2"]
+          },
+          "transform": null,
+          "reasoning": "Raw counts, 8 samples (>=6 so paper uses DESeq2 not voom, S4.3.p3); low-count filter as in paper applied per execution.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": null,
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Paper states no per-dataset DEG rule; it uses nominal p for signed-z aggregation, so nominal p < 0.05 is reported as an audit count only."
+          },
+          "reasoning": "No per-dataset threshold in the paper (S4.3.p3, S4.4.p3); workflow default BH padj < 0.05, no fold-change cutoff.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "paper_aligned",
+            "caveats": [
+              "Paper reports no per-dataset DEG count for GSE299436, so counts cannot be compared.",
+              "Paper genes listed are cross-study M1/M2 representatives (S2.2.p2), not GSE299436-specific findings; lookups are context only.",
+              "4 vs 4 per arm; low power."
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {
+            "trt_ET_vs_SED_age-Old": ["Adgrl4", "Zfp40", "Aim2", "Serinc3", "Mpeg1", "Wfikkn2", "Slc2a12", "Togaram2", "Adamtsl4", "Id1"]
+          },
+          "reasoning": "Primary contrast reproduces TAB1 route; young stratum exploratory.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "young samples", "paper": "contrast uses old ET vs old SED only (TAB1)", "data": "GEO also has young ET/SED (4+4)", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "trt_ET_vs_SED_age-Old",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "trt", "control_group": "SED", "treatment_group": "ET", "alpha": 0.05},
+          "subset": {"age": ["Old"]},
+          "filter_low_counts": {"min_count": 10, "min_samples": 2},
+          "role": "primary",
+          "reasoning": "Paper's DESeq2 group-only model on old ET vs old SED with its >=10 counts in >=2 samples filter (S4.3.p3)."
+        },
+        {
+          "name": "trt_ET_vs_SED_age-Young",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "trt", "control_group": "SED", "treatment_group": "ET", "alpha": 0.05},
+          "subset": {"age": ["Young"]},
+          "filter_low_counts": {"min_count": 10, "min_samples": 2},
+          "role": "exploratory",
+          "reasoning": "Same route in the young stratum; not analysed by the paper."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

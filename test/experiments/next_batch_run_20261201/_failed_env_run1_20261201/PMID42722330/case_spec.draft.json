@@ -1,0 +1,43 @@
+{
+  "_note": "DRAFT, NOT EXECUTED. Every Python call (case_runner inspect/execute) was denied by the session's permission settings, and GSE319401 is not cached under E:/agent/mwangLab_pdf/data. Only paper_reconstruction is final. The alignment/matrix/design gates must be filled in after `inspect` shows the deposited files and metadata.",
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42722330",
+  "request": "Analyze GSE319401 for PMID 42722330: how exercise (swim training) affects cardiac gene expression as the paper intends.",
+  "decision_maker": "Claude Code (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [{
+    "case_id": "GSE319401",
+    "accession": "GSE319401",
+    "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC13744379.paper.md"],
+               "metadata": "GSE319401/GSE319401_metadata.csv", "matrix": "TBD after inspect", "raw_tar": false, "prep_scripts": []},
+    "gates": {
+      "paper_reconstruction": {
+        "final": {
+          "accessions": ["GSE319401"],
+          "assay": "bulk RNA-seq of whole heart (TruSeq stranded mRNA, HiSeq 2500, HISAT2/GRCm39, HTSeq-count; FPKM by Cufflinks)",
+          "samples": "OVX female C57BL/6J mice, 3 weeks post MI; 2x2 groups: AAV9-Empty/AAV9-OE miR-21 x Control(sedentary)/Swim. Per-group n not stated for the RNA-seq (RT-qPCR follow-up is n=6 per group).",
+          "factors": {"aav": ["Empty", "OE_miR21"], "exercise": ["Control", "Swim"]},
+          "primary_estimand": "Swim training effect in OVX+MI hearts: AAV9-Empty + Swim + MI-3W vs AAV9-Empty + Control + MI-3W (S3.6.p1)",
+          "planned_contrasts": [
+            {"name": "swim_vs_sed_in_Empty", "test": "AAV9-Empty+Swim+MI", "reference": "AAV9-Empty+Control+MI", "role": "primary (exercise)", "locator": "S3.6.p1"},
+            {"name": "OE_vs_Empty_in_Swim", "test": "AAV9-OE miR-21+Swim+MI", "reference": "AAV9-Empty+Swim+MI", "role": "secondary (miR-21, not exercise)", "locator": "S3.6.p1"}
+          ],
+          "method": "DESeq R package (Anders & Huber 2010) on HTSeq counts (S2.12.p1)",
+          "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5, "inclusive": false, "locator": "S2.12.p1"},
+          "paper_results": "No DEG count reported for either contrast. 16 genes reported as up with swim and down with miR-21 OE: Sox7, Tspan2, Ccna2, Top2a, Mest, Vash1, Cav1, Nrp2, Icam2, Bcl6b, Wif1, Nes, Nos2, Ift122, Igf2, Lrtm1 (S3.6.p1, Fig. 6A)."
+        },
+        "reasoning": "Methods S2.12.p1 give the pipeline and threshold; Results S3.6.p1 define the 4 groups and the two comparisons used; data availability S8.p1 names GSE319401.",
+        "confidence": "high",
+        "decision_status": "valid"
+      }
+    },
+    "_pending_gates_plan": {
+      "ownership": "Confirm the GSE319401 samples are the 4 AAV9 x exercise groups of the OVX+MI hearts.",
+      "matrix": "Expect HTSeq raw counts (integer) -> DESeq2; if only FPKM is deposited -> limma on log2(FPKM+1) as a declared deviation.",
+      "design": "Factors aav x exercise; one model on all samples; planned exercise contrast within AAV9-Empty is primary; the OE-vs-Empty contrast within Swim is secondary. Stop if n<2 per group or exercise is aliased with batch.",
+      "method": "Paper route DESeq (v1, blind dispersion) is blocked; DESeq2 is the declared deviation.",
+      "threshold": "paper_threshold exactly (raw p < 0.05, |log2FC| > 0.5); audit: padj < 0.05.",
+      "study": "paper_genes for the exercise table: the 16 genes, expected up with swim."
+    }
+  }]
+}

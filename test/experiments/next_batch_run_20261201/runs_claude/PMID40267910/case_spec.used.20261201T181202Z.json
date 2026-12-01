@@ -1,0 +1,295 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID40267910",
+  "request": "Analyze GSE186251 for PMID 40267910 (CD47-blocking antibody confers metabolic benefits against obesity.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE186251",
+      "accession": "GSE186251",
+      "inputs": {
+        "paper": [
+          "E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC12147847.paper.md"
+        ],
+        "metadata": "GSE186251/GSE186251_metadata.csv",
+        "matrix": "GSE186251/GSE186251_matrix.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": [
+              "GSE186251"
+            ],
+            "assay": "bulk RNA-seq, mouse skeletal muscle (S8.3.15.p1, S2.4.p2)",
+            "primary_estimand": "Effect of 8 weeks treadmill training (15 m/min, 60 min, 6 d/wk) on skeletal-muscle gene expression in WT C57BL/6N male mice: Ex vs sedentary Con (S8.3.2.p1, S2.4.p2)",
+            "factors": {
+              "group": [
+                "Con (sedentary WT)",
+                "Ex (exercise WT)",
+                "CD47-/- (sedentary KO)"
+              ]
+            },
+            "sample_inclusion": "Exercise estimand uses Ex and Con only; CD47-/- vs Con is a separate (genotype) comparison, not exercise",
+            "planned_contrasts": [
+              "Ex vs Con (S2.4.p2, Fig 3E KEGG of DEGs; no DEG count reported)",
+              "CD47-/- vs Con (S2.4.p2, Fig 3D) - not an exercise contrast, not run"
+            ],
+            "repeated_measure_unit": "none: independent animals",
+            "paper_threshold": {
+              "metric": null,
+              "cutoff": null,
+              "effect_metric": null,
+              "effect_cutoff": null,
+              "source_locator": "S8.3.15.p1 (no DEG cutoff stated; Cuffdiff 2.1.1)"
+            },
+            "paper_method": "TopHat2/Bowtie2 + Cufflinks/Cuffdiff 2.1.1 (S8.3.15.p1)",
+            "paper_results": "AMPK signaling pathway enriched (KEGG) among Ex vs Con DEGs (Fig 3E); Cd47 mRNA lower in Ex muscle by qPCR (Fig 1E, n=4)"
+          },
+          "reasoning": "S8.3.15.p1 names GSE186251 as the mouse muscle RNA-seq; S2.4.p2 states it holds CD47-/-, Ex and Con WT mice and that DEGs Ex vs Con were KEGG-enriched (Fig 3E). No DEG numbers or threshold given.",
+          "confidence": "high",
+          "locator": "S8.3.15.p1; S2.4.p2; S8.3.2.p1"
+        },
+        "ownership": {
+          "final": {
+            "owned": true,
+            "checks": [
+              "paper S8.3.15.p1 cites GSE186251",
+              "GEO contact institute Weida Li (corresponding author)",
+              "groups CD47-KO/exercise/sedentary match S2.4.p2",
+              "mouse skeletal muscle"
+            ]
+          },
+          "reasoning": "Series is the paper's own deposit.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "description",
+          "patterns": {
+            "grp": [
+              "characteristics_ch1.3.group",
+              "^(exercise|sedentary|CD47-KO)$"
+            ],
+            "set": [
+              "description",
+              "_(\\d+)$"
+            ]
+          },
+          "recode": {
+            "grp": {
+              "exercise": "EX",
+              "sedentary": "SED",
+              "CD47-KO": "KO"
+            },
+            "set": {
+              "1": "A",
+              "2": "A",
+              "3": "A",
+              "4": "B",
+              "5": "B",
+              "6": "B",
+              "7": "B",
+              "8": "B"
+            }
+          },
+          "aliases": {},
+          "exclude_samples": {
+            "GSM5641695": "CD47-KO sample: genotype arm, not part of the exercise estimand; description SK-K1 does not equal matrix column KO1",
+            "GSM5641696": "CD47-KO sample: genotype arm, not part of the exercise estimand",
+            "GSM5641697": "CD47-KO sample: genotype arm, not part of the exercise estimand"
+          },
+          "reasoning": "GEO description equals matrix column names for all 12 EX/SED samples (EX_1..3, EX_6..8, SED_1..6). KO samples are excluded because the exercise contrast is WT Ex vs WT Con only. Derived set (A: EX_1-3, SED_1-3; B: EX_6-8, SED_4-6) from the sample numbering for a sensitivity covariate.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {
+            "source": "GSE186251_matrix.txt.gz (GEO series matrix-style counts file)",
+            "paper_input": "Cuffdiff on aligned reads (S8.3.15.p1)"
+          },
+          "reasoning": "100% integers, median 84, column sums 51-84 M; GEO data_processing: HTSeq v0.6.1 gene counts (Hisat2, GRCm38.89). Gene-symbol IDs, no duplicates.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": [
+            "grp"
+          ],
+          "references": {
+            "grp": "SED"
+          },
+          "subject": null,
+          "organism": "Mouse",
+          "planned": [
+            "grp_EX_vs_SED"
+          ],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "SED",
+            "treatment": "EX",
+            "contrasts": [
+              {
+                "name": "grp_EX_vs_SED",
+                "control": "SED",
+                "treatment": "EX",
+                "role": "primary"
+              }
+            ],
+            "estimand_type": "interventional"
+          },
+          "candidates": [
+            {
+              "value": "KO vs SED",
+              "reason_rejected": "genotype (CD47 knockout) contrast, not exercise"
+            }
+          ],
+          "reasoning": "S8.3.2.p1: WT mice randomized to sedentary or 8-week treadmill; 6 vs 6 independent animals.",
+          "confidence": "high",
+          "covariate_candidates": [
+            "set"
+          ]
+        },
+        "covariance": {
+          "final": {
+            "status": "not_required",
+            "blocking_terms": [],
+            "covariates": [
+              {
+                "name": "set",
+                "disposition": "sensitivity only: balanced 3 EX + 3 SED per set; PC1 (40% of variance, log2CPM) separates set A from set B, not EX from SED"
+              }
+            ]
+          },
+          "confounding_candidates": [
+            "set"
+          ],
+          "reasoning": "Independent randomized animals. Sample numbering and matrix column order define two sets (EX_1-3+SED_1-3; EX_6-8+SED_4-6); PCA on log2CPM shows PC1 (40%) separates these sets, consistent with an unrecorded processing/sequencing batch. The set is balanced (3+3 each) so it cannot confound the contrast; the primary model follows the paper (group only) and a set-adjusted model runs as sensitivity. Batch not documented in GEO or paper, hence not in the primary.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald)",
+            "formula": "~ grp",
+            "paper_route": {
+              "method": "Cufflinks/Cuffdiff 2.1.1",
+              "status": "blocked",
+              "reason": "Cuffdiff needs aligned BAMs/transcript assemblies; only HTSeq gene counts are deposited"
+            },
+            "deviations": [
+              "DESeq2 on HTSeq counts instead of Cuffdiff on BAMs"
+            ]
+          },
+          "transform": null,
+          "reasoning": "Raw integer counts support DESeq2; paper's Cuffdiff route is not reproducible from the deposit.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": null,
+            "threshold_source": "workflow_default",
+            "applied_threshold": {
+              "metric": "padj",
+              "cutoff": 0.05,
+              "effect_metric": "log2FoldChange",
+              "effect_cutoff": null,
+              "inclusive": false
+            },
+            "deviation_note": "Paper gives no DEG cutoff for the RNA-seq (S8.3.15.p1); workflow default BH FDR < 0.05, no fold-change rule."
+          },
+          "reasoning": "No threshold stated in the paper.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "Paper reports no DEG count for Ex vs Con; only KEGG enrichment (AMPK pathway, Fig 3E) and qPCR Cd47 decrease (Fig 1E) can be compared.",
+              "Method deviation: DESeq2 instead of Cuffdiff."
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {
+            "grp_EX_vs_SED": [
+              "Cd47",
+              "Ppargc1a",
+              "Prkag3",
+              "Prkaa2"
+            ]
+          },
+          "reasoning": "Cd47 named as down with exercise (S2.1.p2, Fig 1E qPCR); AMPK pathway genes for Fig 3E context.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {
+          "item": "DE method",
+          "paper": "Cufflinks/Cuffdiff 2.1.1 after TopHat2/Bowtie2",
+          "data": "HTSeq counts from Hisat2 (GEO data_processing)",
+          "disposition": "declared_deviation"
+        },
+        {
+          "item": "Mouse age",
+          "paper": "S8.2.1.p1: male mice 14 months old (KO study); exercise mice age not stated",
+          "data": "GEO age 12 month",
+          "disposition": "executable_without_change"
+        },
+        {
+          "item": "Unrecorded sample set",
+          "paper": "not mentioned",
+          "data": "PC1 separates EX_1-3/SED_1-3 from EX_6-8/SED_4-6",
+          "disposition": "sensitivity analysis"
+        }
+      ],
+      "executions": [
+        {
+          "name": "grp_EX_vs_SED",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {
+            "design_column": "grp",
+            "control_group": "SED",
+            "treatment_group": "EX",
+            "alpha": 0.05
+          },
+          "role": "primary",
+          "reasoning": "Exercise vs sedentary WT, two-group DESeq2."
+        },
+        {
+          "name": "grp_EX_vs_SED_setadj",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {
+            "design_column": "grp",
+            "control_group": "SED",
+            "treatment_group": "EX",
+            "covariate_columns": [
+              "set"
+            ],
+            "alpha": 0.05
+          },
+          "role": "sensitivity",
+          "reasoning": "~ set + grp: adjusts for the balanced, PCA-dominant sample set inferred from sample numbering."
+        }
+      ],
+      "enrichment": [
+        {
+          "execution": "grp_EX_vs_SED",
+          "ora": true,
+          "gsea": true,
+          "direction": "all",
+          "ranking_metric": "stat",
+          "reasoning": "Paper reports KEGG enrichment of Ex vs Con DEGs (Fig 3E)."
+        },
+        {
+          "execution": "grp_EX_vs_SED_setadj",
+          "ora": true,
+          "gsea": true,
+          "direction": "all",
+          "ranking_metric": "stat",
+          "reasoning": "Pathway view of the set-adjusted sensitivity model, for comparison with Fig 3E."
+        }
+      ]
+    }
+  ]
+}

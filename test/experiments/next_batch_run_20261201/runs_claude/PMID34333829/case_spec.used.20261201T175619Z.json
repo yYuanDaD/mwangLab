@@ -1,0 +1,142 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID34333829",
+  "request": "Analyze GSE164873 for PMID 34333829 (Cardiorespiratory fitness in children with overweight/obesity: Insights into the molecular mechanisms.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE164873",
+      "accession": "GSE164873",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/papers/PMC12530440.paper.md"],
+        "metadata": "GSE164873/GSE164873_metadata.csv",
+        "matrix": "GSE164873/GSE164873_voomQuantiles_normalized.txt.txt.gz",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE164873"],
+            "assay": "whole-blood STRT RNA-seq (GlobinLock), hg19, STRTprep (S2.4.1.p1)",
+            "sample_inclusion": "27 children with overweight/obesity from ActiveBrains; 12 fit (3 boys/9 girls), 15 unfit (13 boys/2 girls) (ABS.p2, TAB1)",
+            "factors": {"fitness group": ["Fit", "Unfit"], "sex": ["male", "female"], "PHV maturation": "continuous"},
+            "primary_estimand": "Cross-sectional association of high cardiorespiratory fitness (fit vs unfit by VO2peak cut-points) with whole-blood gene expression, adjusted for sex and PHV (S2.5.p2). Associational, not an exercise intervention effect.",
+            "planned_contrasts": ["Fit vs Unfit adjusted for sex + PHV (S2.5.p2, S3.p2; paper: 256 DEGs, 145 up / 111 down at FDR < 0.05)"],
+            "repeated_measure_unit": "none (one sample per child)",
+            "normalization": "quantile normalization (S2.5.p2); deposited file named voomQuantiles_normalized",
+            "paper_method": "limma ~ sex + PHV + fitness group, BH FDR (S2.5.p2)",
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null, "source_locator": "S2.5.p2"},
+            "paper_results": "256 DEGs (145 up, 111 down) in fit vs unfit; 33 top genes with |log2FC| >= 1.5 (FIG2); SCO2 highest and IL2RA lowest regulation (S4.p5); named genes IL2RA, SCO2, GRB2, MAL, GNG10, CREB3L3, PPP2R5E (S4.p9)"
+          },
+          "reasoning": "Paper S2.5.p2 defines the single planned contrast: limma fit vs unfit, adjusted by sex and PHV, FDR < 5% BH with no fold-change rule for the 256-gene list. The |log2FC| >= 1.5 rule only selects the 33 'top genes' for Figure 2 (S3.p2) and is used as an audit rule. The design is cross-sectional (S4.p7), so the estimand is associational.",
+          "confidence": "high",
+          "locator": "S2.5.p2"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.4.1.p1 and DA.p1 name GSE164873", "27 samples = paper n=27", "metadata fit/unfit 12/15 matches TAB1", "sex per group (fit 3M/9F, unfit 13M/2F) matches TAB1", "contact from PERC/ActiveBrains author Plaza-Florido"]},
+          "reasoning": "Series, sample count, group sizes and sex split all match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "source_name_ch1",
+          "aliases": {"sex": "characteristics_ch1.2.Sex", "phv": "characteristics_ch1.1.maturation (peak height velocity)"},
+          "patterns": {"grp": ["characteristics_ch1.3.fit/unfit group", "^(Fit|Unfit)_[01]$"]},
+          "recode": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns (C104_1, ...) equal source_name_ch1 exactly for 27/27 samples (inspect alignment_keys). grp from the fit/unfit characteristic; sex and continuous PHV as aliases (same values as the submitter's coldata file).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 normalized expression (voom log2-CPM, quantile normalized)",
+          "recommended_method": "limma",
+          "final": {"source": "GSE164873_voomQuantiles_normalized.txt.txt.gz (deposited by authors)", "paper_input": "quantile-normalized expression analysed with limma (S2.5.p2)"},
+          "reasoning": "Non-integer values, range -2.79 to 14.38 with a common floor at -2.79 (zeros on log2-CPM scale), identical maxima per sample (quantile normalized); file name states voom + quantiles. This is the paper's stated limma input. The companion raw file holds integer STRT counts.",
+          "confidence": "high",
+          "candidates": [{"value": "GSE164873_Fit_Unfit_BW_raw.txt.txt.gz (raw counts)", "reason_rejected": "paper analysed quantile-normalized data with limma"}]
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "Unfit"},
+          "subject": null,
+          "organism": "Human",
+          "planned": ["grp_Fit_vs_Unfit"],
+          "covariate_candidates": ["sex", "phv"],
+          "final": {
+            "analysis_type": "two-group with covariates",
+            "design_column": "grp",
+            "control": "Unfit",
+            "treatment": "Fit",
+            "estimand_type": "associational",
+            "contrasts": [{"name": "grp_Fit_vs_Unfit", "control": "Unfit", "treatment": "Fit", "role": "primary"}]
+          },
+          "reasoning": "Paper compares fit vs unfit children (S1.p4, S2.5.p2) with unfit as reference (fit 'up-regulated'). Cross-sectional fitness groups, not an exercise intervention: recorded as associational (S4.p7). n = 12 vs 15.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {
+            "status": "required",
+            "blocking_terms": [],
+            "covariates": [
+              {"name": "sex", "disposition": "adjusted (paper S2.5.p2); strongly but not completely confounded with fitness group (fit 3M/9F vs unfit 13M/2F)"},
+              {"name": "phv", "disposition": "adjusted as continuous maturation covariate (paper S2.5.p2)"}
+            ]
+          },
+          "confounding_candidates": ["sex"],
+          "reasoning": "Paper adjusts for sex and PHV. Sex is heavily imbalanced between groups (S4.p7) but not aliased (both sexes in both groups), so the model is identifiable; the fit-vs-unfit estimate rests on 3 fit boys and 2 unfit girls and is fragile. No batch column; C/E prefixes in sample names are unexplained and not added as a covariate.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "limma (inmoose lmFit + eBayes)",
+            "formula": "~ sex + phv + Treatment",
+            "paper_route": {"method": "limma ~ sex + PHV + group on quantile-normalized voom data", "status": "reproduced_approximately", "reason": "deposited voom-quantile matrix has no voom precision weights; fitted unweighted"},
+            "deviations": ["voom observation weights not available in the deposited normalized matrix; unweighted limma on the log2 values", "zero-variance features dropped by the tool"]
+          },
+          "transform": null,
+          "reasoning": "Reproduce the paper's limma with sex + PHV adjustment on the authors' own normalized matrix.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.5, "inclusive": false, "effect_inclusive": true}
+          },
+          "reasoning": "S2.5.p2: FDR < 5% BH, no fold-change rule for the 256 DEGs. Audit: FDR < 0.05 and |log2FC| >= 1.5 reproduces the paper's 33 top-gene selection (S3.p2, FIG2).",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "paper_aligned",
+            "caveats": [
+              "Associational cross-sectional fitness comparison, not an exercise intervention effect.",
+              "Sex is strongly imbalanced between fit and unfit groups; adjusted but estimates are fragile.",
+              "Deposited matrix lacks voom weights; unweighted limma."
+            ]
+          },
+          "paper_counts": {"grp_Fit_vs_Unfit": 256},
+          "paper_genes": {"grp_Fit_vs_Unfit": ["SCO2", "IL2RA", "GRB2", "MAL", "GNG10", "CREB3L3", "PPP2R5E", "GNAO1", "GNAL", "GABARAP"]},
+          "reasoning": "S3.p2 / S4.p2 / S4.p9 counts and named genes. Feature IDs carry a numeric suffix (e.g. A1BG_1), so gene lookups may need the suffix stripped.",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "voom weights", "paper": "limma on voom/quantile normalized data (OSF scripts)", "data": "deposited normalized log2 matrix without weights", "disposition": "executable_with_declared_deviation"},
+        {"item": "feature IDs", "paper": "gene symbols", "data": "symbol_index IDs (e.g. A1BG_1)", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "grp_Fit_vs_Unfit",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "grp", "control_group": "Unfit", "treatment_group": "Fit", "design_formula": "~ sex + phv + Treatment", "coefficient": "Treatment"},
+          "role": "primary",
+          "reasoning": "Paper's limma fit vs unfit adjusted for sex and PHV (S2.5.p2)."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}
