@@ -92,7 +92,8 @@ def run_joint_deseq2(counts_csv: str, metadata_csv: str, comparisons: Sequence[d
     Only comparisons marked ``analyzable`` are extracted; the others are listed as
     skipped unless named in ``include`` (a planned small-n contrast, labelled exploratory).
     Columns match ``run_deseq2_analysis`` (baseMean, log2FoldChange, lfcSE,
-    stat, pvalue, padj). Numeric covariates are continuous. Estimated counts (salmon,
+    stat, pvalue, padj). Numeric covariates are continuous unless named like a blocking
+    unit (see ``_numeric_covariates``). Estimated counts (salmon,
     RSEM) need ``round_estimated_counts=True``; record the rounding in the method gate."""
     from pydeseq2.dds import DeseqDataSet
     from pydeseq2.ds import DeseqStats
@@ -155,7 +156,9 @@ def run_joint_deseq2(counts_csv: str, metadata_csv: str, comparisons: Sequence[d
 
 def run_joint_limma(expression_csv: str, metadata_csv: str, comparisons: Sequence[dict], output_dir: str, *,
                     covariates: Sequence[str] = (), include: Sequence[str] = ()) -> dict[str, Any]:
-    """limma on a log-scale matrix with ``~ 0 + C(cell) + covariates``, via run_multigroup_analysis."""
+    """limma on a log-scale matrix with ``~ 0 + C(cell) + covariates``, via run_multigroup_analysis.
+
+    Covariates follow ``_numeric_covariates``: numbered subject/animal/batch IDs stay factors."""
     from tools.multigroup_tools import run_multigroup_analysis
 
     os.makedirs(output_dir, exist_ok=True)

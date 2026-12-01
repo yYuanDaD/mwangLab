@@ -244,8 +244,78 @@ _ANNOTATION_NAMES = {"start", "end", "stop", "length", "strand", "chr", "chrom",
                      "gene_id", "geneid", "gene_symbol", "symbol", "entrez_id", "entrezgene", "ncbi_gene_id"}
 
 
+# Count-evidence thresholds (profile_matrix["count_evidence"]). Raw counts are sampled at
+# least Poisson-wide (var >= mean); library-size-normalised values (CPM, TPM, FPKM) are
+# the counts times ~1e6/library size, so low-abundance genes have var far below mean.
+_DISPERSION_WINDOW = (0.5, 10.0)      # gene means (in matrix units) where the Poisson floor is tested
+_DISPERSION_MIN_GENES = 50
+_DISPERSION_POISSON = 0.8             # median var/mean at or above: Poisson or wider
+_DISPERSION_COMPRESSED = 0.5          # below: compressed (simulated raw counts never go below ~0.8)
+_EQUAL_SUMS_CV = 1e-3                 # column sums this close: normalised to a fixed total
+
+
+def _count_evidence(numeric: pd.DataFrame, integer_fraction: float) -> dict:
+    """Value-based check whether a matrix holds raw counts or library-size-normalised values."""
+    values = numeric.to_numpy(dtype=float)
+    complete = values[np.isfinite(values).all(axis=1)]
+    out: dict[str, Any] = {"n_complete_features": int(complete.shape[0]),
+                           "non_integer_fraction": round(1.0 - integer_fraction, 4)}
+    if complete.shape[0] == 0 or complete.shape[1] < 2:
+        return {**out, "verdict": "unclear", "reasons": ["fewer than two samples or no complete rows"]}
+    sums = complete.sum(axis=0)
+    mean_sum = float(sums.mean())
+    cv = float(sums.std(ddof=1) / mean_sum) if mean_sum > 0 else None
+    out.update({"column_sum_min": float(sums.min()), "column_sum_median": float(np.median(sums)),
+                "column_sum_max": float(sums.max()), "column_sum_cv": None if cv is None else round(cv, 6),
+                "column_sums_equal": bool(cv is not None and cv <= _EQUAL_SUMS_CV),
+                "column_sums_near_1e6": bool(sums.min() >= 5e5 and sums.max() <= 1.0001e6)})
+    dispersion: dict[str, Any] = {"window": list(_DISPERSION_WINDOW), "n_genes": 0,
+                                  "median_var_to_mean": None, "pattern": "not_measured"}
+    negative = bool((complete < 0).any())
+    if not negative and complete.shape[1] >= 3:
+        means = complete.mean(axis=1)
+        keep = (means >= _DISPERSION_WINDOW[0]) & (means <= _DISPERSION_WINDOW[1])
+        dispersion["n_genes"] = int(keep.sum())
+        if keep.sum() >= _DISPERSION_MIN_GENES:
+            ratio = float(np.median(complete[keep].var(axis=1, ddof=1) / means[keep]))
+            dispersion["median_var_to_mean"] = round(ratio, 4)
+            dispersion["pattern"] = ("poisson_or_wider" if ratio >= _DISPERSION_POISSON else
+                                     "compressed" if ratio < _DISPERSION_COMPRESSED else "intermediate")
+    out["dispersion"] = dispersion
+    integer = integer_fraction >= RAW_INTEGER_FRACTION
+    pattern = dispersion["pattern"]
+    if negative:
+        verdict, reasons = "normalized_likely", ["negative values: counts cannot be negative"]
+    elif float(np.nanmax(complete)) <= LOG_SCALE_MAX and not integer:
+        verdict, reasons = "normalized_likely", ["non-integer values on a log scale (log-CPM, log intensities)"]
+    elif out["column_sums_equal"]:
+        verdict, reasons = "normalized_likely", [
+            f"column sums nearly identical (CV {cv:.2g}): normalised to a fixed total, like CPM/TPM"]
+    elif pattern == "compressed":
+        verdict, reasons = "normalized_likely", [
+            f"variance well below the mean at low abundance (median var/mean {dispersion['median_var_to_mean']}): "
+            "scaled values, not sampled counts"]
+    elif not integer and out["column_sums_near_1e6"]:
+        verdict, reasons = "normalized_likely", ["non-integer values with column sums just under 1e6 (filtered CPM/TPM)"]
+    elif integer and pattern == "intermediate":
+        verdict, reasons = "unclear", ["integers, but variance between scaled and Poisson-sampled values"]
+    elif integer:
+        verdict, reasons = "raw_counts_likely", [
+            "integers, unequal library sizes" + (", Poisson-or-wider dispersion" if pattern == "poisson_or_wider"
+                                                 else " (dispersion not measured)"),
+            "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"]
+    else:
+        verdict, reasons = "unclear", [
+            "non-integer values with count-like spread: estimated counts or normalised values; check provenance"]
+    return {**out, "verdict": verdict, "reasons": reasons}
+
+
 def profile_matrix(path: str | Path, sample_columns: Sequence[str] | None = None) -> dict:
-    """Describe the numeric profile of a matrix and list type candidates, without choosing."""
+    """Describe the numeric profile of a matrix and list type candidates, without choosing.
+
+    ``count_evidence`` measures whether the values behave like raw counts (column sums,
+    non-integer fraction, variance vs mean at low abundance) and gives a verdict:
+    ``raw_counts_likely`` / ``normalized_likely`` / ``unclear``."""
     raw = read_table(path)
     numeric = _numeric(raw, str(path))
     if sample_columns is not None:
@@ -290,6 +360,7 @@ def profile_matrix(path: str | Path, sample_columns: Sequence[str] | None = None
         "median": median if finite.size else None,
         "integer_fraction": round(profile.integer_fraction, 4),
         "candidates": candidates,
+        "count_evidence": _count_evidence(numeric, profile.integer_fraction),
         "note": "Candidates only. Decide the matrix type from these values together with the file "
                 "name, platform, and processing notes, and record the evidence.",
     }
@@ -542,16 +613,23 @@ def merge_raw_tar(data_dir: str | Path) -> dict:
     Handles plain gene/count tables, featureCounts output and STAR ``ReadsPerGene.out.tab``
     (one strand column for all samples, chosen from the forward/reverse totals and printed).
     Writes ``<accession>_merged_from_tar.csv`` next to the tar (``..._FPKM.csv`` when every member
-    is an FPKM table without counts, as Cufflinks/StringTie write). Unparseable members are
-    printed as possible dropped samples, so compare ``n_samples`` with the GEO sample count.
+    is an FPKM table without counts, as Cufflinks/StringTie write). Unparseable or unsupported
+    members are listed in ``merge_report["skipped"]``, so compare ``n_samples`` with the GEO
+    sample count. Record ``warnings``: duplicated feature IDs (kept, never dropped or summed),
+    zero-filled missing features, and ``feature_level == "transcript"`` (no tx2gene applied).
+    Members with different feature sets (different assays) are refused, not zero-filled.
     """
-    from tools.geo_tar import unpack_and_merge_geo_tar
-    out = unpack_and_merge_geo_tar(str(data_dir))
+    from tools.geo_tar import merge_geo_tar
+    out, report = merge_geo_tar(str(data_dir))
     if not out:
-        raise NativeToolError(f"no mergeable per-sample count files in a _RAW.tar under {data_dir}")
+        reason = "; ".join(report.get("warnings") or []) or report.get("status")
+        raise NativeToolError(f"no mergeable per-sample count files in a _RAW.tar under {data_dir} "
+                              f"({report.get('status')}): {reason}")
     merged = read_table(out)
     return {"output": out, "sha256": sha256(out), "n_genes": int(merged.shape[0]),
-            "n_samples": int(merged.shape[1]), "samples": [str(c) for c in merged.columns]}
+            "n_samples": int(merged.shape[1]), "samples": [str(c) for c in merged.columns],
+            "feature_level": report.get("feature_level"), "warnings": report["warnings"],
+            "merge_report": report}
 
 
 def log_transform(matrix_csv: str | Path, out_csv: str | Path, *, pseudocount: float = 1.0) -> dict:

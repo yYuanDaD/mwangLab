@@ -7,13 +7,18 @@ authoritative `limma::voom` via an Rscript subprocess (no rpy2 needed — just R
 
 Division of labour: Python does all the messy bits (read counts, drop annotation columns, the
 sample-alignment cascade, group filtering, integer coercion) and writes two small temp CSVs;
-the bundled tools/limma_voom.R runs voom -> lmFit -> eBayes -> topTable and writes a
-DESeq2-compatible DEG CSV (log2FoldChange / padj / pvalue / stat) which we move into place.
+the bundled tools/limma_voom.R runs DGEList -> calcNormFactors (TMM by default) -> voom ->
+lmFit -> eBayes -> topTable and writes a DESeq2-compatible DEG CSV (log2FoldChange / padj /
+pvalue / stat) which we move into place. The normalisation method, library sizes and
+normalisation factors are written to a sidecar ``<DEG csv stem>.voom.json`` and stated in the
+returned summary.
 
-Requires R with the `limma` Bioconductor package. If R/limma is unavailable the tool returns a
-clear error (it does NOT crash the batch) — the caller can fall back to DESeq2 or edgeR.
+Requires R with the `limma` and `edgeR` Bioconductor packages (edgeR only for the
+normalisation factors; ``normalization="none"`` works without it). If R/limma is unavailable
+the tool returns a clear error (it does NOT crash the batch) — the caller can fall back to DESeq2 or edgeR.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -29,6 +34,20 @@ from tools.analysis_policy import (
 )
 
 _R_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "limma_voom.R")
+
+# edgeR::calcNormFactors methods accepted by limma_voom.R (canonical spelling).
+_NORM_METHODS = {m.lower(): m for m in ("TMM", "TMMwsp", "RLE", "upperquartile", "none")}
+
+
+def _normalize_method_name(normalization: str) -> str:
+    """Return the canonical calcNormFactors method name, or raise ValueError."""
+    key = str(normalization or "TMM").strip().lower()
+    if key in ("", "default"):
+        key = "tmm"
+    if key not in _NORM_METHODS:
+        raise ValueError(f"unknown normalization {normalization!r}; use one of "
+                         f"{sorted(_NORM_METHODS.values())}")
+    return _NORM_METHODS[key]
 
 
 def _find_rscript() -> str:
@@ -64,6 +83,9 @@ def run_limma_voom_analysis(
     control_group: str,
     treatment_group: str,
     output_dir: str = "./output",
+    normalization: str = "TMM",
+    padj_cutoff: float = 0.05,
+    lfc_cutoff: float = 1.0,
 ) -> str:
     """
     Run Differential Expression Analysis using limma-voom (R's canonical limma::voom +
@@ -80,8 +102,18 @@ def run_limma_voom_analysis(
         control_group: Value in design_column for the control / baseline samples.
         treatment_group: Value in design_column for the treatment samples.
         output_dir: Directory to save the DEG CSV.
+        normalization: edgeR::calcNormFactors method applied before voom. "TMM" (default, the
+            standard limma-voom recipe), "TMMwsp", "RLE", "upperquartile", or "none" (raw
+            library sizes; only to reproduce a paper that ran voom without normalisation).
+        padj_cutoff: Adjusted p-value cutoff used for the up/down counts in the summary.
+        lfc_cutoff: |log2FC| cutoff used for the up/down counts in the summary (0 = none).
+            Cutoffs only affect the printed summary; the DEG CSV always holds every gene.
     """
     os.makedirs(output_dir, exist_ok=True)
+    try:
+        norm_method = _normalize_method_name(normalization)
+    except ValueError as e:
+        return f"limma-voom analysis failed. Error: {e}"
 
     rscript = _find_rscript()
     if not rscript:
@@ -131,7 +163,8 @@ def run_limma_voom_analysis(
         counts_sub = counts_sub.astype(int)
         counts_sub = counts_sub.loc[(counts_sub != 0).any(axis=1)]
         n_genes, n_samples = counts_sub.shape
-        print(f"Running limma-voom (R) on {n_samples} samples and {n_genes} genes...")
+        print(f"Running limma-voom (R) on {n_samples} samples and {n_genes} genes "
+              f"(normalization={norm_method})...")
 
         # Hand counts + a {sample -> group} table to R via temp CSVs.
         tmpdir = tempfile.mkdtemp(prefix="voom_")
@@ -142,7 +175,8 @@ def run_limma_voom_analysis(
         pd.DataFrame({"group": metadata_df[design_column].astype(str)}).to_csv(groups_tmp)
 
         proc = subprocess.run(
-            [rscript, _R_SCRIPT, counts_tmp, groups_tmp, control_group, treatment_group, out_tmp],
+            [rscript, _R_SCRIPT, counts_tmp, groups_tmp, control_group, treatment_group, out_tmp,
+             norm_method],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
         )
         if proc.returncode != 0 or not os.path.isfile(out_tmp):
@@ -150,19 +184,48 @@ def run_limma_voom_analysis(
             return f"limma-voom (R) failed (exit {proc.returncode}). R said:\n{tail}"
 
         res = pd.read_csv(out_tmp, index_col=0)
+        norm_tmp = out_tmp + ".norm.csv"
+        norm_df = pd.read_csv(norm_tmp) if os.path.isfile(norm_tmp) else None
         shutil.rmtree(tmpdir, ignore_errors=True)
 
         output_file = os.path.join(output_dir, deg_filename(treatment_group, control_group))
         res.to_csv(output_file)
 
+        padj_cut = float(padj_cutoff)
+        lfc_cut = abs(float(lfc_cutoff))
         sig = res.dropna(subset=["padj", "log2FoldChange"])
-        sig = sig[sig["padj"] < 0.05]
-        up = sig[sig["log2FoldChange"] > 1]
-        down = sig[sig["log2FoldChange"] < -1]
+        sig = sig[sig["padj"] < padj_cut]
+        up = sig[sig["log2FoldChange"] > lfc_cut]
+        down = sig[sig["log2FoldChange"] < -lfc_cut]
+        n_p05 = int((res["pvalue"] < 0.05).sum())
 
+        report = {
+            "method": "limma-voom",
+            "normalization": norm_method,
+            "n_samples": int(n_samples),
+            "n_genes": int(n_genes),
+            "padj_cutoff": padj_cut,
+            "lfc_cutoff": lfc_cut,
+            "n_padj_below_cutoff": int(len(sig)),
+            "n_up": int(len(up)),
+            "n_down": int(len(down)),
+            "n_pvalue_below_0.05": n_p05,
+            "samples": norm_df.to_dict(orient="records") if norm_df is not None else None,
+        }
+        report_file = os.path.splitext(output_file)[0] + ".voom.json"
+        with open(report_file, "w", encoding="utf-8") as fh:
+            json.dump(report, fh, indent=2)
+
+        nf_text = ""
+        if norm_df is not None and "norm.factors" in norm_df:
+            nf_text = (f" (norm factors {norm_df['norm.factors'].min():.3f}-"
+                       f"{norm_df['norm.factors'].max():.3f})")
+        lfc_text = f", |log2FC| > {lfc_cut:g}" if lfc_cut > 0 else ""
         return (f"limma-voom analysis completed successfully!\n"
                 f"Results saved to: {output_file}\n"
-                f"Summary (padj < 0.05, |log2FC| > 1):\n"
+                f"Normalization: {norm_method}{nf_text}; report: {report_file}\n"
+                f"Genes with raw p < 0.05: {n_p05} of {len(res)}\n"
+                f"Summary (padj < {padj_cut:g}{lfc_text}):\n"
                 f"- Up-regulated genes: {len(up)}\n"
                 f"- Down-regulated genes: {len(down)}")
 

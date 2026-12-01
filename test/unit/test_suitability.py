@@ -193,6 +193,43 @@ def test_joint_limma():
         assert res.loc["G0", "padj"] < 1e-3, res.loc["G0"]
 
 
+def test_joint_limma_numbered_subject_is_a_factor():
+    """Paired pre/post with subject IDs 1..n: subject must enter as n-1 dummies, not one slope."""
+    from patsy import dmatrix
+
+    n = 6
+    rng = np.random.default_rng(3)
+    meta = pd.DataFrame([{"sample": f"s{i}_{t}", "time": t, "subject": i}
+                         for i in range(1, n + 1) for t in ("pre", "post")]).set_index("sample")
+    genes = [f"G{i}" for i in range(200)]
+    base = rng.uniform(5, 10, size=len(genes))
+    subj = {i: rng.normal(0, 1.5, size=len(genes)) for i in range(1, n + 1)}   # strong pairing
+    shift = np.r_[1.0, np.zeros(len(genes) - 1)]
+    logm = pd.DataFrame({s: base + subj[r["subject"]] + (r["time"] == "post") * shift
+                         + rng.normal(0, 0.2, size=len(genes)) for s, r in meta.iterrows()}, index=genes)
+    comps = su.enumerate_comparisons(meta, ["time"], references={"time": "pre"})
+    assert jc._numeric_covariates(meta, ["subject"]) == []
+    with tempfile.TemporaryDirectory() as d:
+        epath, mpath = os.path.join(d, "log.csv"), os.path.join(d, "meta.csv")
+        logm.to_csv(epath)
+
+        def fit(m, cov, sub):
+            m.to_csv(mpath)
+            o = jc.run_joint_limma(epath, mpath, comps, os.path.join(d, sub), covariates=[cov])
+            jm = pd.read_csv(os.path.join(d, sub, "joint_metadata.csv"), index_col=0)
+            return o, dmatrix(o["formula"], jm), pd.read_csv(o["results"][0]["path"], index_col=0)
+
+        out, design, num = fit(meta, "subject", "num")
+        assert out["formula"] == "~ 0 + C(cell) + C(cov0)", out["formula"]
+        assert sum("cov0" in c for c in design.design_info.column_names) == n - 1, design.design_info.column_names
+        _, _, lab = fit(meta.assign(subject="S" + meta["subject"].astype(str)), "subject", "str")
+        pd.testing.assert_frame_equal(num.sort_index(), lab.sort_index())
+        # The same integers under a quantity-like name are a slope: the pairing is lost.
+        slope, _, slo = fit(meta.rename(columns={"subject": "score"}), "score", "slope")
+        assert slope["formula"] == "~ 0 + C(cell) + cov0", slope["formula"]
+        assert num.loc["G0", "padj"] < slo.loc["G0", "padj"], (num.loc["G0"], slo.loc["G0"])
+
+
 def main() -> int:
     tests = [v for k, v in globals().items() if k.startswith("test_") and callable(v)]
     failed = 0

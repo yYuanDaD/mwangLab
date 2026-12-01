@@ -88,6 +88,102 @@ def test_merge_raw_tar_headerless_htseq(tmp_path):
     assert list(merged.index) == GENES, merged.index[:3]
 
 
+def test_merge_raw_tar_plain_counts_unchanged(tmp_path):
+    """Normal case: one count column per GSM file, same genes -> same matrix, no warnings."""
+    d = tmp_path / "GSE3"
+    d.mkdir()
+    a = "gene\tcount\n" + "".join(f"{g}\t{i}\n" for i, g in enumerate(GENES))
+    b = "gene\tcount\n" + "".join(f"{g}\t{2 * i}\n" for i, g in enumerate(GENES))
+    _tar(str(d / "GSE3_RAW.tar"), {"GSM1_a.txt.gz": a, "GSM2_b.txt.gz": b})
+    res = native.merge_raw_tar(d)
+    merged = pd.read_csv(res["output"], index_col=0)
+    assert list(merged.index) == GENES and list(merged.columns) == ["GSM1_a", "GSM2_b"]
+    assert merged["GSM2_b"].tolist() == [2 * i for i in range(len(GENES))]
+    assert res["warnings"] == [] and res["merge_report"]["status"] == "merged", res["warnings"]
+    assert res["feature_level"] == "gene_or_unknown" and res["merge_report"]["skipped"] == []
+
+
+def test_merge_raw_tar_duplicate_symbols_keyed_on_transcript_id(tmp_path):
+    """GSE283250: Gene symbol first, unique Transcript ID second; keep-first lost 10,116 rows."""
+    d = tmp_path / "GSE283250"
+    d.mkdir()
+    rows = [("Gapdh", "NM_001", 5), ("Gapdh", "NM_002", 7), ("Actb", "NM_003", 9), ("Myh1", "NM_004", 1)]
+    t = "Gene symbol\tTranscript ID\tlib\n" + "".join(f"{g}\t{tx}\t{c}\n" for g, tx, c in rows)
+    _tar(str(d / "GSE283250_RAW.tar"), {"GSM1_a.txt.gz": t, "GSM2_b.txt.gz": t})
+    res = native.merge_raw_tar(d)
+    merged = pd.read_csv(res["output"], index_col=0)
+    assert list(merged.index) == ["NM_001", "NM_002", "NM_003", "NM_004"]
+    assert merged["GSM1_a"].tolist() == [5, 7, 9, 1]
+    dup = res["merge_report"]["duplicate_ids"]["GSM1_a.txt.gz"]
+    assert dup == {"n_duplicated": 1, "column": "Gene symbol", "resolution": "keyed_on:Transcript ID"}
+    assert res["feature_level"] == "transcript"   # RefSeq NM_ IDs are not gene-level
+    assert any("duplicated feature IDs" in w for w in res["warnings"])
+
+
+def test_merge_raw_tar_duplicate_ids_kept_not_dropped_or_summed(tmp_path):
+    d = tmp_path / "GSE4"
+    d.mkdir()
+    t = "gene\tcount\nG1\t3\nG2\t4\nG1\t10\nG3\t1\n"
+    _tar(str(d / "GSE4_RAW.tar"), {"GSM1_a.txt": t, "GSM2_b.txt": t})
+    res = native.merge_raw_tar(d)
+    merged = pd.read_csv(res["output"], index_col=0)
+    assert list(merged.index) == ["G1", "G2", "G1#2", "G3"] and merged["GSM1_a"].tolist() == [3, 4, 10, 1]
+    assert res["merge_report"]["duplicate_ids"]["GSM1_a.txt"]["n_duplicated"] == 1
+
+
+def test_merge_raw_tar_cufflinks_fpkm_duplicates_not_summed(tmp_path):
+    d = tmp_path / "GSE5"
+    d.mkdir()
+    head = "tracking_id\tgene_short_name\tlocus\tlength\tcoverage\tFPKM\tFPKM_conf_lo\tFPKM_conf_hi\n"
+    t = head + "G1\tA\tchr1:1-9\t-\t-\t1.5\t0.5\t2.5\nG1\tA\tchr2:1-9\t-\t-\t2.5\t0.5\t3.5\nG2\tB\tchr3:1-9\t-\t-\t4.0\t1.0\t5.0\n"
+    _tar(str(d / "GSE5_RAW.tar"), {"GSM1.genes.fpkm_tracking.txt": t, "GSM2.genes.fpkm_tracking.txt": t})
+    res = native.merge_raw_tar(d)
+    assert res["output"].endswith("_FPKM.csv")
+    merged = pd.read_csv(res["output"], index_col=0)
+    assert merged.loc["G1", "GSM1.genes.fpkm_tracking"] == 1.5 and merged.loc["G1#2", "GSM1.genes.fpkm_tracking"] == 2.5
+
+
+def test_merge_raw_tar_refuses_low_overlap_assays(tmp_path):
+    """GSE188236: long-RNA and small-RNA members were outer-joined and zero-filled."""
+    import pytest
+    d = tmp_path / "GSE188236"
+    d.mkdir()
+    long_rna = "gene\tcount\n" + "".join(f"{g}\t{i}\n" for i, g in enumerate(GENES))
+    small = "gene\tcount\n" + "".join(f"mmu-miR-{i}\t{i}\n" for i in range(10))
+    _tar(str(d / "GSE188236_RAW.tar"), {"GSM1_long.txt": long_rna, "GSM2_long.txt": long_rna,
+                                        "GSM3_small.txt": small, "GSM4_small.txt": small})
+    from tools.geo_tar import merge_geo_tar
+    out, report = merge_geo_tar(str(d))
+    assert out is None and report["status"] == "refused_low_overlap"
+    assert [g["members"] for g in report["feature_groups"]] == [["GSM1_long", "GSM2_long"], ["GSM3_small", "GSM4_small"]]
+    assert not (d / "GSE188236_merged_from_tar.csv").exists()
+    with pytest.raises(native.NativeToolError, match="refused_low_overlap"):
+        native.merge_raw_tar(d)
+
+
+def test_merge_raw_tar_reports_missing_features_and_skipped_members(tmp_path):
+    d = tmp_path / "GSE6"
+    d.mkdir()
+    full = "gene\tcount\n" + "".join(f"{g}\t{i + 1}\n" for i, g in enumerate(GENES))
+    part = "gene\tcount\n" + "".join(f"{g}\t{i + 1}\n" for i, g in enumerate(GENES[:-3]))
+    _tar(str(d / "GSE6_RAW.tar"), {"GSM1_a.txt": full, "GSM2_b.txt": part, "GSM3_c.bed.gz": "chr1\t1\t2\n"})
+    res = native.merge_raw_tar(d)
+    rep = res["merge_report"]
+    assert rep["missing_features"] == {"GSM2_b": 3} and rep["n_zero_filled_cells"] == 3
+    assert rep["skipped"] == [{"member": "GSM3_c.bed.gz", "reason": "unsupported_member_type"}]
+    assert any("filled with 0" in w for w in res["warnings"]) and any("GSM3_c.bed.gz" in w for w in res["warnings"])
+
+
+def test_merge_raw_tar_flags_salmon_transcripts(tmp_path):
+    d = tmp_path / "GSE7"
+    d.mkdir()
+    sf = "Name\tLength\tEffectiveLength\tTPM\tNumReads\n" + "".join(
+        f"ENSMUST{i:011d}.1\t1000\t800.5\t{i * 0.5}\t{i}.0\n" for i in range(20))
+    _tar(str(d / "GSE7_RAW.tar"), {"GSM1_quant.sf.gz": sf, "GSM2_quant.sf.gz": sf})
+    res = native.merge_raw_tar(d)
+    assert res["feature_level"] == "transcript" and any("NOT gene-level" in w for w in res["warnings"])
+
+
 def test_excel_every_sheet_kept(tmp_path):
     x = tmp_path / "GSE208639_edgeR_output.xlsx"
     with pd.ExcelWriter(x) as w:

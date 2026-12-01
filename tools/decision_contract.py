@@ -78,7 +78,8 @@ def matrix_family(value: Any) -> str:
         return "methylation_beta"
     if "log" in text or re.search(r"\brma\b", text) or "m-value" in text or "m_value" in text:
         return "log_scale"
-    if any(k in text for k in ("fpkm", "tpm", "rpkm", "linear", "intensity")):
+    # CPM ("counts per million") is checked before the count rule; log-CPM is caught above.
+    if any(k in text for k in ("fpkm", "tpm", "rpkm", "cpm", "per million", "linear", "intensity")):
         return "linear_normalized"
     if "count" in text or "raw" in text:
         return "raw_counts"

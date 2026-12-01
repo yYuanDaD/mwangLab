@@ -50,6 +50,11 @@ REQUIRED_DATA = {
         "fields": ["sample ID", "group / condition", "subject ID for repeated samples", "sex"],
         "route": "limma on log2(x+1); count models are not valid",
     },
+    "bulk_rnaseq_cpm": {
+        "files": ["gene x sample CPM or log-CPM matrix", "sample metadata table"],
+        "fields": ["sample ID", "group / condition", "subject ID for repeated samples", "sex"],
+        "route": "limma(-trend) on log-CPM (log2(CPM+1) when linear); count models are not valid",
+    },
     "microarray": {
         "files": ["normalized log-scale intensity matrix (series matrix)", "platform annotation (probe -> gene)"],
         "fields": ["sample ID", "group / condition", "subject ID for repeated samples", "sex", "batch"],
@@ -72,8 +77,10 @@ REQUIRED_DATA = {
     },
 }
 
+# Order matters: CPM / log-CPM ("log2 CPM, prior count 2") must match before "count" and "log".
 _TYPE_TO_KEY = (
-    ("single", "scrnaseq"), ("pseudobulk", "scrnaseq"), ("normali", "bulk_rnaseq_normalized"),
+    ("single", "scrnaseq"), ("pseudobulk", "scrnaseq"), ("cpm", "bulk_rnaseq_cpm"),
+    ("per million", "bulk_rnaseq_cpm"), ("normali", "bulk_rnaseq_normalized"),
     ("estimated", "bulk_rnaseq_counts"), ("raw", "bulk_rnaseq_counts"), ("count", "bulk_rnaseq_counts"),
     ("fpkm", "bulk_rnaseq_normalized"), ("rpkm", "bulk_rnaseq_normalized"), ("tpm", "bulk_rnaseq_normalized"),
     ("beta", "methylation"), ("m-value", "methylation"), ("intensity", "proteomics"),
@@ -88,13 +95,48 @@ def required_data(data_type: str) -> dict:
     return {"data_type": data_type, "key": key, **REQUIRED_DATA.get(key, {"files": [], "fields": [], "route": ""})}
 
 
-def check_data_type(matrix_type: str, metadata: pd.DataFrame | None = None) -> dict:
-    """2.1 + 2.7: a route exists for the matrix type and the metadata has the fields it needs."""
+_COUNT_ROUTE_KEYS = {"bulk_rnaseq_counts"}
+_NON_COUNT_KEYS = {"bulk_rnaseq_normalized", "bulk_rnaseq_cpm", "microarray", "proteomics", "methylation"}
+
+
+def check_data_type(matrix_type: str, metadata: pd.DataFrame | None = None, *,
+                    count_evidence: dict | None = None, method: str | None = None) -> dict:
+    """2.1 + 2.7: a route exists for the matrix type and the metadata has the fields it needs.
+
+    ``count_evidence`` (``native.profile_matrix(...)["count_evidence"]``, or the whole
+    profile) and ``method`` (the proposed DE method) add warnings, status ``partial``:
+    a count model (DESeq2 / edgeR / voom) proposed, by the method or by a count route,
+    for values that look normalised, or for a matrix type that is not counts."""
     req = required_data(matrix_type)
     if not req["key"] or "ambiguous" in str(matrix_type).lower() or "unknown" in str(matrix_type).lower():
         return {"status": "fail", "matrix_type": matrix_type, "reason": "matrix type unknown or ambiguous",
                 "required": req}
-    return {"status": "pass", "matrix_type": matrix_type, "route": req["route"], "required": req}
+    result: dict[str, Any] = {"status": "pass", "matrix_type": matrix_type, "route": req["route"], "required": req}
+    from tools.decision_contract import method_family
+    count_method = bool(method) and method_family(method) == "count"
+    warnings = []
+    ev = (count_evidence or {}).get("count_evidence", count_evidence) if count_evidence else None
+    if isinstance(ev, dict) and ev.get("verdict"):
+        result["count_evidence"] = {"verdict": ev["verdict"], "reasons": ev.get("reasons", [])}
+        if ev["verdict"] == "normalized_likely" and (count_method or req["key"] in _COUNT_ROUTE_KEYS):
+            warnings.append(f"a count model ({method or req['route']}) is proposed but the values look normalised ("
+                            + "; ".join(ev.get("reasons", [])) + "): use limma on log values or find raw counts")
+    if count_method and req["key"] in _NON_COUNT_KEYS:
+        warnings.append(f"{method} needs raw counts; {req['key']} values take: {req['route']}")
+    if warnings:
+        result.update({"status": "partial", "warnings": warnings})
+    return result
+
+
+def _matrix_count_evidence(matrix_csv: str | Path, metadata: pd.DataFrame) -> dict | None:
+    """``count_evidence`` of the matrix over the metadata samples (None when it cannot be read)."""
+    from tools import native
+    for columns in ([str(s) for s in metadata.index], None):
+        try:
+            return native.profile_matrix(matrix_csv, sample_columns=columns)["count_evidence"]
+        except Exception:  # noqa: BLE001 - evidence only; the sex check reports unreadable matrices
+            continue
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -470,16 +512,22 @@ def sex_split_plan(metadata: pd.DataFrame, factors: Sequence[str], sex_by_sample
 def report(*, case_id: str, matrix_type: str, metadata: pd.DataFrame, factors: Sequence[str],
            matrix_csv: str | Path | None = None, organism: str = "Mouse", subject: str | None = None,
            covariate_candidates: Sequence[str] | None = None, references: dict | None = None,
-           planned: Sequence[str] = (), strata: Sequence[str] = (), out_dir: str | Path = ".") -> dict:
+           planned: Sequence[str] = (), strata: Sequence[str] = (), out_dir: str | Path = ".",
+           method: str | None = None, count_evidence: dict | None = None) -> dict:
     """Run every check and write ``suitability.json`` + ``suitability.md`` in ``out_dir``.
 
     verdict: ``analyzable`` (every check passes), ``partially_analyzable`` (some
     comparisons too small, or a sex mismatch to resolve), ``not_analyzable`` (data type,
     grouping, covariance or sample size fails). ``strata`` columns (a cell fraction, a
-    tissue) are analyzed separately: comparisons never cross them."""
+    tissue) are analyzed separately: comparisons never cross them. With ``matrix_csv``
+    the matrix's ``count_evidence`` is measured (unless given) and a count route or
+    count ``method`` on values that look normalised is a data-type warning."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    checks: dict[str, Any] = {"data_type": check_data_type(matrix_type)}
+    if count_evidence is None and matrix_csv is not None:
+        count_evidence = _matrix_count_evidence(matrix_csv, metadata)
+    checks: dict[str, Any] = {"data_type": check_data_type(matrix_type, count_evidence=count_evidence,
+                                                           method=method)}
     checks["grouping"] = check_grouping(metadata, factors)
     absent = [c for c in strata if c not in metadata.columns]
     if absent:
@@ -518,7 +566,9 @@ def to_markdown(r: dict) -> str:
              + (f"; check: {', '.join(r['warnings'])}" if r["warnings"] else ""), "",
              "| Check | Status | Detail |", "|---|---|---|"]
     dt = c["data_type"]
-    lines.append(f"| Data type | {dt['status']} | {dt['matrix_type']}; route: {dt.get('route') or dt.get('reason')} |")
+    lines.append(f"| Data type | {dt['status']} | {dt['matrix_type']}; route: {dt.get('route') or dt.get('reason')}"
+                 + (f"; values: {dt['count_evidence']['verdict']}" if dt.get("count_evidence") else "")
+                 + "".join(f"; warning: {w}" for w in dt.get("warnings", [])) + " |")
     g = c["grouping"]
     lines.append(f"| Grouping | {g['status']} | " + ("; ".join(g["problems"]) or
                  "; ".join(f"{f}: {len(v)} levels" for f, v in g["levels"].items())) + " |")

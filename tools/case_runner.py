@@ -497,6 +497,42 @@ def _gene_lookup(deg_csv: str, genes: list[str], organism: str = "Mouse") -> dic
     return out
 
 
+def result_table_keys(execution: str, results: list[dict]) -> list[str]:
+    """Output keys for the result tables one execution returned, in the same order.
+
+    The key is ``execution/contrast``. A paired_change plan with several follow-up levels
+    returns the same contrast once per follow-up; those keys get ``@<followup_level>``
+    (``exec/contrast@h3``) so one follow-up cannot overwrite another. With a single
+    follow-up the key stays ``execution/contrast``, as in earlier runs. Two results that
+    would still share a key or a file raise instead of silently replacing each other.
+    """
+    names = [str(r["name"]) for r in results]
+    keys = []
+    for r, name in zip(results, names):
+        key = f"{execution}/{name}"
+        if names.count(name) > 1:
+            level = r.get("followup_level")
+            if level in (None, ""):
+                raise native.NativeToolError(
+                    f"{execution}: contrast {name!r} returned {names.count(name)} tables with no "
+                    "followup_level to tell them apart")
+            key += f"@{level}"
+        keys.append(key)
+    dup_keys = sorted({k for k in keys if keys.count(k) > 1})
+    if dup_keys:
+        raise native.NativeToolError(f"{execution}: several result tables map to the same key {dup_keys}")
+    paths = [str(Path(r["path"]).resolve()) for r in results]
+    dup_paths = sorted({p for p in paths if paths.count(p) > 1})
+    if dup_paths:
+        raise native.NativeToolError(f"{execution}: several result tables were written to the same file {dup_paths}")
+    return keys
+
+
+def _variants(outputs: dict, name: str) -> list[str]:
+    """Per-follow-up keys (``name@level``) of an output name, in insertion order."""
+    return [k for k in outputs if k.startswith(name + "@")]
+
+
 class CaseRun:
     """Runs one case of a spec against an open RunRecorder."""
 
@@ -810,6 +846,14 @@ class CaseRun:
                     final["formula"] = ex.args[key]
             message = native.call_tool(ex.tool, **kwargs)
             tables = self._tables(ex, message, out, meta)
+            # no table of this case may replace another one's key or file
+            used = {str(Path(o["deg_csv"]).resolve()): k for k, o in self.outputs.items()}
+            for name, (path, _) in tables.items():
+                if name in self.outputs:
+                    raise native.NativeToolError(f"result key {name!r} is already used by an earlier execution")
+                if str(Path(path).resolve()) in used:
+                    raise native.NativeToolError(f"result {name!r} writes {path}, already the table of "
+                                                 f"{used[str(Path(path).resolve())]!r}")
             counts = {}
             for name, (path, group_n) in tables.items():
                 counts[name] = {"applied": native.apply_threshold(path, min_group_n=group_n,
@@ -866,9 +910,9 @@ class CaseRun:
         if isinstance(message, dict) and isinstance(message.get("results"), list):
             by_name = {c["name"]: c for c in self.comparisons}
             tables = {}
-            for r in message["results"]:
+            for key, r in zip(result_table_keys(ex.name, message["results"]), message["results"]):
                 cells = by_name.get(r["name"], {}).get("cells") or []
-                tables[f"{ex.name}/{r['name']}"] = (r["path"], min((c["n"] for c in cells), default=None))
+                tables[key] = (r["path"], min((c["n"] for c in cells), default=None))
             if not tables:
                 raise native.NativeToolError(f"{ex.tool} returned no result table")
             return tables
@@ -887,9 +931,14 @@ class CaseRun:
                 "overlap reported by the tool")
         evidence = [self.items["matrix"]]
         if source is None:
+            variants = _variants(self.outputs, en.execution)
+            reason = (f"{en.execution} has one table per follow-up; name one of {variants}" if variants
+                      else f"no completed result for {en.execution}")
+            if variants:
+                self.result.setdefault("enrichment", {})[en.execution] = f"not_run: ambiguous, use one of {variants}"
             for method in (["ORA (Enrichr GO + KEGG)"] if en.ora else []) + (["GSEA preranked"] if en.gsea else []):
                 self.case.decide("enrichment", final={**base, "method": method, "gene_sets": "not run",
-                                 "feature_id_type": "unknown", "reason_not_run": f"no completed result for {en.execution}"},
+                                 "feature_id_type": "unknown", "reason_not_run": reason},
                                  evidence=evidence, reasoning=en.reasoning or "planned enrichment",
                                  confidence="high", execution_status="not_run")
             return
@@ -967,6 +1016,10 @@ class CaseRun:
                    for name, o in self.outputs.items()}
         comparison = {name: {"ours": results.get(name, {}).get("n_deg"), "paper": paper}
                       for name, paper in st.paper_counts.items()}
+        for name, row in comparison.items():
+            if name not in results and _variants(results, name):
+                # one table per follow-up: show each, never pick one silently
+                row["per_followup"] = {k: results[k]["n_deg"] for k in _variants(results, name)}
         final = {**st.final, "results": results, "paper_counts": st.paper_counts, "comparison": comparison,
                  "paper_gene_check": genes}
         executions = [r for r in self.case.records if r["stage"] == "execution"]
@@ -985,7 +1038,13 @@ class CaseRun:
         tables = {k: o for k, o in self.outputs.items() if primary and (k == primary or k.startswith(primary + "/"))}
         # a joint model writes one table per comparison: report the first planned one, not file order
         planned = list(self.spec.gates.design.planned) if self.spec.gates and self.spec.gates.design else []
-        hit = next((tables[f"{primary}/{p}"] for p in planned if f"{primary}/{p}" in tables), None) or             next(iter(tables.values()), None)
+        # with several follow-ups a planned contrast has one key per follow-up (exec/contrast@level):
+        # take the first follow-up in plan order and name the table, so the headline is traceable
+        key = next((k for p in planned for k in [f"{primary}/{p}", *_variants(tables, f"{primary}/{p}")]
+                    if k in tables), None) or next(iter(tables), None)
+        hit = tables[key] if key else None
+        if key:
+            self.result["headline_table"] = key
         applied = hit["applied"] if hit else None
         self.result["finish"] = self.case.finish(n_deg=applied["n_significant"] if applied else None,
                                                  deg_sanity=applied["deg_sanity"] if applied else None)
