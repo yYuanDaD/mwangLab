@@ -1,0 +1,1475 @@
+{
+  "schema_version": "1.0",
+  "run_id": "PMID32587527",
+  "subject_id": "GSE144627",
+  "created_at": "2026-12-01T19:06:28",
+  "finished_at": "2026-12-01T19:06:50",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC7298138.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\shard_b\\papers\\PMC7298138.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T19:06:28",
+      "sha256": null,
+      "attributes": {
+        "sha256": "3a56369b8b62e908770bdfce717ca25e4a1fa1f76640add214ad0248239b4894",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE144627_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE144627\\GSE144627_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T19:06:28",
+      "sha256": null,
+      "attributes": {
+        "sha256": "62b28f1e7bffb2af8f7b8f986c22fcba65d14fd006c6430678d24a042a0a314b",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "artifact",
+      "label": "GSE144627_counts.txt.gz",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE144627\\GSE144627_counts.txt.gz",
+      "locator": null,
+      "captured_at": "2026-12-01T19:06:28",
+      "sha256": null,
+      "attributes": {
+        "sha256": "8030007011536111fac86f063419c3c39e03da4a89e767fadf4538938556aa67",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE144627"
+        ],
+        "primary_estimand": "Exosomal miRNA expression: (i) trained vs sedentary older men at baseline (Pre; cross-sectional, associational); (ii) acute 40-min cycling effect, Post vs Pre and 3hPost vs Pre, within each group",
+        "planned_contrasts": [
+          "Trained vs Sedentary at Pre (S3.4.p2; paper: 4 miRNAs, 3 up 1 down)",
+          "Trained Post vs Pre (S3.5.p1; 7: 3 up 4 down)",
+          "Trained 3hPost vs Pre (S3.5.p1; 8: 5 up 3 down)",
+          "Sedentary Post vs Pre (S3.5.p2; 9: 8 up 1 down)",
+          "Sedentary 3hPost vs Pre (S3.5.p2; 4, all down)"
+        ],
+        "paper_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": true,
+          "source_locator": "S2.12.p1"
+        },
+        "paper_method": "DESeq2 Wald test, separate pairwise comparisons; pairing/subject blocking not stated",
+        "factors": [
+          "group (Trained/Sedentary)",
+          "time (Pre/Post/3hPost)",
+          "subject"
+        ],
+        "inclusion": "10 older men, 5 trained + 5 sedentary, 3 time points each (30 libraries expected; GEO has 29, S80_3hPost absent)"
+      },
+      "reason": "S2.12.p1 states DESeq2, log2FC>=1 and Wald p<=0.05 for between-time (within group) and between-group (baseline) comparisons; results in S3.4.p2, S3.5.p1, S3.5.p2, Fig 3 legend.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:28"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "matrix_file": "E:\\agent\\mwangLab_pdf\\data\\GSE144627\\GSE144627_counts.txt.gz",
+        "owned": true,
+        "accession": "GSE144627",
+        "metadata_file": "E:\\agent\\mwangLab_pdf\\data\\GSE144627\\GSE144627_metadata.csv"
+      },
+      "reason": "S2.11.p1 deposits sequencing data as GSE144627; GEO counts file has exceRpt miRNA counts for 29 samples named by subject_time, matching paper design (human plasma exosomes, Illumina MiSeq).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:28"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact:description",
+        "n_aligned": 29,
+        "n_metadata": 29,
+        "coverage": 1.0,
+        "unmatched_matrix_columns": [],
+        "unmatched_metadata_samples": [],
+        "excluded_samples": {},
+        "derived_columns": {
+          "source": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\aligned_metadata.csv",
+          "columns": {
+            "grp": {
+              "alias_of": "characteristics_ch1.3.subject group"
+            },
+            "subject": {
+              "alias_of": "characteristics_ch1.4.subject id"
+            },
+            "time": {
+              "alias_of": "characteristics_ch1.5.time"
+            }
+          },
+          "output": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\design_metadata.csv",
+          "sha256": "5d15ed299df626ff58eb52d571cce7ef8bbbc103ff5cf8379f292eee1ab11a05",
+          "levels": {
+            "grp": {
+              "Trained": 15,
+              "Sedentary": 14
+            },
+            "subject": {
+              "S21": 3,
+              "S60": 3,
+              "S73": 3,
+              "S76": 3,
+              "T12": 3,
+              "T13": 3,
+              "T34": 3,
+              "T53": 3,
+              "T81": 3,
+              "S80": 2
+            },
+            "time": {
+              "Pre": 10,
+              "Post": 10,
+              "3hPost": 9
+            }
+          }
+        }
+      },
+      "reason": "Matrix columns equal metadata 'description' (29/29, inspect alignment_keys). Short columns derived from characteristics.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0003",
+        "SRC-0002",
+        "ART-0003",
+        "ART-0004",
+        "ART-0005"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:29"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "matrix_type": "raw counts",
+        "recommended_method": "DESeq2",
+        "profile": {
+          "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\aligned_matrix.csv",
+          "sha256": "8d5b6fdee8fecf7b1fe3fae776663966200d11f21249e5c871b7635b91a2e623",
+          "n_features": 783,
+          "n_samples": 29,
+          "annotation_columns_dropped": [],
+          "duplicated_feature_ids": 0,
+          "missing_values": 0,
+          "negative_values": 0,
+          "negative_fraction": 0.0,
+          "min": 0.0,
+          "max": 122359.0,
+          "median": 0.0,
+          "integer_fraction": 1.0,
+          "candidates": [
+            "raw_counts (confirm against provenance: normalized integers and rounded estimated counts look the same)"
+          ],
+          "count_evidence": {
+            "n_complete_features": 783,
+            "non_integer_fraction": 0.0,
+            "column_sum_min": 16097.0,
+            "column_sum_median": 234853.0,
+            "column_sum_max": 636119.0,
+            "column_sum_cv": 0.584036,
+            "column_sums_equal": false,
+            "column_sums_near_1e6": false,
+            "dispersion": {
+              "window": [
+                0.5,
+                10.0
+              ],
+              "n_genes": 230,
+              "median_var_to_mean": 4.2965,
+              "pattern": "poisson_or_wider"
+            },
+            "verdict": "raw_counts_likely",
+            "reasons": [
+              "integers, unequal library sizes, Poisson-or-wider dispersion",
+              "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+            ]
+          }
+        }
+      },
+      "reason": "Integer exceRpt read counts per miRNA (integer fraction 1.0, max 122359); paper used DESeq2 on counts. Scale: small-RNA read counts, feature IDs are miRBase names.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:29"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "repeated-measures, within-group time contrasts plus a cross-sectional baseline group contrast",
+        "design_column": "time",
+        "contrasts": [
+          "Post vs Pre",
+          "3hPost vs Pre within each group (subject-blocked)",
+          "Trained vs Sedentary at Pre (unpaired, associational)"
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\suitability\\suitability.md",
+          "n_comparisons": 6,
+          "n_analyzable": 6
+        }
+      },
+      "reason": "Same participants sampled at 3 times, so time contrasts within a group are repeated measures; the subject key is unique per participant (3 samples each, S80 has 2). The baseline group comparison is cross-sectional between different men: associational, not an intervention effect. The sedentary group has no non-exercise control arm, so time effects are acute-exercise vs own baseline (paper S4.p8 acknowledges diet confound).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0004",
+        "ART-0006"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:32"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "required",
+        "blocking_terms": [
+          "subject"
+        ],
+        "covariates": [],
+        "design_check": {
+          "formula_equivalent": "~ C(grp) + C(time) + C(subject)",
+          "n_samples": 29,
+          "n_columns": 13,
+          "columns": [
+            "Intercept",
+            "grp_Trained",
+            "time_Post",
+            "time_Pre",
+            "subject_S60",
+            "subject_S73",
+            "subject_S76",
+            "subject_S80",
+            "subject_T12",
+            "subject_T13",
+            "subject_T34",
+            "subject_T53",
+            "subject_T81"
+          ],
+          "rank": 12,
+          "full_rank": false,
+          "residual_df": 17,
+          "levels": {
+            "grp": {
+              "Trained": 15,
+              "Sedentary": 14
+            },
+            "time": {
+              "Pre": 10,
+              "Post": 10,
+              "3hPost": 9
+            },
+            "subject": {
+              "S21": 3,
+              "S60": 3,
+              "S73": 3,
+              "S76": 3,
+              "T12": 3,
+              "T13": 3,
+              "T34": 3,
+              "T53": 3,
+              "T81": 3,
+              "S80": 2
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "Sedentary",
+                "3hPost",
+                "S21"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "3hPost",
+                "S60"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "3hPost",
+                "S73"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "3hPost",
+                "S76"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Post",
+                "S21"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Post",
+                "S60"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Post",
+                "S73"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Post",
+                "S76"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Post",
+                "S80"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Pre",
+                "S21"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Pre",
+                "S60"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Pre",
+                "S73"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Pre",
+                "S76"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Sedentary",
+                "Pre",
+                "S80"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "3hPost",
+                "T12"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "3hPost",
+                "T13"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "3hPost",
+                "T34"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "3hPost",
+                "T53"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "3hPost",
+                "T81"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Post",
+                "T12"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Post",
+                "T13"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Post",
+                "T34"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Post",
+                "T53"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Post",
+                "T81"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Pre",
+                "T12"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Pre",
+                "T13"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Pre",
+                "T34"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Pre",
+                "T53"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "Trained",
+                "Pre",
+                "T81"
+              ],
+              "n": 1
+            }
+          ],
+          "min_cell_size": 1,
+          "missing_values": {}
+        },
+        "confounding": [
+          {
+            "column": "subject",
+            "n_levels": 10,
+            "status": "crossed",
+            "crosstab": {
+              "3hPost": {
+                "S21": 1,
+                "S60": 1,
+                "S73": 1,
+                "S76": 1,
+                "S80": 0,
+                "T12": 1,
+                "T13": 1,
+                "T34": 1,
+                "T53": 1,
+                "T81": 1
+              },
+              "Post": {
+                "S21": 1,
+                "S60": 1,
+                "S73": 1,
+                "S76": 1,
+                "S80": 1,
+                "T12": 1,
+                "T13": 1,
+                "T34": 1,
+                "T53": 1,
+                "T81": 1
+              },
+              "Pre": {
+                "S21": 1,
+                "S60": 1,
+                "S73": 1,
+                "S76": 1,
+                "S80": 1,
+                "T12": 1,
+                "T13": 1,
+                "T34": 1,
+                "T53": 1,
+                "T81": 1
+              }
+            }
+          }
+        ]
+      },
+      "reason": "Subject blocking for within-group time contrasts (paired samples); the paper does not state pairing, so the unpaired fit is run as the paper-aligned sensitivity. No other covariates.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0004",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:32"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "matrix_type": "raw counts",
+        "method": "DESeq2",
+        "formula": "~ subject + time (within group); ~ time (unpaired sensitivity); ~ grp at Pre",
+        "paper_route": {
+          "method": "DESeq2 pairwise Wald",
+          "status": "available",
+          "reason": "reproduced by the unpaired sensitivity runs; subject-blocked fits are declared deviations"
+        },
+        "deviations": [
+          "subject blocking added for within-group time contrasts (paper does not state it)"
+        ]
+      },
+      "reason": "DESeq2 on raw counts matches the paper. Primary = subject-blocked fit for repeated measures, sensitivity = unpaired as the paper likely did.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:32"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": true
+        },
+        "threshold_source": "paper",
+        "applied_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": true
+        },
+        "audit_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": null
+        }
+      },
+      "reason": "Paper rule (S2.12.p1): Wald p<=0.05 and |log2FC|>=1 (no multiplicity correction). BH padj<0.05 audit given separately.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:32"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "base_unpaired",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\base_unpaired\\input\\matrix.csv",
+        "formula": "~ grp",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\base_unpaired\\DEG_results_Trained_vs_Sedentary.csv"
+        ],
+        "counts": {
+          "base_unpaired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 633,
+              "n_significant": 3,
+              "n_up": 2,
+              "n_down": 1,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 633,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Cross-sectional baseline Trained vs Sedentary, unpaired (different men).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:41"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "tr_post_unpaired",
+        "role": "sensitivity",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_unpaired\\input\\matrix.csv",
+        "formula": "~ time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_unpaired\\DEG_results_Post_vs_Pre.csv"
+        ],
+        "counts": {
+          "tr_post_unpaired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 669,
+              "n_significant": 1,
+              "n_up": 0,
+              "n_down": 1,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 669,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paper-style unpaired Post vs Pre, trained.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:42"
+    },
+    {
+      "decision_id": "DEC-0011",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "tr_3h_unpaired",
+        "role": "sensitivity",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_unpaired\\input\\matrix.csv",
+        "formula": "~ time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_unpaired\\DEG_results_3hPost_vs_Pre.csv"
+        ],
+        "counts": {
+          "tr_3h_unpaired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 609,
+              "n_significant": 4,
+              "n_up": 2,
+              "n_down": 2,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 609,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paper-style unpaired 3hPost vs Pre, trained.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:43"
+    },
+    {
+      "decision_id": "DEC-0012",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "sed_post_unpaired",
+        "role": "sensitivity",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_unpaired\\input\\matrix.csv",
+        "formula": "~ time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_unpaired\\DEG_results_Post_vs_Pre.csv"
+        ],
+        "counts": {
+          "sed_post_unpaired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 624,
+              "n_significant": 7,
+              "n_up": 6,
+              "n_down": 1,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 624,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paper-style unpaired Post vs Pre, sedentary.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:44"
+    },
+    {
+      "decision_id": "DEC-0013",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "sed_3h_unpaired",
+        "role": "sensitivity",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 9,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_unpaired\\input\\matrix.csv",
+        "formula": "~ time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_unpaired\\DEG_results_3hPost_vs_Pre.csv"
+        ],
+        "counts": {
+          "sed_3h_unpaired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 591,
+              "n_significant": 3,
+              "n_up": 0,
+              "n_down": 3,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 591,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paper-style unpaired 3hPost vs Pre, sedentary.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:45"
+    },
+    {
+      "decision_id": "DEC-0014",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "tr_post_paired",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_paired\\input\\matrix.csv",
+        "formula": "~ subject + time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_paired\\DEG_results_Post_vs_Pre.csv"
+        ],
+        "counts": {
+          "tr_post_paired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 672,
+              "n_significant": 5,
+              "n_up": 5,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 672,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Subject-blocked Post vs Pre, trained.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:46"
+    },
+    {
+      "decision_id": "DEC-0015",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "tr_3h_paired",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_paired\\input\\matrix.csv",
+        "formula": "~ subject + time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_paired\\DEG_results_3hPost_vs_Pre.csv"
+        ],
+        "counts": {
+          "tr_3h_paired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 612,
+              "n_significant": 6,
+              "n_up": 3,
+              "n_down": 3,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 612,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Subject-blocked 3hPost vs Pre, trained.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:48"
+    },
+    {
+      "decision_id": "DEC-0016",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "sed_post_paired",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 10,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_paired\\input\\matrix.csv",
+        "formula": "~ subject + time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_paired\\DEG_results_Post_vs_Pre.csv"
+        ],
+        "counts": {
+          "sed_post_paired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 636,
+              "n_significant": 8,
+              "n_up": 7,
+              "n_down": 1,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 636,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Subject-blocked Post vs Pre, sedentary.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:49"
+    },
+    {
+      "decision_id": "DEC-0017",
+      "step": "execution",
+      "selected": {
+        "method": "run_deseq2_analysis",
+        "subset": "sed_3h_paired",
+        "role": "primary",
+        "tool": "tools.deseq2_tools:run_deseq2_analysis",
+        "n_samples": 9,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_paired\\input\\matrix.csv",
+        "formula": "~ subject + time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_paired\\DEG_results_3hPost_vs_Pre.csv"
+        ],
+        "counts": {
+          "sed_3h_paired": {
+            "applied": {
+              "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+              "n_tested": 593,
+              "n_significant": 2,
+              "n_up": 0,
+              "n_down": 2,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 593,
+              "n_significant": 0,
+              "n_up": 0,
+              "n_down": 0,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Subject-blocked 3hPost vs Pre, sedentary (4 subjects with both).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:50"
+    },
+    {
+      "decision_id": "DEC-0018",
+      "step": "study",
+      "selected": {
+        "route": "declared_deviation",
+        "caveats": [
+          "n=5 per group; no non-exercise control; baseline contrast is associational"
+        ],
+        "results": {
+          "base_unpaired": {
+            "n_deg": 3,
+            "up": 2,
+            "down": 1,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "tr_post_unpaired": {
+            "n_deg": 1,
+            "up": 0,
+            "down": 1,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "tr_3h_unpaired": {
+            "n_deg": 4,
+            "up": 2,
+            "down": 2,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "sed_post_unpaired": {
+            "n_deg": 7,
+            "up": 6,
+            "down": 1,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "sed_3h_unpaired": {
+            "n_deg": 3,
+            "up": 0,
+            "down": 3,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "tr_post_paired": {
+            "n_deg": 5,
+            "up": 5,
+            "down": 0,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "tr_3h_paired": {
+            "n_deg": 6,
+            "up": 3,
+            "down": 3,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "sed_post_paired": {
+            "n_deg": 8,
+            "up": 7,
+            "down": 1,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          },
+          "sed_3h_paired": {
+            "n_deg": 2,
+            "up": 0,
+            "down": 2,
+            "rule": "pvalue <= 0.05 and |log2FoldChange| >= 1",
+            "audit_n": 0
+          }
+        },
+        "paper_counts": {
+          "base_unpaired": 4,
+          "tr_post_unpaired": 7,
+          "tr_3h_unpaired": 8,
+          "sed_post_unpaired": 9,
+          "sed_3h_unpaired": 4
+        },
+        "comparison": {
+          "base_unpaired": {
+            "ours": 3,
+            "paper": 4
+          },
+          "tr_post_unpaired": {
+            "ours": 1,
+            "paper": 7
+          },
+          "tr_3h_unpaired": {
+            "ours": 4,
+            "paper": 8
+          },
+          "sed_post_unpaired": {
+            "ours": 7,
+            "paper": 9
+          },
+          "sed_3h_unpaired": {
+            "ours": 3,
+            "paper": 4
+          }
+        },
+        "paper_gene_check": {
+          "base_unpaired": {
+            "hsa-miR-486-5p": {
+              "baseMean": 3207.4052,
+              "log2FoldChange": 2.2818,
+              "padj": 0.999,
+              "pvalue": 0.0331
+            },
+            "hsa-miR-215-5p": {
+              "baseMean": 2.2996,
+              "log2FoldChange": 2.8041,
+              "padj": 0.999,
+              "pvalue": 0.0169
+            },
+            "hsa-miR-941": {
+              "baseMean": 4.6857,
+              "log2FoldChange": 2.5442,
+              "padj": 0.999,
+              "pvalue": 0.0667
+            },
+            "hsa-miR-151b": {
+              "baseMean": 3.9821,
+              "log2FoldChange": -3.0854,
+              "padj": 0.999,
+              "pvalue": 0.0507
+            }
+          }
+        }
+      },
+      "reason": "Paper counts from S3.4.p2 and S3.5.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0003"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T19:06:50"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\paper_reconstruction.json",
+      "role": "paper_reconstruction",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "2b8beb0d90c08b72cfa68d8a784b09802658dff03644419559a870d4d224392b",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\paper_data_discrepancies.json",
+      "role": "paper_data_discrepancies",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\aligned_matrix.csv",
+      "role": "aligned_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "8d5b6fdee8fecf7b1fe3fae776663966200d11f21249e5c871b7635b91a2e623",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\design_metadata.csv",
+      "role": "design_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "5d15ed299df626ff58eb52d571cce7ef8bbbc103ff5cf8379f292eee1ab11a05",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\aligned\\alignment_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "b24096d044471bf20de8afa2c57aee86a02159f54b38a590ff1f470a095a3802",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "fe74bc7f207f9b07adb36ffeda961d236c8f898f5e3aefd384b50d18c25ccff3",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\base_unpaired\\DEG_results_Trained_vs_Sedentary.csv",
+      "role": "deg_base_unpaired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "ee9062ed654077b59380f1cb1035b7ac1216d163e2a140328f6180ad4962608d",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_unpaired\\DEG_results_Post_vs_Pre.csv",
+      "role": "deg_tr_post_unpaired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "af50bace41def2495de59d0960288e3447b659467c74c97d1427902d7b8f9491",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0009",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_unpaired\\DEG_results_3hPost_vs_Pre.csv",
+      "role": "deg_tr_3h_unpaired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "43ed0a24d1e513b1a308cd6847be427320060646fb7bc04dfcfb7407199387a3",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0010",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_unpaired\\DEG_results_Post_vs_Pre.csv",
+      "role": "deg_sed_post_unpaired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "11a863affbea933014fe239407a2444ac5a58a8f2d61e9e1aea64ee75afd319a",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0011",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_unpaired\\DEG_results_3hPost_vs_Pre.csv",
+      "role": "deg_sed_3h_unpaired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "aa4b4ac09155f3f9344c8d8ac5e5ed37c42cdb948767dfbf001a547b22f6f8cd",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0012",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_post_paired\\DEG_results_Post_vs_Pre.csv",
+      "role": "deg_tr_post_paired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "085cb08f772f3a07c9681ab213970acf6f7ea4a1364c1f59619cfe45578071bd",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0013",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\tr_3h_paired\\DEG_results_3hPost_vs_Pre.csv",
+      "role": "deg_tr_3h_paired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "26a5805dddf8ff99cc96e29298aaf4f6d4a718f4865d48c50cce08f6cd3cb61b",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0014",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_post_paired\\DEG_results_Post_vs_Pre.csv",
+      "role": "deg_sed_post_paired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "53a25ccf50058ad6c8a6368cf3be114bb047c7c066a72e8e9f367cdce40b2c4b",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0015",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\results\\sed_3h_paired\\DEG_results_3hPost_vs_Pre.csv",
+      "role": "deg_sed_3h_paired",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "8a79506cc8098064e0064bbbb0243bc4b073dfd94b71df78f4ecc73ae9c5549d",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0016",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID32587527\\GSE144627\\reproduction_summary.json",
+      "role": "reproduction_summary",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "17a6fa1190add24b4237b1ac3a1ec88daa6bc4a0e4f2acd7c96f29d4e8d38595",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID40395774",
+  "request": "Analyze GSE289853 for PMID 40395774 (Swimming induces bone loss via regulating mechanical sensing pathways in bone marrow): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE289853",
+      "accession": "GSE289853",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC12067880.paper.md"],
+        "metadata": "GSE289853/GSE289853_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID40395774/pseudobulk_allcells_counts.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID40395774/scripts/make_pseudobulk.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE289853"],
+            "primary_estimand": "Effect of 12 weeks of swimming training vs non-swimming on bone-marrow gene expression in male 2-month-old C57BL/6J mice, analysed by scRNA-seq with the emphasis on cell-type-specific (neutrophil, macrophage, monocyte progenitor) mechanosensing receptor/pathway genes (Integrins, ERK1/2, RhoA/ROCK) via GSEA and AUCell scoring",
+            "planned_contrasts": ["Swimming vs Non-swimming, per annotated bone-marrow cell type (S2.4.p1, S3.3.p1, S3.4.p1); n=3 pooled libraries per arm (S2.4.p1)"],
+            "paper_threshold": {"metric": "not_reported", "note": "no DEG rule or DEG count for scRNA-seq; Student t-test p<0.05 only for bar graphs (S2.5.p1)", "source_locator": "S2.5.p1"},
+            "paper_method": "Seurat LogNormalize + 2000 HVG (VST), cell-type annotation by markers, GSEA/AUCell/cell-cell communication; no pseudobulk DE (S2.4.p1)",
+            "sample_inclusion": "6 mice per arm, tibiae pooled pairwise into 3 libraries per arm",
+            "paper_results": "Neutrophil and macrophage proportions up with swimming; Integrin genes Akt, Tln1, Rock1 up in neutrophils; ERK1/2 pathway (Fos, Jun, Stat3) altered in neutrophils and down in macrophages/monocyte progenitors (S3.3.p1, S3.4.p1)"
+          },
+          "reasoning": "Paper defines a swim vs sedentary contrast resolved per cell type; it reports no DEG counts or DE threshold, so nothing numerical to reproduce.",
+          "confidence": "high",
+          "locator": "S2.4.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.4.p1 names GSE289853", "metadata: 3 Swimming + 3 Non-swimming bone-marrow libraries, Mus musculus, matches 3 pooled samples per group", "treatment_protocol matches S2.1.p1 (swim 60 min x5/wk, 12 wk)"]},
+          "reasoning": "Accession cited in the paper; sample count, species, tissue and protocol agree.",
+          "confidence": "high",
+          "locator": "S2.4.p1"
+        },
+        "alignment": {
+          "key_column": null,
+          "aliases": {"grp": "characteristics_ch1.3.treatment"},
+          "patterns": {},
+          "recode": {"grp": {"Swimming": "SW", "Non-swimming": "NC"}},
+          "reasoning": "Pseudobulk matrix (sum of raw UMI over all cells per library, built by prep script from the six per-GSM 10x MTX tarballs in GSE289853_RAW.tar) has GSM IDs as columns = metadata index. grp derived from characteristics_ch1.3.treatment.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "reasoning": "10x CellRanger-style MTX, integer UMI counts (checked: no non-integer entries); summed per library across all cells = integer pseudobulk counts. Cell-type labels are NOT deposited (no annotation file), so cell-type-resolved pseudobulk cannot be built without re-clustering, which the tools do not do.",
+          "confidence": "medium"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "NC"},
+          "organism": "Mouse",
+          "planned": ["grp_SW_vs_NC"],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "NC",
+            "treatment": "SW",
+            "contrasts": [{"name": "grp_SW_vs_NC", "control": "NC", "treatment": "SW", "role": "primary"}]
+          },
+          "reasoning": "Swimming vs non-swimming is the exercise comparison. Because cell types are not deposited, the contrast is whole-bone-marrow pseudobulk (all cells), a declared deviation from the paper's per-cell-type estimand; it also absorbs the composition shift the paper reports (neutrophils up), so changes are not purely intra-cell-type regulation. Cell-type composition and cell-cell communication are not analysed.",
+          "confidence": "medium",
+          "locator": "S2.4.p1"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent pooled libraries; one treatment factor; no batch/sex/age variable in metadata (all male wild type, same tissue). Library-to-batch assignment is unknown.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald)",
+            "formula": "~ grp",
+            "paper_route": {"method": "cell-type-resolved Seurat annotation + GSEA/AUCell (no DE counts)", "status": "blocked", "reason": "no deposited cell-type labels; re-clustering/annotation not provided by repository tools"},
+            "deviations": ["whole-bone-marrow pseudobulk instead of per-cell-type"]
+          },
+          "transform": null,
+          "reasoning": "Integer pseudobulk counts, 3 vs 3 libraries: DESeq2 is the standard pseudobulk route.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "not_reported"},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0}
+          },
+          "reasoning": "Paper states no DE threshold for the scRNA-seq analysis; workflow default BH padj < 0.05, no effect cutoff. |log2FC|>1 reported as audit only.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["Whole-marrow pseudobulk mixes cell types; swimming raises neutrophil/macrophage proportions (S3.2.p1), so DEGs partly reflect composition.", "The paper reports no DEG counts; no numerical comparison is possible.", "Gene lookups are against neutrophil/macrophage-specific paper claims, not whole marrow."]},
+          "paper_genes": {"grp_SW_vs_NC": ["Akt1", "Akt2", "Tln1", "Rock1", "Fos", "Jun", "Stat3"]},
+          "reasoning": "Declared deviation: same swim vs sedentary contrast, but tissue-level since cell types are not deposited.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "cell-type resolution", "paper": "per-cell-type analyses (neutrophils, macrophages, monocyte progenitors) via annotation by markers (S3.2.p1)", "data": "GEO has raw per-library MTX only, no cell labels", "disposition": "declared_deviation"},
+        {"item": "DE method", "paper": "GSEA / AUCell on single cells, no DEG test", "data": "pseudobulk DESeq2 with 3 vs 3", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "grp_SW_vs_NC",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "grp", "control_group": "NC", "treatment_group": "SW", "alpha": 0.05},
+          "role": "primary",
+          "reasoning": "Whole-marrow pseudobulk DESeq2 swim vs non-swim."
+        }
+      ],
+      "enrichment": [
+        {"execution": "grp_SW_vs_NC", "ora": false, "gsea": true, "ranking_metric": "stat", "reasoning": "Paper uses GSEA for mechanosensing gene sets (S3.3.p1); MSigDB Hallmark GSEA on the full ranking is the available approximation (paper's custom integrin/ERK sets not available)."}
+      ]
+    }
+  ]
+}

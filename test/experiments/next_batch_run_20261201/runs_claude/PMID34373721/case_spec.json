@@ -1,0 +1,191 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID34373721",
+  "request": "Analyze GSE179199 and GSE179201 (ncrna_array, screen route limma_array) for PMID 34373721 (Treadmill exercise influences the microRNA profiles in the bone tissues of mice.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE179201",
+      "accession": "GSE179201",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC8343800.paper.md"],
+        "metadata": "GSE179201/GSE179201_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID34373721/GSE179201_soft_matrix.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID34373721/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE179201", "GSE179199"],
+            "assay": "RiboArray miDETECT mouse miRNA microarray (GPL22900), single channel",
+            "factors": {"exercise": ["control (no treadmill)", "treadmill 8 wk"]},
+            "sample_inclusion": "male BALB/c mice, femur; paper says the last five mice per group were used for microarray and RT-qPCR (S2.1.2.p1); GEO deposits 3 per group",
+            "primary_estimand": "difference in femur miRNA expression, 8-week treadmill training vs untrained control mice (randomized, causal)",
+            "planned_contrasts": ["treadmill vs control femur (S3.1.3.p1; paper: 122 DE miRNAs, 9 RT-qPCR-validated, all up)"],
+            "secondary_in_paper": "MLO-Y4 osteocytes, cyclic mechanical strain vs unloaded (GSE179199) - in vitro comparison used only for overlap (S3.1.5.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "source_locator": "S2.1.6.p2"},
+            "paper_method": "vendor (RiboBio) array analysis; test not named; >2-fold and P<0.05",
+            "repeated_measure_unit": "none (one femur per mouse)",
+            "normalization": "quantile (GEO data_processing)"
+          },
+          "reasoning": "S2.1.1.p1: 22 male BALB/c randomized to treadmill vs control for 8 weeks. S2.1.6.p2: miRNA array; DE = >2-fold and P<0.05. S3.1.3.p1: 122 DE miRNAs; nine validated up (miR-190a-5p, 203-5p, 27a-5p, 5118, 449a-5p, 433-3p, 361-3p, 322-3p, 3103-3p). DA.p1 names both series.",
+          "confidence": "high",
+          "locator": "S2.1.6.p2"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE179201", "GEO: femur, male, 16 weeks old (8 wk + 8 wk training), treadmill protocol identical to S2.1.1.p1", "platform GPL22900 RiboBio array matches S2.1.6.p2"]},
+          "reasoning": "Series is the paper's femur miRNA array. No deposited matrix; matrix built from the GEO SOFT sample tables (VALUE = normalized signal intensity) by prep_soft_matrix.py, probes mapped to miRNA names via the platform SPOT_ID (1900 unique).",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"grp": ["title", "^mice \\d of (non-treadmill|treadmill) exercise"]},
+          "recode": {"grp": {"non-treadmill": "CON", "treadmill": "EX"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are the GSM ids from the SOFT sample tables = metadata index. Group from title, agrees with characteristics 'exercise'. Control titles all read 'mice 1' (LD1-LD3) while exercise titles read mice 1-3; taken as a title typo (distinct GSMs, distinct .gpr files, extract protocol: 3 femurs per group) - recorded as a caveat.",
+          "confidence": "medium"
+        },
+        "matrix": {
+          "matrix_type": "log2 normalized microarray intensity",
+          "recommended_method": "limma",
+          "reasoning": "Values -1.35 to 16.0, non-integer, saturating at 16 = log2 scale of a 16-bit scanner; data_processing: quantile normalization by RiboBio. Per-sample distributions are not identical, so the deposited values are not strictly quantile-normalized; used as deposited. Paper input is the same vendor-processed array.",
+          "confidence": "medium"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "CON"},
+          "organism": "Mouse",
+          "planned": ["grp_EX_vs_CON"],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "CON",
+            "treatment": "EX",
+            "contrasts": [{"name": "grp_EX_vs_CON", "control": "CON", "treatment": "EX", "role": "primary"}]
+          },
+          "reasoning": "Randomized treadmill vs control mice (S2.1.1.p1), one femur per mouse, 3 vs 3 in GEO. GSE179199 (in vitro strain) is a separate case.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, all male, same age; no batch or array date recorded.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, ~ grp)",
+            "formula": "~ grp",
+            "paper_route": {"method": "vendor test unnamed (likely t-test), >2-fold & P<0.05", "status": "blocked", "reason": "paper does not name the test or software; cannot reproduce exactly"},
+            "deviations": ["limma moderated t replaces the unnamed vendor test; paper threshold kept"]
+          },
+          "transform": null,
+          "reasoning": "Log-scale array: limma is the validated route. Matrix used as deposited.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S2.1.6.p2: >2-fold higher or lower and P<0.05 -> raw p < 0.05 and |log2FC| > 1. Audit: BH FDR < 0.05.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "GEO has 3 mice per group; paper says 5 mice per group were used for array and RT-qPCR (S2.1.2.p1)",
+              "Control sample titles all say 'mice 1' (LD1-3); treated as three distinct mice",
+              "Paper's test is unnamed; limma used with the paper's P/FC rule"
+            ]
+          },
+          "paper_counts": {"grp_EX_vs_CON": 122},
+          "paper_genes": {"grp_EX_vs_CON": ["mmu-miR-190a-5p", "mmu-miR-203-5p", "mmu-miR-27a-5p", "mmu-miR-5118", "mmu-miR-449a-5p", "mmu-miR-433-3p", "mmu-miR-361-3p", "mmu-miR-322-3p", "mmu-miR-3103-3p", "mmu-miR-470-5p", "mmu-miR-3082-5p", "mmu-miR-6348", "mmu-miR-669m-5p", "mmu-miR-32-3p"]},
+          "reasoning": "First nine: S3.1.3.p1 (all up). Last five: TAB2/S4.p5 overlap set (470-5p up; 3082-5p, 6348, 669(m)-5p, 32-3p down).",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "sample size", "paper": "5 mice/group for microarray (S2.1.2.p1)", "data": "3 per group in GEO", "disposition": "executable_without_change"},
+        {"item": "DE test", "paper": "unnamed vendor test, P<0.05 & >2-fold", "data": "limma moderated t on deposited values", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "grp_EX_vs_CON",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"},
+          "role": "primary",
+          "reasoning": "Two-group limma on log2 array values."
+        }
+      ],
+      "enrichment": [
+        {"execution": "grp_EX_vs_CON", "ora": false, "gsea": false, "reasoning": "Features are miRNAs, not genes; paper does target prediction, not pathway enrichment. Recorded as not run."}
+      ]
+    },
+    {
+      "case_id": "GSE179199",
+      "accession": "GSE179199",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC8343800.paper.md"],
+        "metadata": "GSE179199/GSE179199_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID34373721/GSE179199_soft_matrix.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID34373721/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE179199", "GSE179201"],
+            "primary_estimand": "paper's primary estimand is treadmill vs control femur (GSE179201); GSE179199 is MLO-Y4 osteocytes under cyclic tensile strain (2500 ue, 0.5 Hz, 8 h) vs unloaded, used only to find miRNAs shared with bone (S2.1.3.p1, S3.1.5.p1)",
+            "planned_contrasts": ["MLO-Y4 strain vs unloaded (in vitro; from ref 21, used for overlap only)"],
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "source_locator": "S2.1.6.p2"},
+            "paper_method": "vendor array analysis (S2.1.6.p4, ref 21)"
+          },
+          "reasoning": "S2.1.3.p1 and S2.1.6.p4 describe the cell-strain experiment; S3.1.5.p1 compares it with bone.",
+          "confidence": "high",
+          "locator": "S2.1.3.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE179199", "MLO-Y4, 2500 ue 0.5 Hz 8 h matches S2.1.3.p1", "GPL22900"]},
+          "reasoning": "Owned by the paper; matrix built from SOFT sample tables by prep_soft_matrix.py.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"grp": ["title", "of (non-mechanical loading|mechanical loading) W"]},
+          "recode": {"grp": {"non-mechanical loading": "UNL", "mechanical loading": "LOAD"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "GSM ids match; group from title (WD = unloaded, WS = loaded), 3 vs 3.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 normalized microarray intensity",
+          "recommended_method": "limma",
+          "reasoning": "Same platform and processing as GSE179201; values -1.3 to 16.",
+          "confidence": "medium"
+        },
+        "design": {
+          "decision_status": "refused",
+          "stop_reason": "No exercise contrast: the samples are an MLO-Y4 osteocyte cell line under in vitro cyclic tensile strain vs unloaded cells. This is a mechanical-loading cell experiment, not exercise in an organism; the request asks how exercise affects expression. The paper uses it only as an overlap filter for the in vivo result (S3.1.5.p1).",
+          "factors": ["grp"],
+          "references": {"grp": "UNL"},
+          "organism": "Mouse",
+          "planned": [],
+          "final": {"analysis_type": "none"},
+          "reasoning": "Refused: in vitro cell-line strain is not an exercise estimand.",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [],
+      "executions": [],
+      "enrichment": []
+    }
+  ]
+}

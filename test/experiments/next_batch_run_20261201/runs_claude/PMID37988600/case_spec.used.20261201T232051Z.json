@@ -1,0 +1,660 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID37988600",
+ "request": "Analyze GSE161750 and GSE244359 for PMID 37988600 (Skeletal Muscle Gene Expression Signatures of Obese High and Low Responders to Endurance Exercise Training): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "data",
+ "cases": [
+  {
+   "case_id": "GSE161750",
+   "accession": "GSE161750",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC11031218.paper.md"
+    ],
+    "metadata": "GSE161750/GSE161750_metadata.csv",
+    "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID37988600/prep/GSE161750_gene_mean_log2.csv",
+    "raw_tar": false,
+    "prep_scripts": [
+     "prep_matrices.py"
+    ]
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE161749",
+       "GSE161750",
+       "GSE244359"
+      ],
+      "primary_estimand": "Within-person effect of 8 weeks supervised endurance training (w0 vs w10) on vastus lateralis expression/methylation, separately in high responders (RES, n=11) and low responders (LRE, n=7) of insulin sensitivity; plus RES vs LRE at w0 and w10.",
+      "planned_contrasts": [
+       "RES: w10 vs w0 (S2.2.p1; paper ~1600 DEGs, P<=.05)",
+       "LRE: w10 vs w0 (S2.2.p1; paper ~1600 DEGs, P<=.05; 248 shared with RES)",
+       "RES vs LRE at w0 (S2.3.p1; paper 970 DEGs)",
+       "RES vs LRE at w10 (S2.3.p3; paper 1312 DEGs)"
+      ],
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true,
+       "source_locator": "S2.2.p1"
+      },
+      "paper_method": "limma t test (S1.6.p1); SST-RMA gene-level from TAC (S1.2.p1); EPIC processed with meffil/ChAMP (S1.3.p1)",
+      "inclusion": "18 of 25 study-2 participants (subjects 50,58,61,62,66,67,72 excluded; S1.2.p1)",
+      "factors": [
+       "time (w0,w10)",
+       "responder group (RES,LRE)",
+       "subject"
+      ]
+     },
+     "reasoning": "Abstract/S2.1.p1/S2.2.p1/S2.3: DEGs per group for training, and group differences at each time. Pairing not stated; the same subjects are measured twice so the subject is treated as a blocking unit.",
+     "locator": "S2.2.p1",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true,
+      "checks": [
+       "DA.p1 names GSE161749, GSE161750, GSE244359",
+       "subject set after the paper's exclusions equals 18 subjects x 2 time points",
+       "GSE161750 holds 48 Clariom S arrays for subjects 50-74, baseline/post training; responder labels are not in this series and come from GSE244359 (same subjects, group field)."
+      ]
+     },
+     "reasoning": "GSE161750 holds 48 Clariom S arrays for subjects 50-74, baseline/post training; responder labels are not in this series and come from GSE244359 (same subjects, group field).",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": null,
+     "recode": {
+      "time": {
+       "Baseline": "w0",
+       "Post_Training": "w10"
+      },
+      "resp": {
+       "52": "RES",
+       "55": "RES",
+       "57": "RES",
+       "59": "RES",
+       "63": "RES",
+       "64": "RES",
+       "68": "RES",
+       "69": "RES",
+       "70": "RES",
+       "71": "RES",
+       "74": "RES",
+       "51": "LRE",
+       "53": "LRE",
+       "54": "LRE",
+       "56": "LRE",
+       "60": "LRE",
+       "65": "LRE",
+       "73": "LRE"
+      }
+     },
+     "exclude_samples": {
+      "GSM4913974": "excluded by paper S1.2.p1 (subject 50)",
+      "GSM4913982": "excluded by paper S1.2.p1 (subject 58)",
+      "GSM4913985": "excluded by paper S1.2.p1 (subject 61)",
+      "GSM4913986": "excluded by paper S1.2.p1 (subject 62)",
+      "GSM4913990": "excluded by paper S1.2.p1 (subject 66)",
+      "GSM4913991": "excluded by paper S1.2.p1 (subject 67)",
+      "GSM4913996": "excluded by paper S1.2.p1 (subject 72)",
+      "GSM4913999": "excluded by paper S1.2.p1 (subject 50)",
+      "GSM4914007": "excluded by paper S1.2.p1 (subject 58)",
+      "GSM4914010": "excluded by paper S1.2.p1 (subject 62)",
+      "GSM4914014": "excluded by paper S1.2.p1 (subject 66)",
+      "GSM4914019": "excluded by paper S1.2.p1 (subject 72)"
+     },
+     "aliases": {},
+     "patterns": {
+      "time": [
+       "title",
+       "^Muscle_(Baseline|Post_Training)"
+      ],
+      "subject": [
+       "source_name_ch1",
+       "subject (\\d+)$"
+      ],
+      "resp": [
+       "source_name_ch1",
+       "subject (\\d+)$"
+      ]
+     },
+     "reasoning": "Matrix columns are GSM ids = metadata index. time from title; subject from source_name; responder group assigned per subject from GSE244359 characteristics (group). Subjects excluded by the paper removed (S1.2.p1)."
+    },
+    "matrix": {
+     "matrix_type": "log2 SST-RMA gene-level microarray (log-scale)",
+     "recommended_method": "limma",
+     "reasoning": "Sample tables in the SOFT carry SST-RMA log2 gene-level values (range ~2-14); GEO data_processing: TAC SST-RMA. No supplementary processed matrix, so one was built from the SOFT tables (prep script).",
+     "confidence": "high"
+    },
+    "design": {
+     "factors": [
+      "time",
+      "resp"
+     ],
+     "references": {
+      "time": "w0",
+      "resp": "LRE"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "time_w10_vs_w0"
+     ],
+     "final": {
+      "analysis_type": "paired longitudinal within group, plus cross-sectional group comparison at each time",
+      "design_column": "time",
+      "control": "w0",
+      "treatment": "w10",
+      "contrasts": [
+       {
+        "name": "RES_w10_vs_w0",
+        "control": "w0",
+        "treatment": "w10",
+        "role": "primary"
+       },
+       {
+        "name": "LRE_w10_vs_w0",
+        "control": "w0",
+        "treatment": "w10",
+        "role": "primary"
+       },
+       {
+        "name": "w0_RES_vs_LRE",
+        "control": "LRE",
+        "treatment": "RES",
+        "role": "secondary"
+       },
+       {
+        "name": "w10_RES_vs_LRE",
+        "control": "LRE",
+        "treatment": "RES",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Four paper-defined comparisons, each in its own subset (stratified by resp or time); training effects use subject blocking; group comparisons at fixed time are between-subject.",
+     "confidence": "medium"
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": [
+       {
+        "name": "subject",
+        "disposition": "blocking term for the paired w0/w10 contrasts"
+       }
+      ]
+     },
+     "reasoning": "Same 18 individuals biopsied before and after training: paired design. Sex not added: paper reports no transcriptome/methylome separation by sex (S2.1.p1).",
+     "confidence": "medium"
+    },
+    "method": {
+     "final": {
+      "method": "limma moderated t (inmoose)",
+      "formula": "~ time + subject (training) ; ~ resp (group comparisons)",
+      "paper_route": {
+       "method": "limma t test",
+       "status": "reproduced"
+      }
+     },
+     "transform": null,
+     "reasoning": "Paper: limma t test. Log-scale array -> limma moderated t with subject blocking for paired contrasts.",
+     "confidence": "high"
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true,
+       "source_locator": "S2.2.p1"
+      },
+      "threshold_source": "paper",
+      "applied_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      }
+     },
+     "reasoning": "S2.2.p1: DEGs at P <= .05, no fold-change cutoff stated; audit at BH padj<0.05."
+    },
+    "study": {
+     "final": {
+      "route": "paper_aligned",
+      "caveats": [
+       "GEO says biopsies were taken after an acute exercise bout (B_AC, T_AC) while the paper describes resting biopsies; contrasts are therefore training effect on the post-acute-bout state. Pairing in the paper is unstated; the subject-blocked model may give different counts from an unpaired t test. Probe->gene collapse by mean and dropped unmapped clusters."
+      ]
+     },
+     "paper_counts": {
+      "RES_w10_vs_w0": 1600,
+      "LRE_w10_vs_w0": 1600,
+      "w0_RES_vs_LRE": 970,
+      "w10_RES_vs_LRE": 1312
+     },
+     "paper_genes": {
+      "RES_w10_vs_w0": [
+       "CS",
+       "CPT2",
+       "SLC25A5",
+       "COL4A1",
+       "COL6A3"
+      ],
+      "LRE_w10_vs_w0": [
+       "COL4A1",
+       "COL6A3"
+      ],
+      "w0_RES_vs_LRE": [
+       "POLA2",
+       "POLD3",
+       "POLE2",
+       "STK40",
+       "ZCWPW2",
+       "FOXRED1"
+      ],
+      "w10_RES_vs_LRE": [
+       "COL1A1",
+       "ITGA5",
+       "LAMA3",
+       "REEP6"
+      ]
+     },
+     "reasoning": "See caveats."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "Biopsy state",
+     "paper": "resting biopsies 60 min after OGTT (S1.2.p1)",
+     "data": "GEO treatment protocol: muscle biopsies taken one hour after a 30 min training bout; sample names B_AC/T_AC (acute)",
+     "disposition": "executable_without_change; recorded as caveat (GSE161749 may hold resting biopsies)"
+    },
+    {
+     "item": "Matrix source",
+     "paper": "TAC SST-RMA gene-level",
+     "data": "no processed matrix file; matrix rebuilt from SOFT sample tables, transcript clusters mapped to symbols from platform RefSeq text, multiple clusters per symbol averaged, unmapped dropped",
+     "disposition": "declared_deviation (minor)"
+    },
+    {
+     "item": "Responder labels",
+     "paper": "RES/LRE",
+     "data": "absent in GSE161750; taken from GSE244359 by subject id",
+     "disposition": "executable_without_change"
+    }
+   ],
+   "executions": [
+    {
+     "name": "RES_w10_vs_w0",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "time",
+      "control_group": "w0",
+      "treatment_group": "w10",
+      "covariate_columns": [
+       "subject"
+      ]
+     },
+     "subset": {
+      "resp": [
+       "RES"
+      ]
+     },
+     "role": "primary",
+     "reasoning": "RES_w10_vs_w0: limma on the {'resp': ['RES']} subset with subject blocking"
+    },
+    {
+     "name": "LRE_w10_vs_w0",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "time",
+      "control_group": "w0",
+      "treatment_group": "w10",
+      "covariate_columns": [
+       "subject"
+      ]
+     },
+     "subset": {
+      "resp": [
+       "LRE"
+      ]
+     },
+     "role": "primary",
+     "reasoning": "LRE_w10_vs_w0: limma on the {'resp': ['LRE']} subset with subject blocking"
+    },
+    {
+     "name": "w0_RES_vs_LRE",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "resp",
+      "control_group": "LRE",
+      "treatment_group": "RES"
+     },
+     "subset": {
+      "time": [
+       "w0"
+      ]
+     },
+     "role": "secondary",
+     "reasoning": "w0_RES_vs_LRE: limma on the {'time': ['w0']} subset"
+    },
+    {
+     "name": "w10_RES_vs_LRE",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "resp",
+      "control_group": "LRE",
+      "treatment_group": "RES"
+     },
+     "subset": {
+      "time": [
+       "w10"
+      ]
+     },
+     "role": "secondary",
+     "reasoning": "w10_RES_vs_LRE: limma on the {'time': ['w10']} subset"
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE244359",
+   "accession": "GSE244359",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC11031218.paper.md"
+    ],
+    "metadata": "GSE244359/GSE244359_metadata.csv",
+    "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID37988600/prep/GSE244359_beta.csv",
+    "raw_tar": false,
+    "prep_scripts": [
+     "prep_matrices.py"
+    ]
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE161749",
+       "GSE161750",
+       "GSE244359"
+      ],
+      "primary_estimand": "Within-person effect of 8 weeks supervised endurance training (w0 vs w10) on vastus lateralis expression/methylation, separately in high responders (RES, n=11) and low responders (LRE, n=7) of insulin sensitivity; plus RES vs LRE at w0 and w10.",
+      "planned_contrasts": [
+       "RES: w10 vs w0 (S2.2.p1; paper ~1600 DEGs, P<=.05)",
+       "LRE: w10 vs w0 (S2.2.p1; paper ~1600 DEGs, P<=.05; 248 shared with RES)",
+       "RES vs LRE at w0 (S2.3.p1; paper 970 DEGs)",
+       "RES vs LRE at w10 (S2.3.p3; paper 1312 DEGs)"
+      ],
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true,
+       "source_locator": "S2.2.p1"
+      },
+      "paper_method": "limma t test (S1.6.p1); SST-RMA gene-level from TAC (S1.2.p1); EPIC processed with meffil/ChAMP (S1.3.p1)",
+      "inclusion": "18 of 25 study-2 participants (subjects 50,58,61,62,66,67,72 excluded; S1.2.p1)",
+      "factors": [
+       "time (w0,w10)",
+       "responder group (RES,LRE)",
+       "subject"
+      ]
+     },
+     "reasoning": "Abstract/S2.1.p1/S2.2.p1/S2.3: DEGs per group for training, and group differences at each time. Pairing not stated; the same subjects are measured twice so the subject is treated as a blocking unit.",
+     "locator": "S2.2.p1",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true,
+      "checks": [
+       "DA.p1 names GSE161749, GSE161750, GSE244359",
+       "subject set after the paper's exclusions equals 18 subjects x 2 time points",
+       "36 EPIC arrays = 18 subjects x (w0,w10) with gender/group fields; matches paper's 18 participants and 7 LRE/11 RES."
+      ]
+     },
+     "reasoning": "36 EPIC arrays = 18 subjects x (w0,w10) with gender/group fields; matches paper's 18 participants and 7 LRE/11 RES.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": null,
+     "recode": {
+      "time": {
+       "Baseline": "w0",
+       "Post_Training": "w10"
+      }
+     },
+     "exclude_samples": {},
+     "aliases": {},
+     "patterns": {
+      "time": [
+       "title",
+       "^Muscle_(Baseline|Post_Training)"
+      ],
+      "subject": [
+       "source_name_ch1",
+       "subject (\\d+)$"
+      ],
+      "resp": [
+       "characteristics_ch1.3.group",
+       "^(RES|LRE)$"
+      ]
+     },
+     "reasoning": "Matrix columns are GSM ids = metadata index. The timepoint field is inconsistent (T1/T4/w0/w10), so time comes from the title."
+    },
+    "matrix": {
+     "matrix_type": "methylation beta values (EPIC)",
+     "recommended_method": "limma on M-values",
+     "reasoning": "Sample tables carry EPIC beta values in [0,1] (ChAMP). Beta to M-value, then limma.",
+     "confidence": "high"
+    },
+    "design": {
+     "factors": [
+      "time",
+      "resp"
+     ],
+     "references": {
+      "time": "w0",
+      "resp": "LRE"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "time_w10_vs_w0"
+     ],
+     "final": {
+      "analysis_type": "paired longitudinal within group, plus cross-sectional group comparison at each time",
+      "design_column": "time",
+      "control": "w0",
+      "treatment": "w10",
+      "contrasts": [
+       {
+        "name": "RES_w10_vs_w0",
+        "control": "w0",
+        "treatment": "w10",
+        "role": "primary"
+       },
+       {
+        "name": "LRE_w10_vs_w0",
+        "control": "w0",
+        "treatment": "w10",
+        "role": "primary"
+       },
+       {
+        "name": "w0_RES_vs_LRE",
+        "control": "LRE",
+        "treatment": "RES",
+        "role": "secondary"
+       },
+       {
+        "name": "w10_RES_vs_LRE",
+        "control": "LRE",
+        "treatment": "RES",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Four paper-defined comparisons, each in its own subset (stratified by resp or time); training effects use subject blocking; group comparisons at fixed time are between-subject.",
+     "confidence": "medium"
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": [
+       {
+        "name": "subject",
+        "disposition": "blocking term for the paired w0/w10 contrasts"
+       }
+      ]
+     },
+     "reasoning": "Same 18 individuals biopsied before and after training: paired design. Sex not added: paper reports no transcriptome/methylome separation by sex (S2.1.p1).",
+     "confidence": "medium"
+    },
+    "method": {
+     "final": {
+      "method": "limma moderated t on M-values (inmoose)",
+      "formula": "~ time + subject (training) ; ~ resp (group comparisons)",
+      "paper_route": {
+       "method": "limma t test (ChAMP)",
+       "status": "reproduced_approximately"
+      }
+     },
+     "transform": "beta_to_m",
+     "reasoning": "Paper: limma on methylation; beta->M then limma with subject blocking.",
+     "confidence": "high"
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": null,
+       "cutoff": null,
+       "effect_cutoff": null,
+       "source_locator": "S1.6.p1",
+       "note": "no methylation DMP threshold or count stated"
+      },
+      "threshold_source": "workflow_default",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null
+      }
+     },
+     "reasoning": "Paper gives no methylation threshold or count; workflow default BH padj<0.05."
+    },
+    "study": {
+     "final": {
+      "route": "exploratory",
+      "caveats": [
+       "Paper reports no methylation DMP counts or threshold; results are exploratory with default threshold."
+      ]
+     },
+     "paper_counts": {},
+     "paper_genes": {},
+     "reasoning": "See caveats."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "Methylation counts",
+     "paper": "no DMP counts reported",
+     "data": "n/a",
+     "disposition": "exploratory"
+    }
+   ],
+   "executions": [
+    {
+     "name": "RES_w10_vs_w0",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "time",
+      "control_group": "w0",
+      "treatment_group": "w10",
+      "covariate_columns": [
+       "subject"
+      ]
+     },
+     "subset": {
+      "resp": [
+       "RES"
+      ]
+     },
+     "role": "primary",
+     "reasoning": "RES_w10_vs_w0: limma on the {'resp': ['RES']} subset with subject blocking"
+    },
+    {
+     "name": "LRE_w10_vs_w0",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "time",
+      "control_group": "w0",
+      "treatment_group": "w10",
+      "covariate_columns": [
+       "subject"
+      ]
+     },
+     "subset": {
+      "resp": [
+       "LRE"
+      ]
+     },
+     "role": "primary",
+     "reasoning": "LRE_w10_vs_w0: limma on the {'resp': ['LRE']} subset with subject blocking"
+    },
+    {
+     "name": "w0_RES_vs_LRE",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "resp",
+      "control_group": "LRE",
+      "treatment_group": "RES"
+     },
+     "subset": {
+      "time": [
+       "w0"
+      ]
+     },
+     "role": "secondary",
+     "reasoning": "w0_RES_vs_LRE: limma on the {'time': ['w0']} subset"
+    },
+    {
+     "name": "w10_RES_vs_LRE",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "resp",
+      "control_group": "LRE",
+      "treatment_group": "RES"
+     },
+     "subset": {
+      "time": [
+       "w10"
+      ]
+     },
+     "role": "secondary",
+     "reasoning": "w10_RES_vs_LRE: limma on the {'time': ['w10']} subset"
+    }
+   ],
+   "enrichment": []
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{"case": "GSE68161", "reviewer": "Claude Code agent (claude-sonnet-5-5)",
+ "blind": {
+  "B1": "Yes. All 14 arrays carry the exercise factor: scWAT from male C57BL/6 mice after 11 days voluntary wheel running (exercised, n=7) vs age-matched sedentary, individually housed without wheel (n=7) (S2.1.p2, S3.4.p1, FIG4). Transplant experiments have no expression data.",
+  "B2": "One comparison: trained (wheel 11 d) vs sedentary scWAT, n = 7/group (FIG4 caption 'n = 7/group'; S3.4.p1).",
+  "B3": "No repeated measures: one scWAT array per mouse, exercised and sedentary are different animals (S2.1.p2: mice divided into two groups). The rep1..rep7 title suffix links one EX and one SED sample per number but marks replicate order, not an animal; the expression check does not support it (same-key mean r 0.001, permutation p 0.48).",
+  "B4": "Paper does not say how the array data were modelled; only two groups exist, so the joint and pairwise fit are the same. General statistics: 'Statistical significance was defined as P ≤ 0.05 and determined by Student t tests or two-way ANOVA' (S2.10.p1).",
+  "B5": "'Using the criteria of P < 0.05 and Q < 0.25, exercise training had a profound effect ... with 1,549 genes significantly increased by training, and 1,156 genes significantly downregulated' (S3.4.p1). Raw P < 0.05 AND Q < 0.25, both strict, no fold-change cutoff; 2,705 total. Test and Q method unstated. Platform discrepancy: paper says U74Av2 (S2.7.p1), GEO is GPL1261."
+ },
+ "checks": [
+  {"id": "run_or_refuse", "verdict": "agree", "severity": "none", "evidence": "S2.1.p2, S3.4.p1; GEO groups exercised 7 / sedentary 7", "fix": ""},
+  {"id": "grouping", "verdict": "agree", "severity": "none", "evidence": "packet B grp EX = GSM1664765-71 (exercised titles), SED = GSM1664758-64; 7/7 matches FIG4 n = 7/group; no exclusions", "fix": ""},
+  {"id": "direction", "verdict": "agree", "severity": "none", "evidence": "contrast EX vs SED, control SED; Ucp1 log2FC +4.8, Elovl3 +2.4, consistent with paper's up-regulation (S3.5.p1)", "fix": ""},
+  {"id": "pairing", "verdict": "agree", "severity": "none", "evidence": "independent animals (S2.1.p2); rep suffix candidate not supported by pairing_check (p=0.48); covariance not_required", "fix": ""},
+  {"id": "model_fit", "verdict": "agree", "severity": "none", "evidence": "two groups only; ~ grp limma, joint = pairwise", "fix": ""},
+  {"id": "confounding", "verdict": "agree", "severity": "none", "evidence": "both groups individually housed (S2.1.p2); all male, 12 weeks; no batch/scan date fields in GEO; covariance gate lists only group-alias columns as confounded", "fix": ""},
+  {"id": "matrix_method", "verdict": "agree", "severity": "none", "evidence": "SOFT VALUE = MAS5 signal (paper input S2.7.p1), log2 applied, median 9.75, no negatives; limma on log-scale array; frac_p_gt_0.9 0.067. Gene-level collapse and limma vs unstated test declared as deviations", "fix": ""},
+  {"id": "threshold", "verdict": "agree", "severity": "none", "evidence": "paper rule P<0.05 & Q<0.25 (S3.4.p1) recorded in deviation_note; applied padj<0.25 equals the joint rule here since max p among 2,338 BH hits is about 0.25*2338/21814 = 0.027 < 0.05", "fix": ""},
+  {"id": "paper_match", "verdict": "agree", "severity": "none", "evidence": "ours 2,338 (1,289 up/1,049 down) vs paper 2,705 (1,549/1,156), same contrast and rule; HANDBACK states the shortfall, gene vs probe-set level, and the Dio2/Tfam non-replication without overclaiming", "fix": ""},
+  {"id": "stop_reason", "verdict": "na", "severity": "none", "evidence": "no stop or refusal", "fix": ""}
+ ],
+ "overall": "pass",
+ "human_items": [],
+ "summary": "GSE68161 为 11 天自主转轮 vs 久坐小鼠皮下白色脂肪 (scWAT) 7 对 7 的独立样本芯片，分析选组、方向 (EX vs SED)、limma 模型和论文阈值 (P<0.05 且 Q<0.25) 都正确。我们得到 2,338 个 DEG，论文为 2,705，差异已如实说明（基因层面 vs 探针层面、检验方法未说明），Dio2/Tfam 未复现也已记录。结论：通过。"}

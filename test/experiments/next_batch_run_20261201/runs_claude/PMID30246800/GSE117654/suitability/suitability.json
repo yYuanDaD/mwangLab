@@ -1,0 +1,250 @@
+{
+  "case_id": "GSE117654",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log-scale expression (dCq, signed)",
+      "route": "limma",
+      "required": {
+        "data_type": "log-scale expression (dCq, signed)",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "negative values: counts cannot be negative"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "BC": 5,
+          "T0": 5,
+          "T120": 5,
+          "T300": 4
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 8,
+        "full_rank": true,
+        "residual_df": 11,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 6,
+      "n_analyzable": 6,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_T0_vs_BC",
+        "time_T120_vs_BC",
+        "time_T300_vs_BC"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.Sex",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_T0_vs_BC",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T0",
+      "reference": "BC",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T0"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "time": "BC"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_T120_vs_BC",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T120",
+      "reference": "BC",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T120"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "time": "BC"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_T300_vs_BC",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T300",
+      "reference": "BC",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T300"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "time": "BC"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_T120_vs_T0",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T120",
+      "reference": "T0",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T120"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "time": "T0"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_T300_vs_T0",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T300",
+      "reference": "T0",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T300"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "time": "T0"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_T300_vs_T120",
+      "kind": "simple",
+      "factor": "time",
+      "test": "T300",
+      "reference": "T120",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "T300"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "time": "T120"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

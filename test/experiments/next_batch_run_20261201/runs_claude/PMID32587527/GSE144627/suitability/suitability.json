@@ -1,0 +1,299 @@
+{
+  "case_id": "GSE144627",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "grp",
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "raw counts",
+      "route": "DESeq2 / edgeR / limma-voom",
+      "required": {
+        "data_type": "raw counts",
+        "key": "bulk_rnaseq_counts",
+        "files": [
+          "gene x sample raw (or estimated) count matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID matching the matrix columns",
+          "group / condition per sample",
+          "subject or animal ID when samples are repeated",
+          "sex (for the sex check)",
+          "batch, lane or sequencing run when the paper used it"
+        ],
+        "route": "DESeq2 / edgeR / limma-voom"
+      },
+      "count_evidence": {
+        "verdict": "raw_counts_likely",
+        "reasons": [
+          "integers, unequal library sizes, Poisson-or-wider dispersion",
+          "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "grp",
+        "time"
+      ],
+      "levels": {
+        "grp": {
+          "Trained": 15,
+          "Sedentary": 14
+        },
+        "time": {
+          "Pre": 10,
+          "Post": 10,
+          "3hPost": 9
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [
+        "grp"
+      ],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_selection",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_source",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "library_strategy",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "grp",
+          "decision": "between_subjects",
+          "reason": "constant within each subject: fit within-subject differences (paired_change) or a mixed model; not subject + factor in one fixed model"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 12,
+        "full_rank": true,
+        "residual_df": 17,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 6,
+      "n_analyzable": 6,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_Post_vs_Pre_grp-Trained",
+        "time_3hPost_vs_Pre_grp-Trained",
+        "time_Post_vs_Pre_grp-Sedentary",
+        "time_3hPost_vs_Pre_grp-Sedentary"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "",
+      "sexes": [],
+      "split_plan": {
+        "split": false,
+        "sexes": [],
+        "reason": "sex unknown for every sample"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_Post_vs_3hPost_grp-Sedentary",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "3hPost",
+      "within": {
+        "grp": "Sedentary"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "Post"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "3hPost"
+          },
+          "n": 4
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_3hPost_vs_Pre_grp-Sedentary",
+      "kind": "simple",
+      "factor": "time",
+      "test": "3hPost",
+      "reference": "Pre",
+      "within": {
+        "grp": "Sedentary"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "3hPost"
+          },
+          "n": 4
+        },
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "Pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_Post_vs_Pre_grp-Sedentary",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "Pre",
+      "within": {
+        "grp": "Sedentary"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "Post"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "grp": "Sedentary",
+            "time": "Pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_Post_vs_3hPost_grp-Trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "3hPost",
+      "within": {
+        "grp": "Trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "Post"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "3hPost"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_3hPost_vs_Pre_grp-Trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "3hPost",
+      "reference": "Pre",
+      "within": {
+        "grp": "Trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "3hPost"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "Pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_Post_vs_Pre_grp-Trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "Pre",
+      "within": {
+        "grp": "Trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "Post"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "grp": "Trained",
+            "time": "Pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

@@ -1,0 +1,539 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID38697940",
+ "request": "Analyze GSE232700 for PMID 38697940: how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [
+  {
+   "case_id": "GSE232700",
+   "accession": "GSE232700",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC11065700.paper.md"
+    ],
+    "metadata": "GSE232700/GSE232700_metadata.csv",
+    "matrix": "test/experiments/next_batch_run_20261201/runs_claude/PMID38697940/prep/GSE232700_complete_counts.csv",
+    "raw_tar": false,
+    "prep_scripts": [
+     "test/experiments/next_batch_run_20261201/runs_claude/PMID38697940/prep/build_matrix.py",
+     "test/experiments/next_batch_run_20261201/runs_claude/PMID38697940/prep/make_spec.py"
+    ]
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE232700"
+      ],
+      "primary_estimand": "Within-sex change in plasma EV miRNA after 12 wk concurrent training (rest TP2 vs TP1) and after an acute resistance bout (PWO vs Pre, at baseline and after training); 8 within-sex comparisons, paired subjects n=5 men, 5 women",
+      "planned_contrasts": [
+       "M/F TP1_PWO vs TP1_Pre (S2.5.p1)",
+       "M/F TP2_Pre vs TP1_Pre (rest, chronic; paper M 31 down+8 up=39, F 7+5=12; S4.3.p1)",
+       "M/F TP2_PWO vs TP2_Pre",
+       "M/F TP2_PWO vs TP1_PWO (M 7, F 32; S4.3.p1)"
+      ],
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "FIG4 (p <= 0.05 for volcano plots)"
+      },
+      "paper_method": "edgeR per comparison within sex (S2.5.p1)",
+      "repeated_measure_unit": "subject (same 5+5 subjects at four time points)",
+      "paper_input": "Qiagen GeneGlobe miRNA counts, miRBase v22"
+     },
+     "reasoning": "S2.5.p1 lists the 8 within-sex comparisons; FIG4 legend: edgeR, N=5, significance p<=0.05 (raw p, no FC cutoff); counts of DE miRNAs given in S4.3.p1 only for the 4 chronic comparisons.",
+     "confidence": "medium",
+     "locator": "S2.5.p1"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "DA.p1 and S2.5.p1 name GSE232700; 40 GSMs = 10 subjects x 4 time points matching 5 men + 5 women x 4 timepoints."
+    },
+    "alignment": {
+     "key_column": "description",
+     "normalize_keys": true,
+     "patterns": {
+      "subject": [
+       "description",
+       "^([MF]\\d+)-TP"
+      ],
+      "sex": [
+       "description",
+       "^([MF])\\d+-TP"
+      ],
+      "time": [
+       "description",
+       "-(TP\\d)-"
+      ],
+      "acute": [
+       "description",
+       "-(Pre|PWO)$"
+      ]
+     },
+     "combine": {
+      "grp": [
+       "time",
+       "acute"
+      ]
+     },
+     "recode": {},
+     "aliases": {},
+     "exclude_samples": {},
+     "matrix_column_pattern": null,
+     "reasoning": "Matrix columns are e.g. M52.TP1.Pre (counts embedded in the deposited per-comparison edgeR tables, identical across files); metadata description is M52-TP1-Pre, equal under normalize_keys. subject/sex/time/acute derived from it; grp=time_acute."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "DESeq2",
+     "reasoning": "Integer Qiagen GeneGlobe miRNA counts taken from the deposited edgeR comparison tables (the series has no single merged matrix). Each table keeps only miRNAs passing its own filter; the 421 miRNAs present in all 8 tables are kept."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "TP1_Pre"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_TP1_PWO_vs_TP1_Pre_sex-M",
+      "grp_TP2_Pre_vs_TP1_Pre_sex-M",
+      "grp_TP2_PWO_vs_TP2_Pre_sex-M",
+      "grp_TP2_PWO_vs_TP1_PWO_sex-M",
+      "grp_TP1_PWO_vs_TP1_Pre_sex-F",
+      "grp_TP2_Pre_vs_TP1_Pre_sex-F",
+      "grp_TP2_PWO_vs_TP2_Pre_sex-F",
+      "grp_TP2_PWO_vs_TP1_PWO_sex-F"
+     ],
+     "strata": [
+      "sex"
+     ],
+     "final": {
+      "analysis_type": "paired within-sex multi-timepoint",
+      "design_column": "grp",
+      "control": "TP1_Pre",
+      "treatment": "TP2_Pre",
+      "contrasts": [
+       {
+        "name": "acute_base_M",
+        "control": "TP1_Pre",
+        "treatment": "TP1_PWO",
+        "role": "primary"
+       },
+       {
+        "name": "train_rest_M",
+        "control": "TP1_Pre",
+        "treatment": "TP2_Pre",
+        "role": "primary"
+       },
+       {
+        "name": "acute_trained_M",
+        "control": "TP2_Pre",
+        "treatment": "TP2_PWO",
+        "role": "primary"
+       },
+       {
+        "name": "train_postacute_M",
+        "control": "TP1_PWO",
+        "treatment": "TP2_PWO",
+        "role": "primary"
+       },
+       {
+        "name": "acute_base_F",
+        "control": "TP1_Pre",
+        "treatment": "TP1_PWO",
+        "role": "primary"
+       },
+       {
+        "name": "train_rest_F",
+        "control": "TP1_Pre",
+        "treatment": "TP2_Pre",
+        "role": "primary"
+       },
+       {
+        "name": "acute_trained_F",
+        "control": "TP2_Pre",
+        "treatment": "TP2_PWO",
+        "role": "primary"
+       },
+       {
+        "name": "train_postacute_F",
+        "control": "TP1_PWO",
+        "treatment": "TP2_PWO",
+        "role": "primary"
+       }
+      ]
+     },
+     "reasoning": "Each sex is analysed separately as in the paper; four planned comparisons per sex, each between two conditions of the same 5 subjects; no non-training control (S4.4.p1), so effects are within-person pre/post. Sex comparison itself not planned (paper's contrasts are within-sex)."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "confounding_candidates": [
+      "subject"
+     ],
+     "reasoning": "Same subjects at every time point; subject is a blocking term (paired). Paper's edgeR tool-level pairing is not stated."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald) ~ subject + grp, per sex and comparison",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "edgeR",
+       "status": "available_as_sensitivity",
+       "reason": "edgeR tool has no blocking term; run unpaired as sensitivity"
+      },
+      "deviations": [
+       "paired subject-blocked DESeq2 instead of edgeR; 421 miRNAs complete across files instead of per-comparison filtered sets"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Paired design requires blocking; paper edgeR details (pairing, filtering) not given. Both run."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.05,
+       "effect_metric": "log2FoldChange",
+       "effect_cutoff": null,
+       "inclusive": true
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "Paper rule: raw p<=0.05, no FC cutoff (FIG4). Applied unchanged on the DESeq2 route; padj<0.05 as audit."
+     },
+     "reasoning": "FIG4 legend: p <= 0.05 significant, no FC cutoff."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation",
+      "caveats": [
+       "Counts reconstructed from deposited comparison tables; 421 of 574 miRNAs kept",
+       "n=5 per sex, exploratory",
+       "no non-training control; training effect is pre/post only",
+       "paper DE counts only given for the chronic comparisons"
+      ]
+     },
+     "paper_counts": {
+      "deseq2_train_rest_M": 39,
+      "deseq2_train_postacute_M": 7,
+      "deseq2_train_rest_F": 12,
+      "deseq2_train_postacute_F": 32,
+      "edger_train_rest_M": 39,
+      "edger_train_postacute_M": 7,
+      "edger_train_rest_F": 12,
+      "edger_train_postacute_F": 32
+     },
+     "paper_genes": {},
+     "reasoning": "Paired route differs from the paper edgeR; edgeR also run."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "Matrix",
+     "paper": "edgeR on miRNA counts per comparison",
+     "data": "No merged matrix; counts embedded in 8 per-comparison tables with different feature filters",
+     "disposition": "declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "deseq2_acute_base_M",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP1_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP1_PWO vs TP1_Pre within sex M"
+    },
+    {
+     "name": "deseq2_train_rest_M",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP2_Pre",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_Pre vs TP1_Pre within sex M"
+    },
+    {
+     "name": "deseq2_acute_trained_M",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP2_Pre",
+      "treatment_group": "TP2_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_PWO vs TP2_Pre within sex M"
+    },
+    {
+     "name": "deseq2_train_postacute_M",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_PWO",
+      "treatment_group": "TP2_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_PWO vs TP1_PWO within sex M"
+    },
+    {
+     "name": "deseq2_acute_base_F",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP1_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP1_PWO vs TP1_Pre within sex F"
+    },
+    {
+     "name": "deseq2_train_rest_F",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP2_Pre",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_Pre vs TP1_Pre within sex F"
+    },
+    {
+     "name": "deseq2_acute_trained_F",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP2_Pre",
+      "treatment_group": "TP2_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_PWO vs TP2_Pre within sex F"
+    },
+    {
+     "name": "deseq2_train_postacute_F",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_PWO",
+      "treatment_group": "TP2_PWO",
+      "covariate_columns": "subject",
+      "alpha": 0.05,
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "primary",
+     "reasoning": "paired (subject-blocked) TP2_PWO vs TP1_PWO within sex F"
+    },
+    {
+     "name": "edger_acute_base_M",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP1_PWO",
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_train_rest_M",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP2_Pre",
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_acute_trained_M",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP2_Pre",
+      "treatment_group": "TP2_PWO",
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_train_postacute_M",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_PWO",
+      "treatment_group": "TP2_PWO",
+      "subset": {
+       "sex": [
+        "M"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_acute_base_F",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP1_PWO",
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_train_rest_F",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_Pre",
+      "treatment_group": "TP2_Pre",
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_acute_trained_F",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP2_Pre",
+      "treatment_group": "TP2_PWO",
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    },
+    {
+     "name": "edger_train_postacute_F",
+     "tool": "tools.edger_tools:run_edger_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "TP1_PWO",
+      "treatment_group": "TP2_PWO",
+      "subset": {
+       "sex": [
+        "F"
+       ]
+      }
+     },
+     "role": "sensitivity",
+     "reasoning": "paper's edgeR route, unpaired (tool has no blocking term); sensitivity to the paired model"
+    }
+   ],
+   "enrichment": []
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/9d23cf12717746885674495e76920abcd07b322a",
+  "request": "Analyze GSE126296 for PMID 31647849 (Acute sprint exercise transcriptome in human skeletal muscle): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 session (claude-code)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [{
+    "case_id": "GSE126296",
+    "accession": "GSE126296",
+    "inputs": {
+      "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_b/papers/PMC6812755.paper.md"],
+      "metadata": "GSE126296/GSE126296_metadata.csv",
+      "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/9d23cf12717746885674495e76920abcd07b322a/prep/GSE126296_gene_values.csv",
+      "raw_tar": false,
+      "prep_scripts": ["E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/9d23cf12717746885674495e76920abcd07b322a/prep_matrix.py"]
+    },
+    "gates": {
+      "paper_reconstruction": {
+        "final": {
+          "accessions": ["GSE126296"],
+          "primary_estimand": "Within-person change in vastus lateralis gene expression 2h20min after three 30-s all-out cycle sprints versus the pre-exercise biopsy (contralateral leg), 7 men + 7 women pooled",
+          "planned_contrasts": ["post-exercise vs pre-exercise, pooled sexes (S2.3.p2; paper: 879 DEGs, 471 up / 408 down)"],
+          "paper_threshold": {"metric": "FDR", "cutoff": 0.10, "effect_metric": "fold_change", "effect_cutoff": 1.2, "source_locator": "S4.5.p1"},
+          "paper_method": "Affymetrix Human Gene 1.0 ST, PLIER, global median normalization; SAM (samr) two-class (paired design implied by pre/post biopsies), FC 1.2 and FDR 10%",
+          "factors": ["time (pre/post)", "sex", "individual"],
+          "inclusion": "all 14 subjects, 28 arrays (S4.4.p1)",
+          "paper_results": "879 DEGs (471 up, 408 down); top FOS 75x, NR4A3 47x, MAFF 43x, EGR1 42x, JUNB 19x (TAB1)"
+        },
+        "reasoning": "S2.3.p2 and S4.5.p1 define the pre vs 2h20 post contrast, pooled across sexes (S2.3.p1, S3.8.p1), FC>1.2 and FDR<10%.",
+        "locator": "S4.5.p1",
+        "confidence": "high"
+      },
+      "ownership": {
+        "final": {"owned": true},
+        "reasoning": "S4.5.p1 names GSE126296; 28 samples, Human Gene 1.0 ST (GPL6244), vastus lateralis pre/post sprint, 14 individuals match 7M+7F.",
+        "confidence": "high"
+      },
+      "alignment": {
+        "key_column": null,
+        "aliases": {"subject": "characteristics_ch1.0.individual", "sex": "characteristics_ch1.1.gender"},
+        "patterns": {"grp": ["characteristics_ch1.4.time", "^(pre|post)-exercise$"]},
+        "recode": {},
+        "exclude_samples": {},
+        "reasoning": "Matrix columns are GSM ids built by prep_matrix.py from the per-sample tables of the family SOFT (no series matrix or processed file deposited; the RAW tar holds only CEL files). Metadata index is the GSM id. grp from the time column; subject = individual.",
+        "confidence": "high"
+      },
+      "matrix": {
+        "matrix_type": "linear intensity (PLIER signal, microarray)",
+        "recommended_method": "limma on log2 intensities",
+        "reasoning": "data_processing: Expression Console PM-6CBG background, global median normalization, PLIER summarization; values range 6e-5..37868, median 139, non-integer: linear-scale array signal. Gene-level matrix keeps the top-mean 'main' probeset per gene symbol (23307 genes of 33297 probesets). Needs log2 before limma.",
+        "confidence": "high"
+      },
+      "design": {
+        "factors": ["grp"],
+        "references": {"grp": "pre"},
+        "subject": "subject",
+        "organism": "Human",
+        "planned": ["grp_post_vs_pre"],
+        "final": {
+          "analysis_type": "paired two-group",
+          "design_column": "grp",
+          "control": "pre",
+          "treatment": "post",
+          "contrasts": [{"name": "grp_post_vs_pre", "control": "pre", "treatment": "post", "role": "primary"}]
+        },
+        "reasoning": "Pre/post biopsies in the same 14 subjects; no non-exercised control arm (S3.8.p1). Contrast is the within-subject exercise effect, pooled over sexes as in the paper (PCA showed no sex effect, S2.3.p1). Sex mismatch checks follow from the runner's report.",
+        "confidence": "high"
+      },
+      "covariance": {
+        "final": {"status": "required", "blocking_terms": ["subject"], "covariates": []},
+        "reasoning": "Repeated measures: each individual contributes pre and post; blocking on subject. The paper's samr call is not described as paired, but the design is; blocking is the more correct model and is a declared deviation.",
+        "confidence": "high"
+      },
+      "method": {
+        "final": {
+          "method": "limma (moderated t, eBayes) on log2(x+1) PLIER signal",
+          "formula": "~ grp + subject",
+          "paper_route": {"method": "samr SAM two-class", "status": "blocked", "reason": "samr (R) not part of the supported executors; limma with subject blocking is the validated array alternative"},
+          "deviations": ["limma instead of SAM", "subject blocking", "one probeset (highest mean) per gene symbol"]
+        },
+        "transform": "log2(x+1)",
+        "reasoning": "limma requires log-scale input; PLIER signal is linear so log2(x+1) is applied at execution.",
+        "confidence": "medium"
+      },
+      "threshold": {
+        "final": {
+          "paper_threshold": {"metric": "padj", "cutoff": 0.10, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344},
+          "threshold_source": "paper_on_deviation_route",
+          "applied_threshold": {"metric": "padj", "cutoff": 0.10, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344},
+          "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null},
+          "deviation_note": "SAM q-value 10% and FC>1.2 (log2 0.2630344); BH padj from limma stands in for the SAM q-value"
+        },
+        "reasoning": "S4.5.p1: FC 1.2 and FDR 10%.",
+        "confidence": "high"
+      },
+      "study": {
+        "final": {"route": "declared_deviation"},
+        "paper_counts": {"grp_post_vs_pre": 879},
+        "paper_genes": {"grp_post_vs_pre": ["FOS", "NR4A3", "MAFF", "EGR1", "JUNB", "PPARGC1A", "WNT9A", "KLHL40", "FZD7", "MSTN"]},
+        "reasoning": "Paper route SAM replaced by paired limma; same contrast and threshold."
+      }
+    },
+    "discrepancies": [
+      {"item": "matrix source", "paper": "CEL files processed with Expression Console PLIER", "data": "no series matrix; per-sample PLIER values taken from the SOFT sample tables", "disposition": "executable_without_change"},
+      {"item": "sample count", "paper": "14 subjects, pre and post (28 arrays)", "data": "28 samples, 14 pre + 14 post", "disposition": "executable_without_change"},
+      {"item": "post-exercise time", "paper": "2 h 20 min after last sprint", "data": "GEO source_name says '240 min after exercise'", "disposition": "executable_without_change"}
+    ],
+    "executions": [
+      {"name": "grp_post_vs_pre", "tool": "tools.limma_tools:run_limma_analysis",
+       "args": {"design_column": "grp", "control_group": "pre", "treatment_group": "post", "covariate_columns": "subject", "alpha": 0.10},
+       "role": "primary", "reasoning": "paired limma, paper contrast"}
+    ],
+    "enrichment": [
+      {"execution": "grp_post_vs_pre", "ora": false, "gsea": true, "ranking_metric": "stat", "reasoning": "paper reports IPA pathways; GSEA Hallmark on full ranking as exploratory"}
+    ]
+  }]
+}

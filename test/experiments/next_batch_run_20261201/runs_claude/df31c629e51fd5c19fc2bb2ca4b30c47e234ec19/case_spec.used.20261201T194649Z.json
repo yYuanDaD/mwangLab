@@ -1,0 +1,438 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/df31c629e51fd5c19fc2bb2ca4b30c47e234ec19",
+ "request": "Analyze GSE43219 and GSE66334 for PMID 25984722: how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [
+  {
+   "case_id": "GSE43219",
+   "accession": "GSE43219",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC4436215.paper.md"
+    ],
+    "metadata": "GSE43219/GSE43219_metadata.csv",
+    "matrix": "test/experiments/next_batch_run_20261201/runs_claude/df31c629e51fd5c19fc2bb2ca4b30c47e234ec19/prep/GSE43219_log2_probe_matrix.csv",
+    "raw_tar": false,
+    "prep_scripts": [
+     "test/experiments/next_batch_run_20261201/runs_claude/df31c629e51fd5c19fc2bb2ca4b30c47e234ec19/prep/build_gse43219_matrix.py"
+    ]
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE43219"
+      ],
+      "primary_estimand": "Within-subject change in skeletal-muscle (vastus lateralis) mRNA 30 min after a single acute cycling bout vs the resting biopsy, 14 sedentary healthy adults (paired, probe level). The insulin-sensitivity correlation is a secondary analysis, not a DE contrast.",
+      "planned_contrasts": [
+       "post-exercise (30 min) vs rest, paired by subject (S3.2.p1; paper: 215 Bonferroni-significant probes, ~198 up / 17 down; 130 genes)"
+      ],
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 1.15e-06,
+       "effect_cutoff": null,
+       "inclusive": false,
+       "source_locator": "S2.2.6.p1"
+      },
+      "paper_method": "Agilent 4x44K one-colour arrays, probe-level log-transformed expression, paired t-test with Bonferroni correction (P < 0.00000115) (S2.2.6.p1)",
+      "sample_inclusion": "all 14 subjects x 2 biopsies = 28 arrays",
+      "factors": {
+       "time": [
+        "rest",
+        "post"
+       ]
+      },
+      "repeated_measure_unit": "subject"
+     },
+     "reasoning": "S2.2.3.p1/S2.2.2.p1: resting biopsy (control) and biopsy within 30 min after a 48-min cycling bout in the same 14 subjects; S2.2.6.p1 paired t-test, Bonferroni P<1.15e-6; S3.2.p1 215 probes.",
+     "locator": "S2.2.6.p1",
+     "confidence": "high"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "FN.p1 and S2.2.6.p1 name GSE43219 as the microarray deposit; 14 subjects x 2 = 28 samples, Agilent 4x44K (GPL4133), vastus lateralis, matches S2.2.4.p1.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": null,
+     "patterns": {
+      "subject": [
+       "title",
+       "^([A-Z]{2}\\d+)_(?:rest|exercise)$"
+      ],
+      "grp": [
+       "title",
+       "^[A-Z]{2}\\d+_(rest|exercise)$"
+      ]
+     },
+     "recode": {
+      "grp": {
+       "rest": "pre",
+       "exercise": "post"
+      }
+     },
+     "aliases": {
+      "sex": "characteristics_ch1.0.gender",
+      "msens": "characteristics_ch1.1.insulin sensitivity - m value"
+     },
+     "exclude_samples": {},
+     "reasoning": "Matrix built from the per-sample Agilent FE files in GSE43219_RAW.tar (GSM id in each file name) so columns equal metadata index exactly; subject and rest/exercise parsed from title (MM29_rest / MM29_exercise); cross-checked against 'exercise status' column."
+    },
+    "matrix": {
+     "matrix_type": "log-transformed expression (log2 Agilent gProcessedSignal, microarray)",
+     "recommended_method": "limma",
+     "reasoning": "GEO deposits no matrix (inspect: no mergeable matrix; data_processing only says Agilent FE 10.5.1.1). Built log2(gProcessedSignal) from the 28 FE files (41,000 non-control probes, replicate probes averaged); range 1.4-19.3, so log scale. Paper: 'expression values for each probe ... log transformed'. No extra between-array normalisation applied (undeclared by paper)."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "pre"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_post_vs_pre"
+     ],
+     "final": {
+      "analysis_type": "paired two-group",
+      "design_column": "grp",
+      "control": "pre",
+      "treatment": "post",
+      "contrasts": [
+       {
+        "name": "grp_post_vs_pre",
+        "control": "pre",
+        "treatment": "post",
+        "role": "primary"
+       }
+      ]
+     },
+     "reasoning": "Within-subject rest vs post-exercise, as the paper. Sex (gender column, 18 male/10 female samples) is constant within subject so is absorbed by pairing; insulin-sensitivity M value is a per-subject continuous trait (secondary correlation in the paper) and not a contrast here."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "confounding_candidates": [
+      "sex",
+      "msens"
+     ],
+     "reasoning": "Paired design: subject blocking replicates the paired t-test. Gender and M value are subject-level so are fully absorbed by the subject term; not added separately."
+    },
+    "method": {
+     "final": {
+      "method": "limma (moderated t) with subject blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "paired t-test per probe, Bonferroni",
+       "status": "approximated",
+       "reason": "limma with subject block is the paired-design equivalent with empirical-Bayes variance moderation; raw paired t-test not available in the executors."
+      },
+      "deviations": [
+       "limma moderated t instead of plain paired t-test",
+       "no extra normalisation beyond FE gProcessedSignal (paper normalisation not described)"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Log-scale one-colour array -> limma; paired blocking by subject."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 1.15e-06,
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "pvalue",
+       "cutoff": 1.15e-06,
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "Paper's Bonferroni-corrected P<1.15e-6 (=0.05/~43,500 probes) applied as a raw p cutoff, because the paper states that cutoff on the P value; BH padj<0.05 reported as a separate audit rule."
+     },
+     "reasoning": "S2.2.6.p1: Bonferroni correction, P < 0.00000115."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation",
+      "caveats": [
+       "Paper counts are probes (215; 198 up, 17 down); ours are limma probe counts on a self-built log2 FE matrix, which may differ in normalisation.",
+       "Insulin-sensitivity correlation analysis (MYC/ATF3/SNF1LK) not reproduced; it is not a DE contrast."
+      ]
+     },
+     "paper_counts": {
+      "grp_post_vs_pre": 215
+     },
+     "paper_genes": {
+      "grp_post_vs_pre": [
+       "EGR1",
+       "FOS",
+       "MYC",
+       "JUN",
+       "ATF3",
+       "CTGF",
+       "CYR61",
+       "ADAMTS4",
+       "GADD45B",
+       "VEGFA",
+       "SLC25A25",
+       "GIMAP8"
+      ]
+     },
+     "reasoning": "Same paired contrast and probe-level Bonferroni rule; method differs slightly."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "matrix availability",
+     "paper": "S2.2.6.p1 says raw files, metadata and matrix table are in GEO",
+     "data": "series has only per-sample Agilent FE files in _RAW.tar and no series matrix; matrix rebuilt from gProcessedSignal",
+     "disposition": "executable_with_declared_deviation"
+    },
+    {
+     "item": "statistical test",
+     "paper": "paired t-test + Bonferroni",
+     "data": "limma paired block, p<1.15e-6",
+     "disposition": "executable_with_declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "grp_post_vs_pre",
+     "tool": "tools.limma_tools:run_limma_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "pre",
+      "treatment_group": "post",
+      "covariate_columns": "subject"
+     },
+     "role": "primary",
+     "reasoning": "paired limma on log2 probe signal"
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE66334",
+   "accession": "GSE66334",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC4436215.paper.md"
+    ],
+    "metadata": "GSE66334/GSE66334_metadata.csv",
+    "matrix": "test/experiments/next_batch_run_20261201/runs_claude/df31c629e51fd5c19fc2bb2ca4b30c47e234ec19/prep/GSE66334_raw_counts_unique.csv",
+    "raw_tar": false,
+    "prep_scripts": [
+     "test/experiments/next_batch_run_20261201/runs_claude/df31c629e51fd5c19fc2bb2ca4b30c47e234ec19/prep/build_gse66334_matrix.py"
+    ]
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE66334"
+      ],
+      "primary_estimand": "Within-subject change in muscle miRNA abundance 30 min after the acute exercise bout vs rest in the 6-participant subset (small-RNA-seq, paired).",
+      "planned_contrasts": [
+       "30 min post-exercise vs rest, paired by subject (S3.4.1.p1, Table 2; paper: 13 significantly changed miRNA rows, all increased)"
+      ],
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.0004,
+       "effect_cutoff": null,
+       "inclusive": false,
+       "source_locator": "TAB2"
+      },
+      "paper_method": "miRDeep2 counts normalised to total reads; Bonferroni-corrected P (Table 2 note: P<0.0004); test not named (S3.4.1.p1, TAB2)",
+      "sample_inclusion": "6 subjects x 2 biopsies = 12 libraries",
+      "repeated_measure_unit": "subject"
+     },
+     "reasoning": "S3.4.1.p1 and Table 2 define the miRNA contrast. The significance rule is only given in the Table 2 footnote as 'P < 0.0004 or less (Bonferroni)'; the test is unspecified.",
+     "locator": "TAB2",
+     "confidence": "medium"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "S2.2.5.p1 and FN.p1 name GSE66334; 12 libraries = 6 subjects x 2, HiSeq 2000 miRNA-seq, matches.",
+     "confidence": "high"
+    },
+    "alignment": {
+     "key_column": "title",
+     "normalize_keys": true,
+     "patterns": {
+      "subject": [
+       "title",
+       "^s_([A-Z]+\\d+)[-_]"
+      ],
+      "grp": [
+       "title",
+       "[-_](30min|bas)$"
+      ]
+     },
+     "recode": {
+      "grp": {
+       "bas": "pre",
+       "30min": "post"
+      }
+     },
+     "aliases": {},
+     "exclude_samples": {},
+     "reasoning": "Matrix columns s_AC30_30min match metadata titles s_AC30-30min with separator normalisation (12/12); subject and timepoint parsed from title and checked vs 'time point' column."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "DESeq2",
+     "reasoning": "Raw miRDeep2 count file: all integers (fraction 1.0), data_processing says miRDeep2 raw and CPM were deposited separately. 306 repeated mature IDs (same mature miRNA from several precursors) made unique as mature|precursor; no counts altered."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "pre"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_post_vs_pre"
+     ],
+     "final": {
+      "analysis_type": "paired two-group",
+      "design_column": "grp",
+      "control": "pre",
+      "treatment": "post",
+      "contrasts": [
+       {
+        "name": "grp_post_vs_pre",
+        "control": "pre",
+        "treatment": "post",
+        "role": "primary"
+       }
+      ]
+     },
+     "reasoning": "Rest vs 30 min post-exercise in the same 6 subjects; n=6 pairs is small but analyzable."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "confounding_candidates": [],
+     "reasoning": "Paired biopsies; subject as block."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (Wald) with subject blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "normalised reads, unspecified test",
+       "status": "blocked",
+       "reason": "paper does not name the test; only the Bonferroni cutoff is given."
+      },
+      "deviations": [
+       "DESeq2 paired model on raw counts instead of unspecified test on normalised reads"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Raw integer counts -> DESeq2 default route with subject blocking."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.0004,
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "pvalue",
+       "cutoff": 0.0004,
+       "effect_cutoff": null,
+       "inclusive": false
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "Table 2 footnote 'P < 0.0004 (Bonferroni)' applied as raw p; BH padj<0.05 reported as audit."
+     },
+     "reasoning": "TAB2 footnote."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation",
+      "caveats": [
+       "Paper's 13 are Table 2 rows (precursor-level, two rows for miR-128); gene-name lookups may not match feature spelling exactly.",
+       "Test unspecified in paper; n=6 pairs."
+      ]
+     },
+     "paper_counts": {
+      "grp_post_vs_pre": 13
+     },
+     "paper_genes": {
+      "grp_post_vs_pre": [
+       "hsa-miR-378a-3p|hsa-mir-378a",
+       "hsa-miR-378a-5p|hsa-mir-378a",
+       "hsa-miR-378f|hsa-mir-378f",
+       "hsa-miR-30a-5p|hsa-mir-30a",
+       "hsa-miR-30d-5p|hsa-mir-30d",
+       "hsa-miR-22-3p|hsa-mir-22",
+       "hsa-miR-128|hsa-mir-128-1",
+       "hsa-miR-532-5p|hsa-mir-532"
+      ]
+     },
+     "reasoning": "Same paired contrast; method differs."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "test and normalisation",
+     "paper": "normalised reads, unspecified test, Bonferroni",
+     "data": "raw counts available",
+     "disposition": "executable_with_declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "grp_post_vs_pre",
+     "tool": "tools.deseq2_tools:run_deseq2_analysis",
+     "args": {
+      "design_column": "grp",
+      "control_group": "pre",
+      "treatment_group": "post",
+      "covariate_columns": "subject",
+      "alpha": 0.05
+     },
+     "role": "primary",
+     "reasoning": "paired DESeq2 on raw miRNA counts"
+    }
+   ],
+   "enrichment": []
+  }
+ ]
+}

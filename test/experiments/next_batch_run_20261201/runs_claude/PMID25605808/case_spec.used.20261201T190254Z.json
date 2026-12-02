@@ -1,0 +1,130 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID25605808",
+  "request": "Analyze GSE68161 (microarray, screen route limma_array) for PMID 25605808 (A novel role for subcutaneous adipose tissue in exercise-induced improvements in glucose homeostasis.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE68161",
+      "accession": "GSE68161",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_a/papers/PMC4439563.paper.md"],
+        "metadata": "GSE68161/GSE68161_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID25605808/GSE68161_MAS5_log2_gene.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID25605808/prep_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE68161"],
+            "assay": "Affymetrix expression microarray of scWAT (S2.7.p1), MAS 5.0 signal with global scaling to 1500",
+            "inclusion": "scWAT from male C57BL/6 mice, 11 days voluntary wheel running vs age-matched sedentary (S2.1.p2, S3.4.p1); n = 7/group (FIG4 caption)",
+            "factors": {"group": ["sedentary", "exercised"]},
+            "primary_estimand": "Effect of 11 days voluntary wheel running on scWAT gene expression (trained vs sedentary, independent animals)",
+            "planned_contrasts": ["exercised vs sedentary scWAT (S3.4.p1; paper: 1,549 up and 1,156 down = 2,705 genes)"],
+            "repeated_measure_unit": "none (one array per mouse)",
+            "normalization": "MAS 5.0, global scaling to target 1500 (S2.7.p1)",
+            "paper_method": "not stated for the microarray; general statistics are Student t tests (S2.10.p1); Q value implies a multiple-testing FDR estimate",
+            "paper_threshold": {"metric": "pvalue_and_Q", "cutoff": 0.05, "q_cutoff": 0.25, "effect_metric": null, "effect_cutoff": null, "source_locator": "S3.4.p1"},
+            "paper_results": "1,549 up / 1,156 down; named up genes Ucp1, Prdm16, Cidea, Elovl3, Pgc1a, Cox8b, Dio2, Otopetrin, Tbx1, Tfam, CoxIV, Cox7a1, Elovl6, citrate synthase, Vegfa, Pdgf, Angptl2 (S3.5.p1-p2); GSEA up in metabolism, mitochondrial biogenesis etc."
+          },
+          "reasoning": "S3.4.p1 defines the single microarray comparison (wheel-cage 11 d vs sedentary) and threshold P < 0.05 and Q < 0.25. Transplant experiments have no expression data.",
+          "confidence": "high",
+          "locator": "S3.4.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["GEO series is scWAT sedentary vs exercised, 11 days, male C57BL/6, 12 weeks, 7+7 samples, matching S2.1.p2 and FIG4 n = 7/group", "contact Joslin Diabetes Center (paper's institute)", "data_processing text identical to S2.7.p1 (MAS5, target 1500)"]},
+          "reasoning": "Design, n, tissue, processing and institute all match the paper's microarray. Paper says arrays were U74Av2 but GEO platform is GPL1261 (Mouse 430 2.0, 45,101 probe sets); recorded as discrepancy, likely a methods-text error since the deposited data are 430 2.0.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {},
+          "aliases": {"grp": "characteristics_ch1.0.group"},
+          "recode": {"grp": {"sedentary": "SED", "exercised": "EX"}},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids built from SOFT per-sample tables; metadata index is GSM id (exact). Group taken from characteristics 'group'.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log-scale array intensity (log2 MAS5 signal, gene-level)",
+          "recommended_method": "limma",
+          "final": {"source": "GEO SOFT per-sample VALUE = 'MAS 5.0 signal'; log2 and collapsed to gene symbol (highest-mean probe set) by prep_matrix.py", "paper_input": "MAS 5.0 signal, global scaling 1500 (S2.7.p1)"},
+          "reasoning": "Series has only CEL files in RAW.tar; the SOFT sample tables carry the submitter's MAS5 signals, which are the paper's input. MAS5 is linear scale, so log2 is applied in prep before limma. Collapsed to genes so named genes and enrichment are by symbol.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "SED"},
+          "subject": null,
+          "organism": "Mouse",
+          "planned": ["grp_EX_vs_SED"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "SED",
+            "treatment": "EX",
+            "estimand_type": "causal (randomized housing with/without wheel)",
+            "contrasts": [{"name": "grp_EX_vs_SED", "control": "SED", "treatment": "EX", "role": "primary"}]
+          },
+          "reasoning": "Two independent groups of 7 mice (S2.1.p2, S3.4.p1). Only one grouping column; no time or other factors in GEO.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "One array per independent mouse; no batch, scan date or sex variation recorded (all male, 12 weeks).",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, ~ grp) on log2 MAS5 gene-level matrix",
+            "formula": "~ grp",
+            "paper_route": {"method": "unstated (likely Student t test with Q-value)", "status": "blocked", "reason": "paper does not name the microarray test or how Q was computed; limma is the validated two-group route for log-scale arrays"},
+            "deviations": ["limma moderated t instead of an unstated test (probably Student t)", "gene-level (highest-mean probe set per symbol) instead of presumably probe-set-level counts", "Q taken as BH-adjusted p"]
+          },
+          "transform": null,
+          "reasoning": "Matrix policy: log-scale array -> limma. The paper's exact test is not recoverable, so this is a declared deviation.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "padj", "cutoff": 0.25, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.25, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Paper rule is P < 0.05 AND Q < 0.25; the runner takes one metric, so applied = BH padj < 0.25 and audit = raw p < 0.05; the joint count is computed from the result table in HANDBACK.md."
+          },
+          "reasoning": "S3.4.p1: 'criteria of P < 0.05 and Q < 0.25'. No fold-change cutoff stated.",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["Platform discrepancy: paper text U74Av2, GEO GPL1261", "paper counts are likely probe-set level; ours are gene-level", "test and Q method unstated in paper"]},
+          "paper_counts": {"grp_EX_vs_SED": 2705},
+          "paper_genes": {"grp_EX_vs_SED": ["Ucp1", "Prdm16", "Cidea", "Elovl3", "Ppargc1a", "Cox8b", "Dio2", "Otop1", "Tbx1", "Tfam", "Cox4i1", "Cox7a1", "Elovl6", "Cs", "Vegfa", "Angptl2"]},
+          "reasoning": "Paper: 1,549 up + 1,156 down = 2,705 (S3.4.p1); named genes from S3.5.p1-p2 (all reported up).",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "array platform", "paper": "Affymetrix U74Av2 (S2.7.p1)", "data": "GPL1261 Mouse Genome 430 2.0 (45,101 probe sets)", "disposition": "executable_without_change"},
+        {"item": "DE test", "paper": "not stated; P < 0.05 and Q < 0.25", "data": "MAS5 signals available", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "grp_EX_vs_SED",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "grp", "control_group": "SED", "treatment_group": "EX"},
+          "role": "primary",
+          "reasoning": "Two-group limma on log2 MAS5 gene-level signal for the paper's single contrast."
+        }
+      ],
+      "enrichment": [
+        {"execution": "grp_EX_vs_SED", "ora": false, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Paper ran GSEA (S3.4.p1); Hallmark GSEA on the full ranking as a comparable pathway readout."}
+      ]
+    }
+  ]
+}

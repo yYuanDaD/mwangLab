@@ -1,0 +1,158 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/db39ca83cf47a94eb02bce6b39d4fdd9e9155255",
+  "request": "Analyze GSE109657 (microarray, screen route limma_array) for PMID 30429512 (Gene expression profile of muscle adaptation to high-intensity intermittent exercise training in young men): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE109657",
+      "accession": "GSE109657",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC6235852.paper.md"],
+        "metadata": "GSE109657/GSE109657_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/db39ca83cf47a94eb02bce6b39d4fdd9e9155255/prep/GSE109657_gene_level.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/db39ca83cf47a94eb02bce6b39d4fdd9e9155255/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE109657"],
+            "assay": "Affymetrix Human Gene 2.0 ST array (GPL16686), vastus lateralis biopsies",
+            "sample_inclusion": "11 untrained young men, biopsy before and 48-72 h after a 6-week supramaximal HIIT (22 arrays); no control group (S3.2.p9)",
+            "factors": {"time": ["pre", "post"], "subject": "11 men, repeated measure"},
+            "primary_estimand": "Within-subject change in muscle gene expression after 6-week HIIT (post vs pre), paired by subject",
+            "planned_contrasts": ["post vs pre, paired (S2.2.p1; paper: 79 up + 73 down = 152 probe sets/genes)"],
+            "paper_threshold": {
+              "metric": "FDR",
+              "cutoff": 0.05,
+              "effect_metric": "fold change",
+              "effect_rule": "FC > 1.2 (up) or FC < 0.8 (down)",
+              "source_locator": "S4.13.p2"
+            },
+            "paper_normalization": "Expression Console RMA; probe sets below the mean of 3575 negative-control probes excluded; each value divided by the per-probe median of all samples and log2-transformed (S4.13.p2)",
+            "paper_method": "Paired Student's t-test per probe set, FDR-adjusted (Filgen Microarray Data Analysis Tool v3.2) (S4.13.p2)",
+            "paper_results": "79 up / 73 down (Tables 2-3); GO up: glucose metabolism, ECM, angiogenesis, mitochondrial membrane (S2.2.p1)"
+          },
+          "reasoning": "Methods S4.9.p1 and S4.13.p2 define the assay, preprocessing, paired t-test and FDR<0.05 with FC>1.2/<0.8; S2.2.p1 and Tables 2-3 give the counts. Single-arm pre/post design; the estimand is the paired training change.",
+          "confidence": "high",
+          "locator": "S4.13.p2"
+        },
+        "ownership": {
+          "final": {
+            "owned": true,
+            "checks": ["S4.9.p1 names GSE109657", "GEO: 22 vastus lateralis samples, 11 pre + 11 post HIIT, male, GPL16686 = Human Gene 2.0 ST as in the paper", "submitter institute matches the author group"]
+          },
+          "reasoning": "Paper S4.9.p1 deposits the microarray data under GSE109657; sample counts, tissue, sex and platform match.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "time": ["title", "^Muscle_(pre|post)_\\d+$"],
+            "subject": ["title", "^Muscle_(?:pre|post)_(\\d+)$"]
+          },
+          "recode": {
+            "subject": {"1": "S01", "2": "S02", "3": "S03", "4": "S04", "5": "S05", "6": "S06", "7": "S07", "8": "S08", "9": "S09", "10": "S10", "11": "S11"}
+          },
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM IDs extracted from the SOFT sample tables, so exact match on the metadata index. time and subject come from the title (Muscle_pre_N / Muscle_post_N). Pairing by the shared number N is supported by the data: on the 3000 most variable genes, same-number pre/post Spearman correlation averages 0.21 vs -0.08 for other pre/post pairs.",
+          "confidence": "medium"
+        },
+        "matrix": {
+          "matrix_type": "log2 expression (microarray, per-probe median-centred)",
+          "recommended_method": "limma",
+          "reasoning": "No processed matrix file in GEO; the _RAW.tar holds CEL files (no CEL executor/annotation package here). SOFT sample-table VALUEs range -4.5..4.8 with every probe's median across the 22 samples = 0, i.e. log2(RMA value / per-probe median), exactly the paper's S4.13.p2 transform. Log scale -> limma. Per-probe centring is a constant per probe and does not change within-subject differences. Absolute expression is lost, so the paper's negative-control low-expression filter cannot be reproduced. Transcript clusters mapped to symbols via platform GB_ACC (RefSeq) + MyGene.info (16,929 of 53,617 clusters), one cluster per symbol (highest variance) -> 15,628 genes.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["time"],
+          "references": {"time": "pre"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["time_post_vs_pre"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "paired two-group (repeated measures)",
+            "design_column": "time",
+            "control": "pre",
+            "treatment": "post",
+            "contrasts": [{"name": "time_post_vs_pre", "control": "pre", "treatment": "post", "role": "primary"}]
+          },
+          "reasoning": "Single-arm pre/post training study (S4.2.p1); paired by subject as in the paper's paired t-test (S4.13.p2). No control group, so the estimand is the within-subject change after training, which the paper attributes to HIIT (S3.2.p9 limitation recorded as caveat).",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {
+            "status": "required",
+            "blocking_terms": ["subject"],
+            "covariates": [{"name": "subject", "disposition": "blocking term (fixed effect) for the paired design"}]
+          },
+          "confounding_candidates": null,
+          "reasoning": "Repeated biopsies from the same 11 men; subject is the blocking unit (paired t-test in S4.13.p2). No batch or other covariates recorded in GEO.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, ~ subject + time)",
+            "formula": "~ subject + time",
+            "paper_route": {"method": "paired Student's t-test per probe set after negative-control expression filter (Filgen MDAT)", "status": "blocked", "reason": "No paired ordinary t-test executor in the runner, and the low-expression filter needs absolute RMA values that the deposited median-centred values no longer carry (CEL re-processing needs oligo/pd.hugene.2.0.st, not installed)."},
+            "deviations": [
+              "limma moderated paired t (subject fixed effect) instead of ordinary paired t-test",
+              "no negative-control low-expression filter; gene universe = RefSeq-annotated transcript clusters (15,628 symbols) instead of the paper's filtered probe sets",
+              "gene-level (one transcript cluster per symbol) instead of probe-set level; clusters without a RefSeq GB_ACC in GPL16686 (e.g. PPARGC1A, MYH1, snoRNAs, LOC genes) are absent"
+            ]
+          },
+          "transform": null,
+          "reasoning": "Log-scale array data -> limma, the validated alternative to the paper's paired t; subject block reproduces the pairing.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344, "effect_cutoff_down": 0.3219281, "inclusive": false},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344, "effect_cutoff_down": 0.3219281, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "deviation_note": "Paper rule FDR<0.05 and FC>1.2 or FC<0.8 (log2 0.2630344 up, -0.3219281 down) applied to the limma route."
+          },
+          "reasoning": "S4.13.p2: FC >1.2 or <0.8 and FDR <0.05; exact log2 conversions log2(1.2)=0.2630344, log2(0.8)=-0.3219281.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "No non-training control group: the change post vs pre includes any time/biopsy effect (paper S3.2.p9).",
+              "Different gene universe and no expression filter changes the FDR denominator; counts are not directly comparable.",
+              "Paper's tables count probe sets incl. snoRNA/miRNA/LOC clusters that lack RefSeq accessions here."
+            ]
+          },
+          "paper_counts": {"time_post_vs_pre": 152},
+          "paper_genes": {"time_post_vs_pre": ["NMRK2", "CA14", "CARNS1", "FGF6", "MYLK4", "PGK1", "PPP1R3C", "SGK1", "PKM", "KDR", "COL4A1", "MSTN", "ASB15", "NRAP", "ALDH2", "MYLK2", "SMTNL1", "LGR5"]},
+          "reasoning": "Paper Tables 2-3: 79 up, 73 down; named up genes (S2.3.p1) and down genes (Table 3).",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "input matrix", "paper": "RMA values, low-expression filtered, median-centred log2, probe-set level", "data": "GEO VALUEs are the median-centred log2 values for all 53,617 clusters, no filter; no symbol annotation in GPL16686", "disposition": "declared_deviation"},
+        {"item": "test", "paper": "ordinary paired t-test", "data": "limma moderated t with subject blocking", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "time_post_vs_pre",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "time", "control_group": "pre", "treatment_group": "post", "covariate_columns": ["subject"], "alpha": 0.05},
+          "role": "primary",
+          "reasoning": "Paired post vs pre HIIT, subject as blocking term."
+        }
+      ],
+      "enrichment": [
+        {"execution": "time_post_vs_pre", "ora": true, "gsea": false, "direction": "up", "reasoning": "Paper reports GO/pathway enrichment of up-regulated genes (S2.2.p1)."},
+        {"execution": "time_post_vs_pre", "ora": true, "gsea": false, "direction": "down", "reasoning": "Paper reports GO/pathway enrichment of down-regulated genes (S2.2.p1)."},
+        {"execution": "time_post_vs_pre", "ora": false, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Full-ranking Hallmark GSEA as a threshold-free complement."}
+      ]
+    }
+  ]
+}

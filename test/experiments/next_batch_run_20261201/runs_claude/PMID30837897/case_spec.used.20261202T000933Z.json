@@ -1,0 +1,58 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID30837897",
+  "request": "Analyze GSE125830 for PMID 30837897 (Lifelong Football Training: Effects on Autophagy and Healthy Longevity Promotion): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE125830",
+      "accession": "GSE125830",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/shard_b/papers/PMC6390296.paper.md"],
+        "metadata": "GSE125830/GSE125830_metadata.csv",
+        "raw_tar": true,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE125830"],
+            "primary_estimand": "Associational: skeletal-muscle (vastus lateralis) expression in lifelong veteran football players (VPG) vs age-matched untrained controls (CG), 65-77 y males; cross-sectional, not an intervention effect",
+            "planned_contrasts": ["VPG vs CG (S3.1.p1; 430 DEGs p<0.05, 190 at p<0.01)"],
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "fold_change", "effect_cutoff": 1.5, "source_locator": "S2.10.p2"},
+            "paper_method": "Affymetrix HTA 2.0, RMA (Expression Console), TAC: per-chip 50th-percentile and per-gene median normalization, ANOVA p<0.05, FC>1.5; 6 arrays = 3 pools of 6 subjects per group (S2.6.p1)"
+          },
+          "reasoning": "S2.1.p1 (15 VPG vs 15 CG), S2.6.p1 (pooled libraries, 3 vs 3 arrays), S2.10.p2 (threshold), S3.1.p1 (430/190 DEGs).",
+          "locator": "S3.1.p1"
+        },
+        "ownership": {
+          "final": {"owned": true},
+          "reasoning": "S2.6.p2 names GSE125830; metadata describes HTA 2.0 muscle biopsies of VPG and CG."
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"grp": ["title", "(VPG|CG)"]},
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Metadata titles give VPG x3 / CG x3 pools. No expression matrix exists to align against (see matrix gate)."
+        },
+        "matrix": {
+          "matrix_type": "unresolved",
+          "recommended_method": "limma",
+          "decision_status": "manual_review",
+          "stop_reason": "GSE125830 deposits only 6 Affymetrix HTA-2.0 CEL files (GSE125830_RAW.tar); there is no series-level or supplementary expression matrix, and the repository has no CEL/RMA executor. Running limma requires RMA-normalized probe-set values first (e.g. R oligo/pd.hta.2.0), which is outside the case runner; I will not hand-build a normalization/statistical model. Design itself is valid (associational, 3 vs 3 pools) and could be run once an RMA matrix exists.",
+          "reasoning": "inspect: matrices=[]; merge_raw_tar found no supported members (CEL only)."
+        }
+      },
+      "discrepancies": [
+        {"item": "Sample unit", "paper": "30 subjects pooled into 3+3 libraries", "data": "6 arrays, each a pool of 6 subjects", "disposition": "paper_describes_same_data"},
+        {"item": "Processed matrix", "paper": "RMA values analyzed with TAC", "data": "only CEL files deposited", "disposition": "blocks_execution"}
+      ],
+      "executions": [],
+      "enrichment": []
+    }
+  ]
+}
+

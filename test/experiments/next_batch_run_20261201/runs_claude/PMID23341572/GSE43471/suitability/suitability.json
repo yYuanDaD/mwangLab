@@ -1,0 +1,675 @@
+{
+  "case_id": "GSE43471",
+  "verdict": "partially_analyzable",
+  "failed": [],
+  "warnings": [
+    "sample_size"
+  ],
+  "factors": [
+    "grp",
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log-scale microarray intensity",
+      "route": "limma on log2 intensities",
+      "required": {
+        "data_type": "log-scale microarray intensity",
+        "key": "proteomics",
+        "files": [
+          "protein x sample intensity matrix (LFQ / TMT reporter)",
+          "sample annotation"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "TMT plex / batch",
+          "subject ID for repeated samples"
+        ],
+        "route": "limma on log2 intensities"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "grp",
+        "time"
+      ],
+      "levels": {
+        "grp": {
+          "dex": 32,
+          "ex": 28,
+          "diet": 18,
+          "ctrl": 16
+        },
+        "time": {
+          "pre": 47,
+          "post": 47
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [
+        "grp"
+      ],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "grp",
+          "decision": "between_subjects",
+          "reason": "constant within each subject: fit within-subject differences (paired_change) or a mixed model; not subject + factor in one fixed model"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 48,
+        "full_rank": true,
+        "residual_df": 46,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "partial",
+      "n_comparisons": 19,
+      "n_analyzable": 19,
+      "too_small": [],
+      "planned_analyzable": [],
+      "unknown_planned": [
+        "grp_ex_vs_ctrl",
+        "grp_diet_vs_ctrl",
+        "grp_dex_vs_ctrl"
+      ]
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.gender",
+      "sexes": [
+        "female"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "female"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "grp_dex_vs_ctrl_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "dex",
+      "reference": "ctrl",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "dex"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_diet_vs_ctrl_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "diet",
+      "reference": "ctrl",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "diet"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_ctrl_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "ctrl",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_diet_vs_dex_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "diet",
+      "reference": "dex",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "diet"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "dex"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_dex_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "dex",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "dex"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_diet_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "diet",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "diet"
+          },
+          "n": 9
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_dex_vs_ctrl_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "dex",
+      "reference": "ctrl",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "dex"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_diet_vs_ctrl_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "diet",
+      "reference": "ctrl",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "diet"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_ctrl_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "ctrl",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ctrl"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_diet_vs_dex_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "diet",
+      "reference": "dex",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "diet"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "dex"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_dex_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "dex",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "dex"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_ex_vs_diet_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "ex",
+      "reference": "diet",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ex"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "diet"
+          },
+          "n": 9
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-ctrl",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "ctrl"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 8
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-dex",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "dex"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "dex",
+            "time": "post"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "dex",
+            "time": "pre"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-diet",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "diet"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "diet",
+            "time": "post"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "grp": "diet",
+            "time": "pre"
+          },
+          "n": 9
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-ex",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "ex"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "ex",
+            "time": "post"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "grp": "ex",
+            "time": "pre"
+          },
+          "n": 14
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_time_dex_post_vs_ctrl_pre",
+      "kind": "interaction",
+      "factor": "grp:time",
+      "test": "dex:post",
+      "reference": "ctrl:pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "grp": "dex",
+            "time": "post"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 8
+        },
+        {
+          "cell": {
+            "grp": "dex",
+            "time": "pre"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_time_diet_post_vs_ctrl_pre",
+      "kind": "interaction",
+      "factor": "grp:time",
+      "test": "diet:post",
+      "reference": "ctrl:pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "grp": "diet",
+            "time": "post"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 8
+        },
+        {
+          "cell": {
+            "grp": "diet",
+            "time": "pre"
+          },
+          "n": 9
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_time_ex_post_vs_ctrl_pre",
+      "kind": "interaction",
+      "factor": "grp:time",
+      "test": "ex:post",
+      "reference": "ctrl:pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "grp": "ex",
+            "time": "post"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 8
+        },
+        {
+          "cell": {
+            "grp": "ex",
+            "time": "pre"
+          },
+          "n": 14
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 8
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

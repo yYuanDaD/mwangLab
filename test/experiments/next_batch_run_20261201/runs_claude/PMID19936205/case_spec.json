@@ -1,0 +1,150 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID19936205",
+  "request": "Analyze GSE17620 (microarray, screen route limma_array) for PMID 19936205 (p38gamma mitogen-activated protein kinase is a key regulator in skeletal muscle metabolic adaptation in mice.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE17620",
+      "accession": "GSE17620",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC2775956.paper.md"],
+        "metadata": "GSE17620/GSE17620_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID19936205/GSE17620_soft_signal.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID19936205/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE17620"],
+            "assay": "Affymetrix Mouse Genome 430A 2.0 (GPL8321), tibialis anterior, 8-week male mice",
+            "sample_inclusion": "WT (n=3 mice) and muscle-specific p38gamma KO (n=4 mice); per mouse the left TA was stimulated via the deep peroneal nerve (10 Hz, 2 h, +1 h recovery) and the contralateral TA is the control (FIG4, S2.4.p1, GEO treatment_protocol). All 14 arrays used.",
+            "factors": {"stim": ["ctrl (contralateral)", "stim (motor nerve stimulated)"], "geno": ["WT", "p38gamma MKO"]},
+            "repeated_measure_unit": "mouse (stimulated and contralateral TA from the same animal)",
+            "primary_estimand": "Acute contractile-activity (motor nerve stimulation as an endurance-exercise surrogate, S2.3.p1) effect on TA gene expression, within mouse; and its dependence on p38gamma (stimulation response KO vs WT).",
+            "planned_contrasts": [
+              "stimulated vs contralateral control TA, all mice (S2.4.p2: cluster of 241 probe sets consistently elevated by stimulation; FIG4B 932 genes with >=2-fold variation)",
+              "stimulation response in WT and in p38gamma MKO, and KO vs WT difference of the stimulation response (S2.4.p3: 601 genes differentially regulated >=2 fold between WT and MKO after zero transformation; FIG4C)"
+            ],
+            "normalization": "Conflicting: Results S2.4.p2 says RMA; Methods S4.8.p1 and GEO data_processing say AGCC/MAS5 global scaling (target 500).",
+            "paper_method": "Unsupervised hierarchical clustering after >=2-fold variation filter; 'zero transformation' (per-mouse stimulated minus control) and >=2-fold difference in two samples between WT and MKO. No statistical test for the array (S4.12.p1 ANOVA is for qPCR/physiology).",
+            "paper_threshold": {"metric": "none (fold change only, no statistical test)", "cutoff": null, "effect_metric": "fold change per sample", "effect_cutoff": 1.0, "source_locator": "S2.4.p3, FIG4"},
+            "paper_results": {"stim_up_cluster_probesets": 241, "variable_genes_2fold": 932, "KO_vs_WT_response_2fold": 601},
+            "paper_genes_attenuated_in_KO": ["Ppargc1a", "Chrng", "Fgf4", "Myh3", "Myl3", "Camkk2", "Myog", "Ppara", "Acsl1", "Bdh1"],
+            "paper_genes_enhanced_in_KO": ["Sox4", "Sox9", "Map4k4", "Myh7", "Myl2", "Tnnc1", "Nox4", "Homer1", "Socs3", "Junb", "Hspa1a", "Hspa1b", "Ankrd1", "Tnfrsf12a", "Fos", "Atf3", "Cebpd", "Gadd45b", "Gadd45g"]
+          },
+          "reasoning": "Array experiment is FIG4/S2.4.p1-p3: unilateral motor nerve stimulation with contralateral control in WT and p38gamma MKO. The exercise question is the stimulation effect; the paper's main interest is how it differs in MKO. Paper used fold-change filtering only, no statistics, so its counts are not comparable to a statistical rule.",
+          "confidence": "high",
+          "locator": "S2.4.p2"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.4.p2 and S4.8.p1 cite GSE17620", "GEO: Mouse430A 2.0 (GPL8321), TA, WT vs p38gamma MKO, stimulated vs contralateral, matches FIG4", "matrix built from the GSM VALUE columns in GSE17620_family.soft.gz (14/14 GSMs, 22690 probe sets)"]},
+          "reasoning": "Series is cited by the paper; samples match the described design (3 WT + 4 KO mice, paired TA)."
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "stim": ["title", "^(Control|Stimulated)"],
+            "geno": ["title", "(wild type|knockout)"],
+            "subject": ["title", "mouse (\\d+)$"]
+          },
+          "combine": {"grp": ["geno", "stim"], "sWT": ["geno", "stim"], "sKO": ["geno", "stim"]},
+          "recode": {
+            "stim": {"Control": "ctrl", "Stimulated": "stim"},
+            "geno": {"wild type": "WT", "knockout": "KO"},
+            "subject": {"1": "m1", "2": "m2", "3": "m3", "4": "m4", "5": "m5", "7": "m7", "8": "m8"},
+            "sWT": {"WT_stim": "y", "WT_ctrl": "n", "KO_stim": "n", "KO_ctrl": "n"},
+            "sKO": {"KO_stim": "y", "KO_ctrl": "n", "WT_stim": "n", "WT_ctrl": "n"}
+          },
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids = metadata index (exact). Title encodes side (Control/Stimulated), genotype and mouse number; mouse number pairs the two TAs of each animal (WT m1,m3,m7; KO m2,m4,m5,m8). sWT/sKO are genotype-specific stimulation indicators for the blocked model."
+        },
+        "matrix": {
+          "matrix_type": "log2 MAS5 (AGCC global-scaled) signal",
+          "recommended_method": "limma",
+          "final": {"source": "GEO-deposited per-sample VALUE (family SOFT)", "paper_input": "Paper Results say RMA, Methods say AGCC global scaling; GEO data_processing: AGCC global scaling, target 500"},
+          "reasoning": "Values 1.2-13.8, no missing, non-integer: log2 scale (log2(500)~9 matches the global-scaling target). Deposited data_processing confirms MAS5-type global scaling. Paper's RMA could not be reproduced: R lacks affy/oligo and the Mouse430A_2 CDF; the deposited values match the paper's own Methods (S4.8.p1)."
+        },
+        "design": {
+          "factors": ["stim", "geno"],
+          "references": {"stim": "ctrl", "geno": "WT"},
+          "subject": "subject",
+          "organism": "Mouse",
+          "planned": [],
+          "final": {
+            "analysis_type": "multilevel paired (subject-blocked) with genotype-specific stimulation effects and interaction",
+            "formula": "~ 0 + C(subject) + sWT + sKO",
+            "contrasts": [
+              {"name": "stim_vs_ctrl_WT", "control": "ctrl", "treatment": "stim", "role": "primary"},
+              {"name": "stim_vs_ctrl_KO", "control": "ctrl", "treatment": "stim", "role": "secondary"},
+              {"name": "stim_vs_ctrl_pooled", "control": "ctrl", "treatment": "stim", "role": "secondary"},
+              {"name": "stimresponse_KO_vs_WT", "control": "WT", "treatment": "KO", "role": "secondary"}
+            ]
+          },
+          "reasoning": "Paired within-mouse design (FIG4 legend, S2.4.p1). The exercise estimand is stimulated vs contralateral TA. WT response is primary (exercise effect on normal muscle); KO response and pooled response are secondary; the KO-vs-WT difference of the response is the paper's p38gamma question (S2.4.p3). Genotype main effect is not estimable separately from mouse and is not needed. n=3 WT pairs, 4 KO pairs.",
+          "candidates": [
+            {"value": "unpaired two-group stim vs ctrl", "reason_rejected": "ignores the contralateral pairing within mouse"},
+            {"value": "geno main effect (KO vs WT in control muscle)", "reason_rejected": "not an exercise contrast; between-mouse and not asked by the paper's array analysis"}
+          ]
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking factor (fixed mouse effect)"}]},
+          "confounding_candidates": null,
+          "reasoning": "Both TAs come from the same mouse; mouse is the blocking unit. No batch/scan date recorded."
+        },
+        "method": {
+          "final": {
+            "method": "limma (multigroup executor, subject-blocked linear model, empirical Bayes)",
+            "formula": "~ 0 + C(subject) + sWT + sKO",
+            "paper_route": {"method": "hierarchical clustering + >=2-fold filter, no statistics, on RMA data", "status": "blocked", "reason": "no statistical test to reproduce; RMA from CEL not available in this environment (no affy/oligo); fold-change-only calls are not a valid DE inference"},
+            "deviations": ["limma moderated t with mouse blocking instead of fold-change filtering", "GEO-deposited log2 MAS5/AGCC signal instead of RMA"]
+          },
+          "transform": null,
+          "reasoning": "Log-scale array signal -> limma as-is (matrix policy). Mouse fixed effects give the paired stimulation effects."
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "none (fold change only, no statistical test)", "cutoff": null, "effect_metric": "fold change per sample", "effect_cutoff": 1.0},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true},
+            "deviation_note": "Paper used only a >=2-fold change filter without any statistic; we apply BH FDR<0.05 (workflow default) and report an audit count with |log2FC|>=1 added."
+          },
+          "reasoning": "S2.4.p3/FIG4: '>=2 fold' only. Not convertible to a statistical rule, so workflow default applies."
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["Paper counts (241 stim-up probe sets; 601 KO-vs-WT response genes) come from fold-change filtering and clustering without statistics; not directly comparable to FDR-based counts.", "MAS5-type deposited signal used instead of the paper's stated RMA.", "WT n=3 mice, KO n=4 mice; interaction contrast has low power."]},
+          "paper_counts": {"limma_paired/stim_vs_ctrl_pooled": 241, "limma_paired/stimresponse_KO_vs_WT": 601},
+          "paper_genes": {"limma_paired/stimresponse_KO_vs_WT": ["Ppargc1a", "Myog", "Chrng", "Fgf4", "Myh3", "Atf3", "Fos", "Ankrd1"]},
+          "reasoning": "Declared deviation: statistical limma route on deposited signal versus paper's fold-change clustering."
+        }
+      },
+      "discrepancies": [
+        {"item": "normalization", "paper": "Results: RMA (S2.4.p2); Methods: AGCC global scaling (S4.8.p1)", "data": "GEO VALUE = AGCC global-scaled log2 signal; CEL files available but no RMA executor here", "disposition": "declared_deviation"},
+        {"item": "DE rule", "paper": ">=2-fold change, no statistics", "data": "limma FDR<0.05 (+ audit |log2FC|>=1)", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "limma_paired",
+          "tool": "tools.multigroup_tools:run_multigroup_analysis",
+          "args": {"plan": {
+            "analysis_type": "multilevel",
+            "formula": "~ 0 + C(subject) + sWT + sKO",
+            "contrasts": [
+              {"name": "stim_vs_ctrl_WT", "coefficients": {"sWT[T.y]": 1}},
+              {"name": "stim_vs_ctrl_KO", "coefficients": {"sKO[T.y]": 1}},
+              {"name": "stim_vs_ctrl_pooled", "coefficients": {"sWT[T.y]": 0.5, "sKO[T.y]": 0.5}},
+              {"name": "stimresponse_KO_vs_WT", "coefficients": {"sKO[T.y]": 1, "sWT[T.y]": -1}}
+            ]
+          }},
+          "role": "primary",
+          "reasoning": "One subject-blocked limma model on all 14 arrays; WT stimulation effect primary, others secondary."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

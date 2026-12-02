@@ -1,0 +1,435 @@
+{
+  "case_id": "GSE13623",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log2 intensities (array)",
+      "route": "limma",
+      "required": {
+        "data_type": "log2 intensities (array)",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "negative values: counts cannot be negative"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "pre": 11,
+          "1h": 11,
+          "8h": 11,
+          "24h": 11
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 9,
+        "full_rank": true,
+        "residual_df": 35,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 12,
+      "n_analyzable": 12,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_1h_vs_pre_state-untrained",
+        "time_8h_vs_pre_state-untrained",
+        "time_24h_vs_pre_state-untrained",
+        "time_1h_vs_pre_state-trained",
+        "time_8h_vs_pre_state-trained",
+        "time_24h_vs_pre_state-trained"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "",
+      "sexes": [],
+      "split_plan": {
+        "split": false,
+        "sexes": [],
+        "reason": "sex unknown for every sample"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_24h_vs_1h_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "24h",
+      "reference": "1h",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "24h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "1h"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_1h_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "1h",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "8h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "1h"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_1h_vs_pre_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "1h",
+      "reference": "pre",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "1h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_24h_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "24h",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "8h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "24h"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_24h_vs_pre_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "24h",
+      "reference": "pre",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "24h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_pre_state-trained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "pre",
+      "within": {
+        "state": "trained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "trained",
+            "time": "8h"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "state": "trained",
+            "time": "pre"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_24h_vs_1h_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "24h",
+      "reference": "1h",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "24h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "1h"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_1h_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "1h",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "8h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "1h"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_1h_vs_pre_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "1h",
+      "reference": "pre",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "1h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "pre"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_24h_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "24h",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "8h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "24h"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_24h_vs_pre_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "24h",
+      "reference": "pre",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "24h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "pre"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_8h_vs_pre_state-untrained",
+      "kind": "simple",
+      "factor": "time",
+      "test": "8h",
+      "reference": "pre",
+      "within": {
+        "state": "untrained"
+      },
+      "cells": [
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "8h"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "state": "untrained",
+            "time": "pre"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "case_id": "GSE74469_bedrest",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log2 RMA microarray intensities (ncRNA array, Affymetrix miRNA 4.1, GPL19117)",
+      "route": "limma",
+      "required": {
+        "data_type": "log2 RMA microarray intensities (ncRNA array, Affymetrix miRNA 4.1, GPL19117)",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "Pre": 34,
+          "Post": 34
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "not_required",
+      "blocking_terms": [],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "omit",
+          "reason": "one sample per subject per factor level set: an identifier, not a block"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time)",
+        "rank": 2,
+        "full_rank": true,
+        "residual_df": 66,
+        "min_cell_size": 34
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 3,
+      "n_analyzable": 3,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_Post_vs_Pre_cond-NBR"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.gender",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_Post_vs_Pre_cond-HAMB",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "Pre",
+      "within": {
+        "cond": "HAMB"
+      },
+      "cells": [
+        {
+          "cell": {
+            "cond": "HAMB",
+            "time": "Post"
+          },
+          "n": 10
+        },
+        {
+          "cell": {
+            "cond": "HAMB",
+            "time": "Pre"
+          },
+          "n": 10
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_Post_vs_Pre_cond-HBR",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "Pre",
+      "within": {
+        "cond": "HBR"
+      },
+      "cells": [
+        {
+          "cell": {
+            "cond": "HBR",
+            "time": "Post"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "cond": "HBR",
+            "time": "Pre"
+          },
+          "n": 12
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_Post_vs_Pre_cond-NBR",
+      "kind": "simple",
+      "factor": "time",
+      "test": "Post",
+      "reference": "Pre",
+      "within": {
+        "cond": "NBR"
+      },
+      "cells": [
+        {
+          "cell": {
+            "cond": "NBR",
+            "time": "Post"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "cond": "NBR",
+            "time": "Pre"
+          },
+          "n": 12
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

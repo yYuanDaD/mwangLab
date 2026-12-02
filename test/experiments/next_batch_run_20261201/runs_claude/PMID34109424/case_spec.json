@@ -1,0 +1,214 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID34109424",
+  "request": "Analyze GSE168711 and GSE168712 (ncrna_seq, screen route limma;counts) for PMID 34109424 (Next-generation sequencing of miRNAs and lncRNAs from rat femur and tibia under mechanical stress.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE168712",
+      "accession": "GSE168712",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC8201655.paper.md"],
+        "metadata": "GSE168712/GSE168712_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID34109424/GSE168712_mirna_raw_counts.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID34109424/prep_mirna.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE168713 (SuperSeries, DA.p1)", "GSE168712 (miRNA-seq)", "GSE168711 (lncRNA-seq)"],
+            "primary_estimand": "Effect of 8 weeks moderate treadmill exercise vs cage control on miRNA expression in rat femur/tibia (S1.p3, S2.1.1.p1)",
+            "planned_contrasts": ["exercise vs control, miRNA-seq (S3.1.2.p1; paper: 16 up + 2 down = 18 DEMs)"],
+            "factors": {"group": ["exercise", "control"]},
+            "inclusion": "12 male 8-wk SD rats randomized 6/6 (S2.1.1.p1); GEO deposits 3 libraries per group",
+            "paper_method": "edgeR (S2.1.7.p1, FIG3); vendor ACGT101-miR (LC Sciences) pipeline (S2.1.5.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "source_locator": "S3.1.2.p1"},
+            "paper_results": "16 up / 2 down miRNAs; qPCR-validated up: miR-9942, miR-30d, miR-7704, miR-5100, miR-1260 (S3.1.2.p1)"
+          },
+          "reasoning": "Two-arm randomized rat treadmill study (S2.1.1.p1). DE by edgeR with |log2FC|>1 and P<0.05 (S3.1.2.p1; methods S2.1.7.p1 write >=1 and <=0.05 for replicated designs, an immaterial boundary difference). Raw p, not FDR.",
+          "confidence": "high",
+          "locator": "S2.1.7.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 cites SuperSeries GSE168713; GSE168712 series_id lists GSE168713", "growth_protocol matches S2.1.1.p1 verbatim (12 SD rats, 8 wk treadmill, 10->20 m/min)", "library_strategy miRNA-Seq on HiSeq 2500 matches S2.1.5.p1"]},
+          "reasoning": "Same lab, same protocol text, SuperSeries cited by the paper. GEO characteristics label the cell type as BMSCs while the paper says femur/tibia RNA; recorded as a discrepancy (tissue label), not an ownership failure.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "key",
+          "key_patterns": {"key": ["title", "^(treadmill|NC) ?(\\d)"]},
+          "patterns": {"grp": ["characteristics_ch1.1.group", "^(exercise|control) group$"]},
+          "recode": {"grp": {"exercise": "EX", "control": "CON"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns TrainedN/ControlN were renamed to treadmill_N/NC_N in prep_mirna.py; the vendor-to-GEO label pairing is recorded in the sister series GSE168711 (title 'treadmill 1' <-> description 'Trained1', 'NC1' <-> 'Control1'). Key derived from title, exact match. Group from characteristics group.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "estimated counts",
+          "recommended_method": "edgeR",
+          "final": {"source": "GSE168712_All_Expressed_miRNA.csv '(raw)' columns, extracted by prep_mirna.py (legend rows removed, duplicated precursor rows with identical counts collapsed)", "paper_input": "ACGT101-miR read counts into edgeR"},
+          "reasoning": "The '(raw)' columns are read counts with ~10% half-integer values (multi-mapped reads split across loci, e.g. 4.5, 60.5); the '(norm)' columns are vendor-normalized and not used. These are estimated counts; round for count models.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "CON"},
+          "organism": "Rat",
+          "planned": ["grp_EX_vs_CON"],
+          "final": {"analysis_type": "two-group", "design_column": "grp", "control": "CON", "treatment": "EX",
+                    "contrasts": [{"name": "grp_EX_vs_CON", "control": "CON", "treatment": "EX", "role": "primary"}]},
+          "reasoning": "Single randomized exercise vs control factor (S2.1.1.p1); n=3 per group in GEO.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals randomized to arms; no batch, pairing or sex variation (all male).",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {"method": "edgeR (inmoose, TMM + GLM QL F-test)", "formula": "~ grp", "rounding_documented": true,
+                    "paper_route": {"method": "edgeR", "status": "reproduced"},
+                    "deviations": ["Half-integer estimated counts rounded to integers", "inmoose edgeR QL F-test; the vendor pipeline's exact edgeR test (exactTest vs QL) is not stated"]},
+          "transform": "round",
+          "reasoning": "Paper used edgeR (S2.1.7.p1). edgeR executor needs integers; counts rounded (documented).",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null}
+          },
+          "reasoning": "S3.1.2.p1: log2 fold change >1 and P<0.05 (raw P). Audit: BH FDR<0.05, no FC.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["GEO deposits 3 libraries per arm while the paper randomized 6 per arm; whether libraries were pooled is not stated", "GEO labels the samples BMSCs; the paper says RNA from femur and tibia", "Raw P threshold without multiple-testing control, as in the paper"]},
+          "paper_counts": {"grp_EX_vs_CON": 18},
+          "paper_genes": {"grp_EX_vs_CON": ["cja-mir-9942-p3", "rno-miR-30d-3p", "hsa-miR-7704_R-1_1ss16CT", "hsa-mir-5100-p5_1ss17TC", "cgr-miR-1260"]},
+          "reasoning": "Paper-aligned edgeR on the deposited raw counts with the paper's threshold. Paper genes mapped to the matrix's miR_name entries for miR-9942(-3p), miR-30d(-3p), miR-7704, miR-5100(-p5), miR-1260.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "tissue label", "paper": "RNA from femur and tibia (S2.1.5.p1)", "data": "GEO characteristics: cell type BMSCs", "disposition": "executable_without_change"},
+        {"item": "replicates", "paper": "n=6 rats per group (S2.1.1.p1)", "data": "3 libraries per group", "disposition": "executable_without_change"},
+        {"item": "count type", "paper": "edgeR on counts", "data": "half-integer estimated counts", "disposition": "declared_deviation: rounded"}
+      ],
+      "executions": [
+        {"name": "grp_EX_vs_CON", "tool": "tools.edger_tools:run_edger_analysis",
+         "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"},
+         "role": "primary", "reasoning": "paper's edgeR two-group comparison"}
+      ],
+      "enrichment": []
+    },
+    {
+      "case_id": "GSE168711",
+      "accession": "GSE168711",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC8201655.paper.md"],
+        "metadata": "GSE168711/GSE168711_metadata.csv",
+        "matrix": "GSE168711/GSE168711_2_genes_fpkm_expression.csv",
+        "raw_tar": false,
+        "prep_scripts": []
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE168713 (SuperSeries, DA.p1)", "GSE168711 (lncRNA-seq)", "GSE168712 (miRNA-seq)"],
+            "primary_estimand": "Effect of 8 weeks moderate treadmill exercise vs cage control on lncRNA expression in rat femur/tibia (S1.p3, S2.1.1.p1)",
+            "planned_contrasts": ["exercise vs control, lncRNA-seq (S3.1.3.p1; paper: 44 up + 39 down = 83 DELs)"],
+            "factors": {"group": ["exercise", "control"]},
+            "inclusion": "12 male SD rats randomized 6/6 (S2.1.1.p1); GEO deposits 3 libraries per group",
+            "paper_method": "StringTie assembly, CPC/CNCI lncRNA prediction, edgeR (S2.1.6.p1, S2.1.7.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "source_locator": "S3.1.3.p1"},
+            "paper_results": "44 up / 39 down lncRNAs; five most down: MSTRG.2625, MSTRG.1557, MSTRG.691, MSTRG.7497, MSTRG.13994 (S3.1.3.p1)"
+          },
+          "reasoning": "Same design as the miRNA arm. Threshold S3.1.3.p1: log2FC >1 and P<0.05 (FIG5 legend says P<0.01, inconsistent with the text; text taken as the rule).",
+          "confidence": "high",
+          "locator": "S3.1.3.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["series_id lists SuperSeries GSE168713 cited in DA.p1", "growth_protocol matches S2.1.1.p1", "NovaSeq 6000, StringTie in data_processing, matching S2.1.6.p1", "matrix holds the paper's MSTRG lncRNA IDs (MSTRG.2625, .1557, .691, .7497, .13994 all present)"]},
+          "reasoning": "Owned. The circRNA file in the series is not analysed in the paper and is not used.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": "description",
+          "matrix_column_pattern": "^count\\.(.+)$",
+          "patterns": {"grp": ["characteristics_ch1.1.group", "^(exercise|control) group$"]},
+          "recode": {"grp": {"exercise": "EX", "control": "CON"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "The gene table holds FPKM.<sample> and count.<sample> columns; keep the count columns, key = sample name, matched exactly to metadata 'description' (Trained1..Control3).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "edgeR",
+          "final": {"source": "GSE168711_2_genes_fpkm_expression.csv count.* columns (all integer)", "paper_input": "StringTie gene-level counts into edgeR"},
+          "reasoning": "count.* columns are 100% integers with library-scale totals; FPKM.* columns ignored. Matrix covers 24,957 genes: 6,266 Ensembl genes plus 18,691 StringTie MSTRG loci; it is not restricted to the paper's predicted lncRNAs.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "CON"},
+          "organism": "Rat",
+          "planned": ["grp_EX_vs_CON"],
+          "final": {"analysis_type": "two-group", "design_column": "grp", "control": "CON", "treatment": "EX",
+                    "contrasts": [{"name": "grp_EX_vs_CON", "control": "CON", "treatment": "EX", "role": "primary"}]},
+          "reasoning": "Single randomized exercise vs control factor; n=3 per group.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, no batch or pairing recorded, all male.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {"method": "edgeR (inmoose, TMM + GLM QL F-test)", "formula": "~ grp",
+                    "paper_route": {"method": "edgeR", "status": "reproduced"},
+                    "deviations": ["Tested on all deposited gene loci; the paper's lncRNA-only set (CPC/CNCI classification) is not deposited, so the paper's count is compared against the MSTRG subset only approximately", "inmoose QL F-test; the paper's edgeR test variant is not stated"]},
+          "transform": null,
+          "reasoning": "Paper used edgeR on counts (S2.1.7.p1); the deposited counts are integers.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null}
+          },
+          "reasoning": "S3.1.3.p1: log2FC >1 and P<0.05 (raw P).",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["Our table covers all genes (known Ensembl + novel MSTRG loci), not only the paper's predicted lncRNAs, so our DEG count is not directly comparable to the paper's 83 DELs", "GEO deposits 3 libraries per arm; paper randomized 6 per arm", "GEO labels the samples BMSCs; paper says femur and tibia RNA", "Raw P threshold, as in the paper"]},
+          "paper_counts": {"grp_EX_vs_CON": 83},
+          "paper_genes": {"grp_EX_vs_CON": ["MSTRG.2625", "MSTRG.1557", "MSTRG.691", "MSTRG.7497", "MSTRG.13994"]},
+          "reasoning": "edgeR as in the paper, but on the full gene set because the lncRNA classification is not deposited. The five lncRNAs the paper reports as most down are checked directly.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "feature set", "paper": "DE among predicted lncRNAs only (S2.1.6.p1)", "data": "gene table with 6,266 Ensembl genes + 18,691 MSTRG loci, no lncRNA flag", "disposition": "declared_deviation: all loci tested; MSTRG subset counted for comparison"},
+        {"item": "tissue label", "paper": "femur and tibia", "data": "GEO cell type BMSCs", "disposition": "executable_without_change"},
+        {"item": "replicates", "paper": "n=6 per group", "data": "3 libraries per group", "disposition": "executable_without_change"},
+        {"item": "threshold wording", "paper": "text P<0.05 (S3.1.3.p1); FIG5 legend P<0.01", "data": "n/a", "disposition": "text rule applied"}
+      ],
+      "executions": [
+        {"name": "grp_EX_vs_CON", "tool": "tools.edger_tools:run_edger_analysis",
+         "args": {"design_column": "grp", "control_group": "CON", "treatment_group": "EX"},
+         "role": "primary", "reasoning": "paper's edgeR two-group comparison"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

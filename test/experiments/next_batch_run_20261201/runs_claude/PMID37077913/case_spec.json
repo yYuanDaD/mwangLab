@@ -1,0 +1,27 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID37077913",
+ "request": "Analyze GSE212740 for PMID 37077913 (Human lymphocytes mobilized with exercise have an anti-tumor transcriptomic profile and exert enhanced graft-versus-leukemia effects in xenogeneic mice.): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "claude-sonnet-5-5 session", "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [{
+  "case_id": "GSE212740", "accession": "GSE212740",
+  "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC10109447.paper.md"],
+             "metadata": "GSE212740/GSE212740_metadata.csv", "raw_tar": true, "prep_scripts": []},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE212740"],
+     "primary_estimand": "Within each Azimuth-annotated PBMC cell type, change in gene expression from rest to during acute cycling exercise (80% VO2max), n=3 donors (S3.1.p2, Fig 1D/E)",
+     "planned_contrasts": ["during exercise (80% VO2max) vs rest, per cell type, 7 cell types with DGE (S3.1.p2; paper counts only in Fig 1D heatmap / Table S2, 64 DEGs total per S4.p3)"],
+     "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "source_locator": "S2.6.p1"},
+     "paper_method": "Seurat FindMarkers per cell cluster (log2FC cutoff 0), Padj<0.05; GSEA FDR<0.25 (S2.4.p1, S2.6.p1)"},
+    "reasoning": "Paper defines per-cell-type single-cell DGE rest vs exercise using Azimuth labels. The 1-hour recovery arm is not part of the paper's reported contrast.", "locator": "S2.4.p1", "confidence": "high"},
+   "ownership": {"final": {"owned": true},
+    "reasoning": "S5.p1 names GSE212740; 8 samples (3 Pre, 3 During 80% VO2max, 2 Post), donors 2001-2003 in file names, match n=3 of Fig 1."},
+   "alignment": {"key_column": null, "patterns": {}, "recode": {}, "aliases": {}, "exclude_samples": {},
+    "decision_status": "refused",
+    "stop_reason": "GEO deposits only per-sample unfiltered 10x raw matrices (~72-95k barcodes each, mostly empty droplets; features/barcodes/matrix.mtx). No cell-level annotation (cell type, cell calling) is supplied. The paper's estimand is per-cell-type, using emptyDrops filtering and Azimuth labels computed by the authors but not deposited. The skill's pseudobulk route uses supplied cell types and does not re-cluster; without a cell type per cell, replicate-level per-cell-type pseudobulk cannot be built. Whole-sample pseudobulk would instead measure exercise-induced composition shifts (NK x3.4, monocytes x1.9; Table 1), a different estimand.",
+    "reasoning": "Every cell needs sample, cell type and condition (modalities.md single-cell alignment). Cell type is missing; stop here."}
+  }
+ }]
+}
+

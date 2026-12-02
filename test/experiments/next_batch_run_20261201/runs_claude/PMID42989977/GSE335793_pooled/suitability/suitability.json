@@ -1,0 +1,137 @@
+{
+  "case_id": "GSE335793_pooled",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log2 SST-RMA microarray signal",
+      "route": "limma",
+      "required": {
+        "data_type": "log2 SST-RMA microarray signal",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "pre": 18,
+          "post": 18
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 19,
+        "full_rank": true,
+        "residual_df": 17,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 1,
+      "n_analyzable": 1,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_post_vs_pre"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.gender",
+      "sexes": [
+        "female",
+        "male"
+      ],
+      "split_plan": {
+        "split": true,
+        "sexes": [
+          "female",
+          "male"
+        ],
+        "n_unknown": 0,
+        "analyzable_per_sex": {
+          "female": [
+            "time_post_vs_pre__sex-female"
+          ],
+          "male": [
+            "time_post_vs_pre__sex-male"
+          ]
+        },
+        "note": "the pooled analysis follows the paper; per-sex analyses are added as exploratory when the paper pooled"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_post_vs_pre",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "post"
+          },
+          "n": 18
+        },
+        {
+          "cell": {
+            "time": "pre"
+          },
+          "n": 18
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

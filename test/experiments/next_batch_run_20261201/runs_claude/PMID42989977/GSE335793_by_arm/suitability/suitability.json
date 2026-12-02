@@ -1,0 +1,294 @@
+{
+  "case_id": "GSE335793_by_arm",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "arm",
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log2 SST-RMA microarray signal",
+      "route": "limma",
+      "required": {
+        "data_type": "log2 SST-RMA microarray signal",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "arm",
+        "time"
+      ],
+      "levels": {
+        "arm": {
+          "SIT": 24,
+          "CON": 12
+        },
+        "time": {
+          "pre": 18,
+          "post": 18
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [
+        "arm"
+      ],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "sex",
+          "decision": "candidate_covariate",
+          "reason": "crossed with the design factors; include if the paper did or PCA shows it"
+        },
+        {
+          "column": "arm",
+          "decision": "between_subjects",
+          "reason": "constant within each subject: fit within-subject differences (paired_change) or a mixed model; not subject + factor in one fixed model"
+        },
+        {
+          "column": "sex",
+          "decision": "omit",
+          "reason": "makes the design rank deficient"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 19,
+        "full_rank": true,
+        "residual_df": 17,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 5,
+      "n_analyzable": 5,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_post_vs_pre_arm-SIT",
+        "time_post_vs_pre_arm-CON",
+        "arm_time_SIT_post_vs_CON_pre"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.gender",
+      "sexes": [
+        "female",
+        "male"
+      ],
+      "split_plan": {
+        "split": true,
+        "sexes": [
+          "female",
+          "male"
+        ],
+        "n_unknown": 0,
+        "analyzable_per_sex": {
+          "female": [
+            "arm_SIT_vs_CON__sex-female_time-post",
+            "arm_SIT_vs_CON__sex-female_time-pre",
+            "time_post_vs_pre__sex-female_arm-CON",
+            "time_post_vs_pre__sex-female_arm-SIT",
+            "arm_time_SIT_post_vs_CON_pre__sex-female"
+          ],
+          "male": [
+            "arm_SIT_vs_CON__sex-male_time-post",
+            "arm_SIT_vs_CON__sex-male_time-pre",
+            "time_post_vs_pre__sex-male_arm-CON",
+            "time_post_vs_pre__sex-male_arm-SIT",
+            "arm_time_SIT_post_vs_CON_pre__sex-male"
+          ]
+        },
+        "note": "the pooled analysis follows the paper; per-sex analyses are added as exploratory when the paper pooled"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "arm_SIT_vs_CON_time-post",
+      "kind": "simple",
+      "factor": "arm",
+      "test": "SIT",
+      "reference": "CON",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "arm": "SIT"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "time": "post",
+            "arm": "CON"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "arm_SIT_vs_CON_time-pre",
+      "kind": "simple",
+      "factor": "arm",
+      "test": "SIT",
+      "reference": "CON",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "arm": "SIT"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "arm": "CON"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_arm-CON",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "arm": "CON"
+      },
+      "cells": [
+        {
+          "cell": {
+            "arm": "CON",
+            "time": "post"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "arm": "CON",
+            "time": "pre"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_arm-SIT",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "arm": "SIT"
+      },
+      "cells": [
+        {
+          "cell": {
+            "arm": "SIT",
+            "time": "post"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "arm": "SIT",
+            "time": "pre"
+          },
+          "n": 12
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "arm_time_SIT_post_vs_CON_pre",
+      "kind": "interaction",
+      "factor": "arm:time",
+      "test": "SIT:post",
+      "reference": "CON:pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "arm": "SIT",
+            "time": "post"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "arm": "CON",
+            "time": "post"
+          },
+          "n": 6
+        },
+        {
+          "cell": {
+            "arm": "SIT",
+            "time": "pre"
+          },
+          "n": 12
+        },
+        {
+          "cell": {
+            "arm": "CON",
+            "time": "pre"
+          },
+          "n": 6
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

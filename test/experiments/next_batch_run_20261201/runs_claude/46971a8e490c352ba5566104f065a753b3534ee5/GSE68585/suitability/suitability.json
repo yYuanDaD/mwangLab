@@ -1,0 +1,170 @@
+{
+  "case_id": "GSE68585",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log-scale microarray intensities",
+      "route": "limma",
+      "required": {
+        "data_type": "log-scale microarray intensities",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "negative values: counts cannot be negative"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "rest": 10,
+          "ex": 10
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "not_required",
+      "blocking_terms": [],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "omit",
+          "reason": "one sample per subject per factor level set: an identifier, not a block"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time)",
+        "rank": 2,
+        "full_rank": true,
+        "residual_df": 18,
+        "min_cell_size": 10
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 2,
+      "n_analyzable": 2,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_ex_vs_rest_tx-preTx",
+        "time_ex_vs_rest_tx-postTx"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.0.gender",
+      "sexes": [
+        "female",
+        "male"
+      ],
+      "split_plan": {
+        "split": true,
+        "sexes": [
+          "female",
+          "male"
+        ],
+        "n_unknown": 0,
+        "analyzable_per_sex": {
+          "female": [],
+          "male": [
+            "time_ex_vs_rest__sex-male"
+          ]
+        },
+        "note": "the pooled analysis follows the paper; per-sex analyses are added as exploratory when the paper pooled"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_ex_vs_rest_tx-postTx",
+      "kind": "simple",
+      "factor": "time",
+      "test": "ex",
+      "reference": "rest",
+      "within": {
+        "tx": "postTx"
+      },
+      "cells": [
+        {
+          "cell": {
+            "tx": "postTx",
+            "time": "ex"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "tx": "postTx",
+            "time": "rest"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_ex_vs_rest_tx-preTx",
+      "kind": "simple",
+      "factor": "time",
+      "test": "ex",
+      "reference": "rest",
+      "within": {
+        "tx": "preTx"
+      },
+      "cells": [
+        {
+          "cell": {
+            "tx": "preTx",
+            "time": "ex"
+          },
+          "n": 5
+        },
+        {
+          "cell": {
+            "tx": "preTx",
+            "time": "rest"
+          },
+          "n": 5
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

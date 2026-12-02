@@ -1,0 +1,57 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID23555298",
+ "request": "Analyze GSE47881 (microarray, screen route limma_array) for PMID 23555298: how exercise affects gene expression as the paper intends.",
+ "decision_maker": "claude-sonnet-5-5 session", "platform": "claude-code", "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [{
+  "case_id": "GSE47881", "accession": "GSE47881",
+  "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC3605101.paper.md"],
+    "metadata": "GSE47881/GSE47881_metadata.csv",
+    "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID23555298/prep/GSE47881_mas5_matrix.csv",
+    "raw_tar": false,
+    "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID23555298/prep/build_matrix.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE47881"],
+     "primary_estimand": "Paired within-subject change in vastus lateralis gene expression, post (72 h after 20-wk supervised resistance exercise training) vs pre-training (DRET cohort, Affymetrix U133+2)",
+     "planned_contrasts": ["post-training vs pre-training, paired by subject, 38 of 44 subjects with lean-mass gain (S2.p1, S4.5.p4; paper: ~700 regulated genes)"],
+     "paper_threshold": {"metric": "FDR", "cutoff": null, "source_locator": "S4.5.p4", "note": "SAM q-value; the paired-analysis FDR cutoff is not stated (5% only for the lean-mass quantitative SAM, S2.1.p1)"},
+     "paper_method": "SAM paired analysis on MAS5-normalized, PA-filtered arrays (S4.5.p1, S4.5.p2, S4.5.p4)",
+     "inclusion": "45 of 51 subjects passed QC, 89 chips; 6 subjects without lean-mass gain removed for the differential analysis (S4.5.p4)",
+     "paper_results": "~700 regulated genes (Dataset S1, S2.p1); ATRA activated Z=4.5, AhR inhibited"},
+     "reasoning": "S2.p1 and S4.5.p4 define a pre vs post RET paired SAM analysis in 38 responders. GSE47881 text is not named in the paper, but is the DRET data (see ownership).", "confidence": "medium", "locator": "S2.p1"},
+   "ownership": {"final": {"owned": true, "checks": ["GEO treatment_protocol and extract_protocol text match S4.2.p1 and S4.4.p1 (20-wk RET, 72 h post, TRIzol, vastus lateralis)", "89 chips = 44 pairs + 1 baseline (S4.1, S4.5.p1: N=89 U133+2 chips)", "GPL570 = U133+2 (S4.4.p2); contact James Timmons; the accession itself is not printed in the paper text"]},
+     "reasoning": "Accession not cited in the extracted paper, but sample count, protocol text and platform match exactly.", "confidence": "high"},
+   "alignment": {"key_column": null, "aliases": {"subject": "characteristics_ch1.0.patientid", "time": "characteristics_ch1.2.time"},
+     "recode": {"time": {"pre-training": "pre", "post-training": "post"}},
+     "exclude_samples": {},
+     "reasoning": "Matrix columns are GSM IDs equal to the metadata index (exact). Subject and time are taken from GEO characteristics."},
+   "matrix": {"matrix_type": "log2 not applied; linear MAS5 signal intensities (microarray)", "recommended_method": "limma",
+     "reasoning": "Values rebuilt from the GEO sample VALUE tables (the series deposits only CEL files). data_processing: MAS5 with global scaling; range 0.04-121767, linear scale. Paper input is MAS5 (S4.5.p1). log2 then limma."},
+   "design": {"factors": ["time"], "references": {"time": "pre"}, "subject": "subject", "organism": "Human", "planned": ["time_post_vs_pre"],
+     "final": {"analysis_type": "paired", "design_column": "time", "control": "pre", "treatment": "post",
+       "contrasts": [{"name": "time_post_vs_pre", "control": "pre", "treatment": "post", "role": "primary"}]},
+     "reasoning": "Paired pre/post design per S4.5.p4. 44 complete pairs + 1 unpaired baseline. Paper's removal of 6 non-gainers cannot be reproduced: lean-mass data are not in GEO (S2.p3-type phenotype not deposited). Declared deviation."},
+   "covariance": {"final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking term (paired biopsies)"}]},
+     "confounding_candidates": ["subject"], "reasoning": "Same subjects biopsied pre and post; paired analysis in the paper."},
+   "method": {"final": {"method": "limma", "formula": "~ subject + time", "paper_route": {"method": "paired SAM on responders", "status": "blocked", "reason": "SAM not available as an executor; responder selection needs undeposited lean-mass change"}, "deviations": ["limma paired model instead of SAM", "all 44 pairs, not 38 responders"]},
+     "transform": "log2(x+1)", "reasoning": "Linear MAS5 intensities -> log2(x+1) then limma with subject blocking."},
+   "threshold": {"final": {"paper_threshold": {"metric": "FDR", "cutoff": null, "effect_metric": null, "effect_cutoff": null}, "threshold_source": "workflow_default",
+       "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}, "audit_threshold": {"metric": "padj", "cutoff": 0.01, "effect_cutoff": null}},
+     "reasoning": "Paper gives no explicit cutoff for the paired SAM list; workflow default BH padj<0.05 applied, padj<0.01 audit."},
+   "study": {"final": {"route": "declared_deviation", "caveats": ["paper used 38 responders; we use all 44 pairs", "SAM vs limma", "paper list is probe-sets/genes counted after IPA mapping; our count is probe-sets"]},
+     "paper_counts": {"time_post_vs_pre": 700}, "paper_genes": {"time_post_vs_pre": []},
+     "reasoning": "Paper reports ~700 regulated genes (S2.p1)."}
+  },
+  "discrepancies": [
+   {"item": "sample set", "paper": "38 of 44 subjects with training effect", "data": "44 complete pairs; lean-mass not deposited", "disposition": "declared_deviation"},
+   {"item": "accession", "paper": "not cited in text", "data": "GSE47881 matches DRET design", "disposition": "executable_without_change"},
+   {"item": "matrix files", "paper": "CEL files MAS5", "data": "GEO sample tables carry MAS5 values; no series matrix", "disposition": "executable_without_change"}
+  ],
+  "executions": [
+   {"name": "time_post_vs_pre", "tool": "tools.limma_tools:run_limma_analysis",
+    "args": {"design_column": "time", "control_group": "pre", "treatment_group": "post", "covariate_columns": "subject"},
+    "role": "primary", "reasoning": "paired limma, log2(x+1) of MAS5"}
+  ],
+  "enrichment": []
+ }]
+}

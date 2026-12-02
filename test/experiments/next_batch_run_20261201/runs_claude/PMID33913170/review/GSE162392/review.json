@@ -1,0 +1,27 @@
+{
+ "case": "GSE162392",
+ "reviewer": "case-reviewer (Claude Sonnet 5.5), abstract + GEO description only",
+ "blind": {
+  "B1": "Yes for an exercise question, but not a gene-expression DE one: RRBS (Bisulfite-Seq) of human vastus lateralis, Exercise 24 samples (8 subjects x Pre/30m/24h) and Sedentary 9 (3 subjects x 3 time points). Exercise factor sits in characteristics_ch1.1.conditions and the biopsy time in characteristics_ch1.2.time point (packet A). No full text; paper endpoint per abstract is rDNA CpG methylation.",
+  "B2": "Not in the files I had. By design: post-exercise (30 min, 24 h) vs pre in exercise subjects, with sedentary controls; 11 samples per time point (8 exercise + 3 sedentary).",
+  "B3": "Yes. 11 subjects each sampled three times (Pre, 30m, 24h). Sample titles pre{k}/t30m{k}/t24h{k} carry the subject number k, appearing once per time point. Packet A's candidate-key table is empty because the number is embedded in the title, not a separate column.",
+  "B4": "The paper does not say (no full text).",
+  "B5": "Not available without full text; abstract gives no rule or counts."
+ },
+ "checks": [
+  {"id": "run_or_refuse", "verdict": "agree", "severity": "minor", "evidence": "Series is methylation only; a gene-level DE answer is not what the paper reports. A rDNA-contig methylation contrast would be a different estimand.", "fix": ""},
+  {"id": "grouping", "verdict": "na", "severity": "none", "evidence": "No contrast executed. Metadata levels (Exercise 24 / Sedentary 9; Pre/30m/24h 11 each) are consistent with the HANDBACK.", "fix": ""},
+  {"id": "direction", "verdict": "na", "severity": "none", "evidence": "No contrast executed.", "fix": ""},
+  {"id": "pairing", "verdict": "na", "severity": "minor", "evidence": "Not executed, but the HANDBACK notes repeated measures. The subject key is the number in the title (pre1/t30m1/t24h1 ... 11), which pairs every sample once per time point.", "fix": "Record this key as the unit for any future contrast; block on subject."},
+  {"id": "model_fit", "verdict": "na", "severity": "none", "evidence": "No model fitted; paper silent.", "fix": ""},
+  {"id": "confounding", "verdict": "na", "severity": "none", "evidence": "Not assessed. Sedentary has only 3 subjects; which subjects is read from conditions column.", "fix": ""},
+  {"id": "matrix_method", "verdict": "agree", "severity": "none", "evidence": "Per-CpG Bismark cov files, no beta matrix deposited; limma_methylation route needs a stated filter and CpG-to-gene rule.", "fix": ""},
+  {"id": "threshold", "verdict": "na", "severity": "none", "evidence": "Paper threshold unknown without full text; recorded as unknown.", "fix": ""},
+  {"id": "paper_match", "verdict": "na", "severity": "none", "evidence": "No numbers compared; HANDBACK claims none.", "fix": ""},
+  {"id": "stop_reason", "verdict": "disagree", "severity": "major", "evidence": "Stated reason 'estimand not identifiable ... no expression data and no gene annotation' is partly about absence, and the wrong question is used: the exercise question here is methylation, and the case already built an rDNA-contig (U13369.1) CpG methylation matrix (3176 features x 33 samples, exact alignment). The paired design key exists (title number, 11 subjects x 3 times) but the HANDBACK says the design 'was not tested'. Stopping is defensible because the paper's test and regions are unknown, but the reason as written is inaccurate.",
+   "fix": "Restate the stop reason as: series is methylation (RRBS), the paper's endpoint is rDNA region methylation, test/regions unknown without full text; subject key = title number (not tested). Optionally add a labelled sensitivity run on the prep rDNA matrix: post vs pre in Exercise subjects with subject blocking, Sedentary subjects as control, using limma_methylation on logit/M values with a stated coverage filter, flagged as not the paper's rule."}
+ ],
+ "overall": "fix",
+ "human_items": ["Whether a methylation-only exercise series with a single-contig (rDNA) endpoint counts as in scope for the DE workflow."],
+ "summary": "该系列是 RRBS 甲基化数据，论文终点为 rDNA 甲基化而非基因表达，拒绝运行本身合理。但停止理由写成“无表达数据/无注释”不准确，且设计实际是 11 名受试者 × 3 个时间点的重复测量，受试者编号可从样本标题（pre1/t30m1/t24h1）读出，却未被记录。建议更正停止理由并记录该配对键，可选做带标注的 rDNA 敏感性分析。"
+}

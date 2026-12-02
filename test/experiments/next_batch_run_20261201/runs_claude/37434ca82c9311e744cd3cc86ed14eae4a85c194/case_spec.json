@@ -1,0 +1,244 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/37434ca82c9311e744cd3cc86ed14eae4a85c194",
+  "request": "Analyze GSE20319 and GSE20536 (microarray, screen route limma_array) for PMC2940764 (Differences in Muscle and Adipose Tissue Gene Expression and Cardio-Metabolic Risk Factors in the Members of Physical Activity Discordant Twin Pairs): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) session",
+  "platform": "claude-code",
+  "data_root": "data",
+  "cases": [
+    {
+      "case_id": "GSE20319",
+      "accession": "GSE20319",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC2940764.paper.md"],
+        "metadata": "GSE20319/GSE20319_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/37434ca82c9311e744cd3cc86ed14eae4a85c194/GSE20319_soft_value_matrix.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/37434ca82c9311e744cd3cc86ed14eae4a85c194/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE20319", "GSE20536"],
+            "assay": "Illumina HumanWG-6 v3.0 BeadChip (GPL6884), one array per tissue; twin and co-twin always on the same chip (S4.5.p1)",
+            "primary_estimand": "Within-pair difference in vastus lateralis gene expression between the long-term physically active and inactive co-twin of same-sex twin pairs (associational, co-twin control; not an intervention effect) (S1.p3, S2.p3)",
+            "sample_inclusion": "10 twin pairs (3 MZ, 7 DZ; 4 female pairs) gave muscle biopsies; all 10 pairs analysed for muscle (S4.1.p1)",
+            "factors": {"activity": ["inactive (reference)", "active"], "pair": "10 twin pairs (blocking unit)"},
+            "planned_contrasts": ["active vs inactive co-twin, within pair, muscle (S2.p3; paper: 45 sequences at P<0.001, 25 up / 20 down; 572 at P<0.01; 2829 at P<0.05)"],
+            "repeated_measure_unit": "twin pair",
+            "normalization": "BeadStudio raw signal, quantile-normalized with affy, no log transform (S4.5.p1)",
+            "paper_method": "per-pair fold change active/inactive on linear quantile-normalized values; one-sample t-test of FC vs 1 (SPSS/Excel) (S4.5.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": null, "effect_cutoff": null, "source_locator": "S2.p3, S4.5.p1 (lists at P<0.05, 0.01, 0.001; P<0.001 is the reported Table S2 list)"},
+            "paper_results": "45 sequences P<0.001 (25 up, 20 down) in active; GSEA on C2 canonical pathways: oxidative phosphorylation, BCAA degradation, fatty acid metabolism up in active (Table 2)"
+          },
+          "reasoning": "Co-twin control study; muscle expression compared within twin pairs (active vs inactive). S4.5.p1 names GSE20319 for muscle and GSE20536 for adipose. Raw p-value lists, no FDR on gene level.",
+          "confidence": "high",
+          "locator": "S4.5.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S4.5.p1 names GSE20319 as the skeletal muscle data", "20 samples = 10 pairs x 2, matches S4.1.p1", "GPL6884 = Illumina HumanWG-6 v3.0 as in paper", "matrix built from the GSM VALUE columns of GSE20319_family.soft.gz (quantile-normalized per data_processing)"]},
+          "reasoning": "Accession, tissue (vastus lateralis), platform and sample count all match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "grp": ["characteristics_ch1.0.discordance for physical activity", "^(non-active|active)$"],
+            "subject": ["title", "^(pair\\d+)_d[01]_"]
+          },
+          "recode": {"grp": {"non-active": "INACT", "active": "ACT"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids (SOFT sample tables) = metadata index. Activity from the GEO characteristic; twin pair from title prefix pairN (d0 = non-active, d1 = active in every pair).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log-scale array intensity after log2 transform of linear quantile-normalized Illumina signal",
+          "recommended_method": "limma",
+          "reasoning": "Values 31-33456, identical per-sample distributions (quantile-normalized), no zeros; data_processing: quantile normalisation with affy; paper S4.5.p1: quantile-normalized, no log transform. Linear microarray intensity -> log2 then limma.",
+          "confidence": "high",
+          "candidates": [{"value": "GSE20319_non-normalized.txt.gz", "reason_rejected": "raw BeadStudio signal with 'Sample N' column names that cannot be mapped to GSM ids without position; paper analysed the quantile-normalized data"}]
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "INACT"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["grp_ACT_vs_INACT"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "paired two-group",
+            "design_column": "grp",
+            "control": "INACT",
+            "treatment": "ACT",
+            "estimand_type": "associational",
+            "contrasts": [{"name": "grp_ACT_vs_INACT", "control": "INACT", "treatment": "ACT", "role": "primary"}]
+          },
+          "reasoning": "Paper's single contrast: active vs inactive co-twin within pairs (S2.p3). Cross-sectional discordance in long-term leisure-time activity, so associational, not an exercise-intervention effect.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking term (twin pair) as fixed effect, mirrors the paper's within-pair ratio"}]},
+          "confounding_candidates": null,
+          "reasoning": "Paper normalizes within pair (S2.p3, S4.5.p1). Twin and co-twin on the same chip, so pair also absorbs chip. Sex/zygosity are constant within pair and absorbed by the pair term.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, paired: ~ subject + grp) on log2(x+1) quantile-normalized intensities",
+            "formula": "~ subject + grp",
+            "paper_route": {"method": "one-sample t-test of linear per-pair FC vs 1 (SPSS)", "status": "blocked", "reason": "no executor for an ordinary one-sample t-test on linear ratios; limma paired model on log2 values is the validated equivalent of a paired test on log ratios"},
+            "deviations": ["log2 scale instead of linear ratio", "moderated (empirical Bayes) t instead of ordinary t"]
+          },
+          "transform": "log2(x+1)",
+          "reasoning": "Paired limma on log2 intensities estimates the same within-pair difference; moderation changes p-values somewhat, so counts at a raw-p cutoff will differ.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": null, "effect_cutoff": null},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "deviation_note": "Paper reports lists at P<0.001 (main, Table S2), 0.01, 0.05; audit uses P<0.05. No FDR in the paper's gene lists."
+          },
+          "reasoning": "S2.p3 / S4.5.p1: raw P<0.001 list; no fold-change cutoff.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["associational co-twin comparison, not an exercise intervention", "paper used ordinary one-sample t on linear ratios; we use paired limma on log2", "paper's GSEA (C2 canonical pathways on probe ratios) not reproduced: matrix keys are Illumina probe IDs"]},
+          "paper_counts": {"grp_ACT_vs_INACT": 45},
+          "paper_genes": {},
+          "reasoning": "Paper Table S2 gene names are not in the article text; counts compared only.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "statistical test", "paper": "one-sample t-test on linear active/inactive ratio", "data": "paired limma on log2 values", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {"name": "grp_ACT_vs_INACT", "tool": "tools.limma_tools:run_limma_analysis",
+         "args": {"design_column": "grp", "control_group": "INACT", "treatment_group": "ACT", "covariate_columns": "subject"},
+         "role": "primary", "reasoning": "paired active vs inactive co-twin, muscle"}
+      ],
+      "enrichment": []
+    },
+    {
+      "case_id": "GSE20536",
+      "accession": "GSE20536",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC2940764.paper.md"],
+        "metadata": "GSE20536/GSE20536_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/37434ca82c9311e744cd3cc86ed14eae4a85c194/GSE20536_soft_value_matrix.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/37434ca82c9311e744cd3cc86ed14eae4a85c194/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE20319", "GSE20536"],
+            "assay": "Illumina HumanWG-6 v3.0 BeadChip (GPL6884); twin and co-twin on the same chip (S4.5.p1)",
+            "primary_estimand": "Within-pair difference in subcutaneous abdominal adipose gene expression between active and inactive co-twins (associational) (S2.p7)",
+            "sample_inclusion": "6 complete pairs for fat (2 MZ, 4 DZ) (S4.1.p1)",
+            "factors": {"activity": ["inactive (reference)", "active"], "pair": "6 twin pairs (blocking unit)"},
+            "planned_contrasts": ["active vs inactive co-twin, within pair, adipose (S2.p7; paper: 47 sequences at P<0.001, 16 up / 31 down; 401 at P<0.01; 2037 at P<0.05)"],
+            "repeated_measure_unit": "twin pair",
+            "normalization": "quantile-normalized (affy), no log transform (S4.5.p1)",
+            "paper_method": "one-sample t-test of per-pair FC vs 1 (S4.5.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": null, "effect_cutoff": null, "source_locator": "S2.p7, S4.5.p1"},
+            "paper_results": "47 sequences P<0.001 (16 up, 31 down); GSEA: BCAA degradation, PUFA metabolism, inflammatory sets up in active (Table 3)"
+          },
+          "reasoning": "Same co-twin design as muscle; S4.5.p1 names GSE20536 for adipose.",
+          "confidence": "high",
+          "locator": "S4.5.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S4.5.p1 names GSE20536 as adipose data", "12 samples = 6 pairs as in S4.1.p1 (2 MZ, 4 DZ pairs per metadata zygosity)", "GPL6884", "matrix from GSM VALUE columns in GSE20536_family.soft.gz"]},
+          "reasoning": "Accession, tissue, sample count and zygosity split match.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "grp": ["characteristics_ch1.0.discordance for physical activity", "^(non-active|active)$"],
+            "subject": ["description", "^Pair: ([A-Za-z0-9]+),"]
+          },
+          "recode": {"grp": {"non-active": "INACT", "active": "ACT"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids = metadata index. Pair from the description field 'Pair: X, Y' (first member id).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log-scale array intensity after log2 transform of linear quantile-normalized Illumina signal",
+          "recommended_method": "limma",
+          "reasoning": "Values 33-33854, quantile-normalized per data_processing and S4.5.p1; linear -> log2 then limma.",
+          "confidence": "high",
+          "candidates": [{"value": "GSE20536_non-normalized.txt.gz", "reason_rejected": "raw un-normalized BeadStudio signal; paper analysed quantile-normalized data"}]
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "INACT"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["grp_ACT_vs_INACT"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "paired two-group",
+            "design_column": "grp",
+            "control": "INACT",
+            "treatment": "ACT",
+            "estimand_type": "associational",
+            "contrasts": [{"name": "grp_ACT_vs_INACT", "control": "INACT", "treatment": "ACT", "role": "primary"}]
+          },
+          "reasoning": "Paper's adipose contrast active vs inactive co-twin within pairs (S2.p7); associational.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking term (twin pair) as fixed effect"}]},
+          "confounding_candidates": null,
+          "reasoning": "Within-pair normalization in the paper; pair also absorbs chip, sex, zygosity and age (all constant within pair).",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, paired: ~ subject + grp) on log2(x+1) quantile-normalized intensities",
+            "formula": "~ subject + grp",
+            "paper_route": {"method": "one-sample t-test of linear per-pair FC vs 1 (SPSS)", "status": "blocked", "reason": "no executor for an ordinary one-sample t-test on linear ratios; paired limma on log2 is the validated equivalent"},
+            "deviations": ["log2 scale instead of linear ratio", "moderated t instead of ordinary t"]
+          },
+          "transform": "log2(x+1)",
+          "reasoning": "As for muscle.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": null, "effect_cutoff": null},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+            "deviation_note": "Paper lists at P<0.001 (Table S4), 0.01, 0.05; audit P<0.05."
+          },
+          "reasoning": "S2.p7 / S4.5.p1.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["associational co-twin comparison, not an exercise intervention", "only 6 pairs; paper notes low power for adipose (S3.1.p1)", "paired limma on log2 instead of one-sample t on linear ratio", "GSEA not reproduced (probe IDs)"]},
+          "paper_counts": {"grp_ACT_vs_INACT": 47},
+          "paper_genes": {},
+          "reasoning": "Table S4 genes not in article text.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "statistical test", "paper": "one-sample t-test on linear active/inactive ratio", "data": "paired limma on log2 values", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {"name": "grp_ACT_vs_INACT", "tool": "tools.limma_tools:run_limma_analysis",
+         "args": {"design_column": "grp", "control_group": "INACT", "treatment_group": "ACT", "covariate_columns": "subject"},
+         "role": "primary", "reasoning": "paired active vs inactive co-twin, adipose"}
+      ],
+      "enrichment": []
+    }
+  ]
+}
+

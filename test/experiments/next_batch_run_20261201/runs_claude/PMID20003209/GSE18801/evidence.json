@@ -1,0 +1,884 @@
+{
+  "schema_version": "1.0",
+  "run_id": "PMID20003209",
+  "subject_id": "GSE18801",
+  "created_at": "2026-12-01T14:11:29",
+  "finished_at": "2026-12-01T14:11:41",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC2799380.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\multi_a\\papers\\PMC2799380.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T14:11:29",
+      "sha256": null,
+      "attributes": {
+        "sha256": "a3454b03f00b732ed6f55e9f8d82168f734c598fbc5544da6480392f55cf0fd9",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE18801_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE18801\\GSE18801_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:11:29",
+      "sha256": null,
+      "attributes": {
+        "sha256": "28ab9d671638c38e6996ca96e5ee2dd63a5ed543ad9a22a440c39e9720b299f7",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "user",
+      "label": "prep script prep_soft_matrix.py",
+      "uri": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\prep_soft_matrix.py",
+      "locator": null,
+      "captured_at": "2026-12-01T14:11:29",
+      "sha256": null,
+      "attributes": {
+        "sha256": "691973b68798b338b629542b9f03725984014cfa2074d40ea094a86432522744",
+        "kind": "user"
+      }
+    },
+    {
+      "source_id": "SRC-0004",
+      "origin": "artifact",
+      "label": "GSE18801_soft_values.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801_soft_values.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:11:29",
+      "sha256": null,
+      "attributes": {
+        "sha256": "3ab62d5db84303fb4173b10d9fbfd77f68b959f712edea46c427b47cccd48f5b",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE18801"
+        ],
+        "assay": "Affymetrix Mouse Genome 430 2.0 microarray (GPL1261), left ventricle",
+        "organism": "Mouse (8-week-old male C57BL/6)",
+        "factors": {
+          "grp": [
+            "sedentary control (n=3)",
+            "ISO 40 mg/kg/d 10 d osmotic pump (n=3)",
+            "swim 90 min twice daily for 8 wk (n=3)"
+          ]
+        },
+        "sample_inclusion": "all 9 arrays, one per mouse heart (S2.2.p1, S5.3.p1)",
+        "primary_estimand": "Effect of 8 weeks of swim exercise training on left-ventricular gene expression versus sedentary controls (physiological hypertrophy); ISO vs sedentary is the paper's pathological-hypertrophy comparison",
+        "planned_contrasts": [
+          "Swim vs sedentary control (S2.2.p1; paper: 2,670 probe sets / 2,534 genes, 936 up / 1,598 down)",
+          "ISO vs sedentary control (S2.2.p1; paper: 940 probe sets / 865 genes, 634 up / 231 down)"
+        ],
+        "repeated_measure_unit": "none; independent animals",
+        "normalization": "RMA (GeneSifter), S5.3.p1",
+        "paper_method": "Student's t test per probe set on RMA signal with Benjamini-Hochberg correction (GeneSifter), plus a 9-pairwise-replicate consistency filter (each control-vs-treated replicate pair FC >= 1.5 and >= 50% greater than any replicate-vs-replicate FC)",
+        "paper_threshold": {
+          "metric": "FDR",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.5849625,
+          "inclusive": true,
+          "extra_filter": "all 9 pairwise replicate comparisons FC >= 1.5 and >= 1.5x the largest within-group replicate FC",
+          "source_locator": "S5.3.p1; S2.2.p1"
+        },
+        "paper_results": "Swim: 2,670 probe sets (2,534 genes; 936 up, 1,598 down). ISO: 940 probe sets (865 genes; 634 up, 231 down). Table 1 and Table 4 list fold changes for named genes."
+      },
+      "reason": "S2.2.p1 and S5.3.p1 define three groups of 3 mice, each treatment compared with the same sedentary controls, RMA then t test + BH, FC >= 1.5 and adjusted p <= 0.05 with a replicate-consistency filter. Swim exercise (S5.1.p2) is the exercise arm; ISO (S5.1.p1) is the pathological comparator.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:29"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "matrix_file": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801_soft_values.csv",
+        "owned": true,
+        "checks": [
+          "S5.3.p1 names GSE18801 as this study's 9 arrays",
+          "GEO: 9 samples, GPL1261, male C57BL/6 left ventricle, protocols match S5.1",
+          "data_processing text matches S5.3.p1 verbatim"
+        ],
+        "accession": "GSE18801",
+        "metadata_file": "E:\\agent\\mwangLab_pdf\\data\\GSE18801\\GSE18801_metadata.csv"
+      },
+      "reason": "Paper deposits exactly these 9 arrays; GEO treatment/growth protocols copy the paper methods.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0004",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:29"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact:metadata_index",
+        "n_aligned": 9,
+        "n_metadata": 9,
+        "coverage": 1.0,
+        "unmatched_matrix_columns": [],
+        "unmatched_metadata_samples": [],
+        "excluded_samples": {},
+        "derived_columns": {
+          "source": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\aligned_metadata.csv",
+          "columns": {
+            "grp": {
+              "source": "title",
+              "regex": "^Heart_(control|ISO|swim)_rep\\d$",
+              "recode": {
+                "control": "SED",
+                "ISO": "ISO",
+                "swim": "SWIM"
+              }
+            }
+          },
+          "output": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\design_metadata.csv",
+          "sha256": "46f7e3bd4e93cc777111fe4954e2fe7e0933649c9b72530475b80f5bb8425c14",
+          "levels": {
+            "grp": {
+              "SED": 3,
+              "ISO": 3,
+              "SWIM": 3
+            }
+          }
+        }
+      },
+      "reason": "Matrix columns are GSM ids taken from the SOFT sample tables, equal to the metadata index. Group from title, which agrees with characteristics protocol. CEL file names inside the RAW tar (WT_A/B/E for controls, CTR_726/728/730 for ISO, SND_1-3 for swim) are lab IDs; the GEO characteristics are taken as authoritative.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0004",
+        "SRC-0002",
+        "ART-0003",
+        "ART-0004",
+        "ART-0005"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:29"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "matrix_type": "RMA log2",
+        "recommended_method": "limma",
+        "profile": {
+          "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\aligned_matrix.csv",
+          "sha256": "3ab62d5db84303fb4173b10d9fbfd77f68b959f712edea46c427b47cccd48f5b",
+          "n_features": 45101,
+          "n_samples": 9,
+          "annotation_columns_dropped": [],
+          "duplicated_feature_ids": 0,
+          "missing_values": 0,
+          "negative_values": 165252,
+          "negative_fraction": 0.407116,
+          "min": -3.418398,
+          "max": 4.3771505,
+          "median": 0.0,
+          "integer_fraction": 0.1854,
+          "candidates": [
+            "signed_log_scale (log ratios, M-values, or centered data)"
+          ],
+          "count_evidence": {
+            "n_complete_features": 45101,
+            "non_integer_fraction": 0.8146,
+            "column_sum_min": -375.4250255770011,
+            "column_sum_median": 257.88040625200193,
+            "column_sum_max": 612.3565221810054,
+            "column_sum_cv": 1.690331,
+            "column_sums_equal": false,
+            "column_sums_near_1e6": false,
+            "dispersion": {
+              "window": [
+                0.5,
+                10.0
+              ],
+              "n_genes": 0,
+              "median_var_to_mean": null,
+              "pattern": "not_measured"
+            },
+            "verdict": "normalized_likely",
+            "reasons": [
+              "negative values: counts cannot be negative"
+            ]
+          }
+        }
+      },
+      "reason": "No processed series file on GEO besides the SOFT per-sample tables; #VALUE = 'RMA normalized signal, median centered (median=0)'. Every probe's median across the 9 arrays is exactly 0, so values are log2 RMA signal minus the per-probe median. Per-probe centering is a row shift: between-group log2 differences and within-group variances are unchanged, so limma contrasts are identical to those on uncentered RMA. Absolute intensity is lost (no intensity filter possible). Paper input is RMA (S5.3.p1), the same scale.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:29"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "multi-group, one control",
+        "design_column": "grp",
+        "contrasts": [
+          {
+            "name": "grp_SWIM_vs_SED",
+            "control": "SED",
+            "treatment": "SWIM",
+            "role": "primary"
+          },
+          {
+            "name": "grp_ISO_vs_SED",
+            "control": "SED",
+            "treatment": "ISO",
+            "role": "secondary"
+          }
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\suitability\\suitability.md",
+          "n_comparisons": 3,
+          "n_analyzable": 3
+        }
+      },
+      "reason": "Three groups sharing one sedentary control (S2.2.p1): one model on all 9 arrays with two planned contrasts. Swim vs sedentary is the exercise estimand (interventional, randomized lab animals); ISO vs sedentary is the paper's pathological comparison. Swim vs ISO is not a paper contrast.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0004",
+        "ART-0006"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:34"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "not_required",
+        "blocking_terms": [],
+        "covariates": [],
+        "design_check": {
+          "formula_equivalent": "~ C(grp)",
+          "n_samples": 9,
+          "n_columns": 3,
+          "columns": [
+            "Intercept",
+            "grp_SED",
+            "grp_SWIM"
+          ],
+          "rank": 3,
+          "full_rank": true,
+          "residual_df": 6,
+          "levels": {
+            "grp": {
+              "SED": 3,
+              "ISO": 3,
+              "SWIM": 3
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "ISO"
+              ],
+              "n": 3
+            },
+            {
+              "cell": [
+                "SED"
+              ],
+              "n": 3
+            },
+            {
+              "cell": [
+                "SWIM"
+              ],
+              "n": 3
+            }
+          ],
+          "min_cell_size": 3,
+          "missing_values": {}
+        },
+        "confounding": [
+          {
+            "column": "title",
+            "n_levels": 9,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "geo_accession",
+            "n_levels": 9,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "status",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "submission_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "last_update_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "type",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "channel_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "source_name_ch1",
+            "n_levels": 2,
+            "status": "crossed",
+            "crosstab": {
+              "ISO": {
+                "Heart": 3,
+                "Heart, left ventricle": 0
+              },
+              "SED": {
+                "Heart": 2,
+                "Heart, left ventricle": 1
+              },
+              "SWIM": {
+                "Heart": 3,
+                "Heart, left ventricle": 0
+              }
+            }
+          },
+          {
+            "column": "organism_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "taxid_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.0.sample source",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.1.tissue",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.2.protocol",
+            "n_levels": 3,
+            "status": "complete_confounding",
+            "crosstab": {
+              "ISO": {
+                "control": 0,
+                "exercise-induced cardiac hypertrophy": 0,
+                "isoproterenol-induced cardiomyopathy": 3
+              },
+              "SED": {
+                "control": 3,
+                "exercise-induced cardiac hypertrophy": 0,
+                "isoproterenol-induced cardiomyopathy": 0
+              },
+              "SWIM": {
+                "control": 0,
+                "exercise-induced cardiac hypertrophy": 3,
+                "isoproterenol-induced cardiomyopathy": 0
+              }
+            }
+          },
+          {
+            "column": "biomaterial_provider_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "treatment_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "growth_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "molecule_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "extract_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "label_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "label_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "hyb_protocol",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "scan_protocol",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "description",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_processing",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "platform_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_name",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_email",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_institute",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_address",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_city",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_state",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_zip/postal_code",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_country",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "supplementary_file",
+            "n_levels": 9,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "relation",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "series_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_row_count",
+            "n_levels": 1,
+            "status": "constant"
+          }
+        ]
+      },
+      "reason": "Independent animals, one array each; no batch, scan date or sex variation recorded (all male). Note: ISO (10 d) and swim (8 wk) arms differ in duration and age at sacrifice, and the controls' timing is not stated; this cannot be modelled and is recorded as a caveat.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0004",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:34"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "matrix_type": "RMA log2",
+        "method": "limma (moderated t, one model ~ 0 + grp, BH)",
+        "formula": "~ 0 + grp",
+        "paper_route": {
+          "method": "Student's t test + BH in GeneSifter with 9-pairwise replicate consistency filter",
+          "status": "blocked",
+          "reason": "GeneSifter's per-pair t test and its proprietary replicate-consistency filter are not available as an executor; limma on the same RMA log2 values is the validated alternative"
+        },
+        "deviations": [
+          "limma moderated t with pooled variance across 3 groups instead of per-pair Student's t",
+          "replicate-consistency filter not applied"
+        ]
+      },
+      "reason": "Log2 RMA microarray -> limma as-is (matrix policy).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:34"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": {
+          "metric": "FDR",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.5849625,
+          "inclusive": true
+        },
+        "threshold_source": "paper_on_deviation_route",
+        "applied_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.5849625,
+          "inclusive": true
+        },
+        "audit_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_cutoff": null,
+          "inclusive": true
+        },
+        "deviation_note": "Paper's extra replicate-consistency filter is not applied; counts are therefore expected to be at or above a filter-free equivalent but the moderated test differs from Student's t."
+      },
+      "reason": "S5.3.p1: FC >= 1.5 and adjusted p <= 0.05 (inclusive); log2(1.5)=0.5849625.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:34"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "run_joint_limma",
+        "subset": "joint",
+        "role": "primary",
+        "tool": "tools.joint_contrasts:run_joint_limma",
+        "n_samples": 9,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\aligned_matrix.csv",
+        "formula": "~ 0 + C(cell)",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\results\\joint\\DEG_results_grp_SWIM_vs_SED.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\results\\joint\\DEG_results_grp_ISO_vs_SED.csv"
+        ],
+        "counts": {
+          "joint/grp_SWIM_vs_SED": {
+            "applied": {
+              "rule": "padj <= 0.05 and |log2FoldChange| >= 0.584963",
+              "n_tested": 45101,
+              "n_significant": 7567,
+              "n_up": 3101,
+              "n_down": 4466,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj <= 0.05",
+              "n_tested": 45101,
+              "n_significant": 16188,
+              "n_up": 7521,
+              "n_down": 8667,
+              "deg_sanity": "ok"
+            }
+          },
+          "joint/grp_ISO_vs_SED": {
+            "applied": {
+              "rule": "padj <= 0.05 and |log2FoldChange| >= 0.584963",
+              "n_tested": 45101,
+              "n_significant": 2688,
+              "n_up": 1703,
+              "n_down": 985,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj <= 0.05",
+              "n_tested": 45101,
+              "n_significant": 4970,
+              "n_up": 2920,
+              "n_down": 2050,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "One limma model on all 9 arrays; swim vs sedentary (primary) and ISO vs sedentary (secondary).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:41"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "study",
+      "selected": {
+        "route": "declared_deviation",
+        "caveats": [
+          "n=3 per group",
+          "Swim (8 wk) and ISO (10 d) arms differ in duration/age; control timing not stated",
+          "Values are per-probe median-centred RMA; paper counts include a replicate-consistency filter not reproduced",
+          "CEL file names (WT/CTR/SND) do not obviously match GEO group labels; GEO characteristics used"
+        ],
+        "results": {
+          "joint/grp_SWIM_vs_SED": {
+            "n_deg": 7567,
+            "up": 3101,
+            "down": 4466,
+            "rule": "padj <= 0.05 and |log2FoldChange| >= 0.584963",
+            "audit_n": 16188
+          },
+          "joint/grp_ISO_vs_SED": {
+            "n_deg": 2688,
+            "up": 1703,
+            "down": 985,
+            "rule": "padj <= 0.05 and |log2FoldChange| >= 0.584963",
+            "audit_n": 4970
+          }
+        },
+        "paper_counts": {
+          "joint/grp_SWIM_vs_SED": 2670,
+          "joint/grp_ISO_vs_SED": 940
+        },
+        "comparison": {
+          "joint/grp_SWIM_vs_SED": {
+            "ours": 7567,
+            "paper": 2670
+          },
+          "joint/grp_ISO_vs_SED": {
+            "ours": 2688,
+            "paper": 940
+          }
+        },
+        "paper_gene_check": {}
+      },
+      "reason": "Paper counts are probe sets (S2.2.p1). Named-gene checks (Table 1, Table 4) are done by probe symbol in HANDBACK because features are probe IDs.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0003"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:11:41"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\paper_reconstruction.json",
+      "role": "paper_reconstruction",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "0851e9f3b4bd6160bb868b43a49a0460a5b049c6cb1cea35ef643d3d712ae054",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\paper_data_discrepancies.json",
+      "role": "paper_data_discrepancies",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "b9c34eb49dd5fb4d3dcdcab3479d611db8013ec09a303e9ee4353632adbdfef6",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\aligned_matrix.csv",
+      "role": "aligned_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "3ab62d5db84303fb4173b10d9fbfd77f68b959f712edea46c427b47cccd48f5b",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\design_metadata.csv",
+      "role": "design_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "46f7e3bd4e93cc777111fe4954e2fe7e0933649c9b72530475b80f5bb8425c14",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\aligned\\alignment_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "01463ecb2f1773bb251cbff441a8ff0f1c46623731e4f6925e31dbfc2c13bf15",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "bb85f21bd14d6335f0a8b1b28524a8cd1979b0c3979a0ef5daa0dd77e494c9f8",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\results\\joint\\DEG_results_grp_SWIM_vs_SED.csv",
+      "role": "deg_joint/grp_SWIM_vs_SED",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "160dcbeaceaae72584cb237664004528f1cdfc8c4a411d1854fc630bbc14cecc",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\results\\joint\\DEG_results_grp_ISO_vs_SED.csv",
+      "role": "deg_joint/grp_ISO_vs_SED",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "2121075fdbcea21bb83a2c5d8c8c0c54c9b949763039df5acac606e6bb4ae93f",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0009",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID20003209\\GSE18801\\reproduction_summary.json",
+      "role": "reproduction_summary",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "e54a80e19800d6d7b562b6f5a2147a07a456058a2ceef3782531a823dc9a5573",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

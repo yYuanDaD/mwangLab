@@ -1,0 +1,276 @@
+{
+  "case_id": "GSE161750",
+  "verdict": "partially_analyzable",
+  "failed": [],
+  "warnings": [
+    "sample_size"
+  ],
+  "factors": [
+    "time",
+    "resp"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log2 SST-RMA gene-level microarray (log-scale)",
+      "route": "limma",
+      "required": {
+        "data_type": "log2 SST-RMA gene-level microarray (log-scale)",
+        "key": "microarray",
+        "files": [
+          "normalized log-scale intensity matrix (series matrix)",
+          "platform annotation (probe -> gene)"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex",
+          "batch"
+        ],
+        "route": "limma"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time",
+        "resp"
+      ],
+      "levels": {
+        "time": {
+          "w0": 18,
+          "w10": 18
+        },
+        "resp": {
+          "RES": 22,
+          "LRE": 14
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [
+        "resp"
+      ],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "resp",
+          "decision": "between_subjects",
+          "reason": "constant within each subject: fit within-subject differences (paired_change) or a mixed model; not subject + factor in one fixed model"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 19,
+        "full_rank": true,
+        "residual_df": 17,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "partial",
+      "n_comparisons": 5,
+      "n_analyzable": 5,
+      "too_small": [],
+      "planned_analyzable": [],
+      "unknown_planned": [
+        "time_w10_vs_w0"
+      ]
+    },
+    "sex": {
+      "status": "pass",
+      "summary": "Sex inference completed on 36 samples.",
+      "metadata_sex_column": "",
+      "predicted": {
+        "male": 36
+      },
+      "mismatched": [],
+      "uncertain": [],
+      "table": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID37988600\\GSE161750\\suitability\\aligned_matrix_sex_check.tsv",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_w10_vs_w0_resp-LRE",
+      "kind": "simple",
+      "factor": "time",
+      "test": "w10",
+      "reference": "w0",
+      "within": {
+        "resp": "LRE"
+      },
+      "cells": [
+        {
+          "cell": {
+            "resp": "LRE",
+            "time": "w10"
+          },
+          "n": 7
+        },
+        {
+          "cell": {
+            "resp": "LRE",
+            "time": "w0"
+          },
+          "n": 7
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_w10_vs_w0_resp-RES",
+      "kind": "simple",
+      "factor": "time",
+      "test": "w10",
+      "reference": "w0",
+      "within": {
+        "resp": "RES"
+      },
+      "cells": [
+        {
+          "cell": {
+            "resp": "RES",
+            "time": "w10"
+          },
+          "n": 11
+        },
+        {
+          "cell": {
+            "resp": "RES",
+            "time": "w0"
+          },
+          "n": 11
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "resp_RES_vs_LRE_time-w0",
+      "kind": "simple",
+      "factor": "resp",
+      "test": "RES",
+      "reference": "LRE",
+      "within": {
+        "time": "w0"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "w0",
+            "resp": "RES"
+          },
+          "n": 11
+        },
+        {
+          "cell": {
+            "time": "w0",
+            "resp": "LRE"
+          },
+          "n": 7
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "resp_RES_vs_LRE_time-w10",
+      "kind": "simple",
+      "factor": "resp",
+      "test": "RES",
+      "reference": "LRE",
+      "within": {
+        "time": "w10"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "w10",
+            "resp": "RES"
+          },
+          "n": 11
+        },
+        {
+          "cell": {
+            "time": "w10",
+            "resp": "LRE"
+          },
+          "n": 7
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_resp_w10_RES_vs_w0_LRE",
+      "kind": "interaction",
+      "factor": "time:resp",
+      "test": "w10:RES",
+      "reference": "w0:LRE",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "w10",
+            "resp": "RES"
+          },
+          "n": 11
+        },
+        {
+          "cell": {
+            "time": "w0",
+            "resp": "RES"
+          },
+          "n": 11
+        },
+        {
+          "cell": {
+            "time": "w10",
+            "resp": "LRE"
+          },
+          "n": 7
+        },
+        {
+          "cell": {
+            "time": "w0",
+            "resp": "LRE"
+          },
+          "n": 7
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

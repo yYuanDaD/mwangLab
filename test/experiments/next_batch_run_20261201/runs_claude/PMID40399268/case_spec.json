@@ -1,0 +1,66 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID40399268",
+ "request": "Analyze GSE28422 for PMID 40399268 (Exercise-induced CLCF1 attenuates age-related muscle and bone decline in mice.): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "data",
+ "cases": [{
+  "case_id": "GSE28422", "accession": "GSE28422",
+  "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC12095553.paper.md"],
+   "metadata": "GSE28422/GSE28422_metadata.csv",
+   "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID40399268/prep/GSE28422_mas5_gene.csv",
+   "raw_tar": false,
+   "prep_scripts": ["E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID40399268/prep/build_matrix.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE28422"],
+     "primary_estimand": "Human vastus lateralis microarray (Raue et al.): within young and within old adults, exercise-related expression change before vs after exercise across the 12-week PRT timeline (groups yBase/y1st/yFinal, oBase/o1st/oFinal); used only to screen secreted-protein genes (HPA secretome, 2933 genes) for exercise-inducible myokines such as CLCF1.",
+     "planned_contrasts": ["young and old, pre vs post exercise comparisons among T1 (untrained pre), T2 (untrained 4h post), T3 (trained pre), T4 (trained 4h post); exact pairs per DEG group not stated (S2.1.p1, FIG1, S4.1.p1)"],
+     "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.5, "source_locator": "S4.1.p1"},
+     "paper_method": "GEOquery + limma v3.48.3, age groups, before vs after exercise; no DEG count stated"},
+    "reasoning": "S4.1.p1 gives limma, raw p<0.05 and |log2FC|>1.5; FIG1B group sizes (yBase 15 = T1 young, y1st 16 = T2, yFinal 16 = T4; old 12 each) match GEO. The DE result is a screening step; the paper reports no DEG counts and does not define the contrast pairs.",
+    "locator": "S4.1.p1", "confidence": "medium"},
+   "ownership": {"final": {"owned": true, "checks": ["DA.p1 and S4.1.p1 name GSE28422; 110 GSM, GPL570, vastus lateralis, young/old, matches S2.1.p1 description"]},
+    "reasoning": "Accession cited in paper; sample structure matches the text. Matrix rebuilt from per-sample MAS5 VALUE tables inside GSE28422_family.soft.gz (no series matrix cached; RAW.tar holds CEL files).", "confidence": "high"},
+   "alignment": {"key_column": null,
+    "patterns": {"tp": ["title", "^(T\\d)_"], "age": ["characteristics_ch1.0.age", "^(Young|Old)$"], "sex": ["characteristics_ch1.1.gender", "^(Male|Female)$"]},
+    "recode": {}, "aliases": {}, "exclude_samples": {},
+    "reasoning": "Matrix columns are GSM ids = metadata index. tp from title T1..T4 (T1 untrained pre, T2 untrained 4h post, T3 trained pre, T4 trained 4h post; consistent with training state + time point columns). Subject IDs in titles differ between pre and post samples of the same arm, so pairing cannot be verified; no subject key used."},
+   "matrix": {"matrix_type": "log-scale array (MAS5 linear intensities, GPL570)", "recommended_method": "limma",
+    "reasoning": "data_processing: MAS 5.0, trimmed mean 1500, linear values (max 143950); log2 needed before limma. Probes collapsed to gene symbol by highest mean probe in prep script."},
+   "design": {"factors": ["tp"], "references": {"tp": "T1"}, "strata": ["age"], "organism": "Human",
+    "planned": ["tp_T2_vs_T1_age-Young","tp_T3_vs_T1_age-Young","tp_T4_vs_T3_age-Young","tp_T2_vs_T1_age-Old","tp_T3_vs_T1_age-Old","tp_T4_vs_T3_age-Old"],
+    "final": {"analysis_type": "multi-group within age strata", "design_column": "tp", "formula": "~ tp (per age stratum)",
+     "contrasts": [
+      {"name":"tp_T2_vs_T1_age-Young","control":"T1","treatment":"T2","role":"primary"},
+      {"name":"tp_T3_vs_T1_age-Young","control":"T1","treatment":"T3","role":"secondary"},
+      {"name":"tp_T4_vs_T3_age-Young","control":"T3","treatment":"T4","role":"secondary"},
+      {"name":"tp_T2_vs_T1_age-Old","control":"T1","treatment":"T2","role":"primary"},
+      {"name":"tp_T3_vs_T1_age-Old","control":"T1","treatment":"T3","role":"secondary"},
+      {"name":"tp_T4_vs_T3_age-Old","control":"T3","treatment":"T4","role":"secondary"}]},
+    "reasoning": "Paper compares before vs after exercise within age group; strata keep young and old separate. Acute bout (T2 vs T1 untrained, T4 vs T3 trained) and chronic training baseline (T3 vs T1) are the sensible pre/post exercise contrasts; which ones the paper's three DEG groups used is not stated, so all are run and none is claimed as the exact paper contrast."},
+   "covariance": {"final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+    "reasoning": "Paper does not describe sex or subject terms; pairing unverifiable (IDs differ). Sex is balanced across time points; per-sex splits not run beyond suitability report."},
+   "method": {"final": {"method": "limma moderated t (empirical Bayes)", "formula": "~ tp per age stratum"}, "transform": "log2(x+1)",
+    "reasoning": "Paper used limma on the GEO series; log2 of MAS5 intensities (+1 offset, negligible) then limma."},
+   "threshold": {"final": {
+     "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.5},
+     "threshold_source": "paper",
+     "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.5},
+     "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}},
+    "reasoning": "S4.1.p1: p-value < 0.05 and |log2FC| > 1.5 (raw p kept as stated); BH FDR<0.05 as labelled audit."},
+   "study": {"final": {"route": "declared_deviation", "caveats": ["Paper does not state which pre/post pairs define its DEG groups nor any DEG count; all comparisons are reported without a count to match.", "Unpaired model: sample IDs of pre/post arrays do not match so within-subject pairing could not be verified."]},
+    "paper_counts": {}, "paper_genes": {"tp_T4_vs_T3_age-Old": ["CLCF1"], "tp_T3_vs_T1_age-Old": ["CLCF1"], "tp_T2_vs_T1_age-Old": ["CLCF1"]},
+    "reasoning": "Paper reports CLCF1 up in old adults after 12-week training (Fig 1B; nominal p 0.0278/0.0453/0.0223 across groups)."}
+  },
+  "discrepancies": [
+   {"item": "contrast definition", "paper": "DEG groups before vs after exercise per age, pairs not stated", "data": "four timepoints T1-T4 per age", "disposition": "declared_deviation"},
+   {"item": "pairing", "paper": "same participants biopsied repeatedly (Raue)", "data": "GEO titles carry different IDs for pre and post arrays", "disposition": "declared_deviation"},
+   {"item": "matrix source", "paper": "GEOquery series matrix", "data": "rebuilt from SOFT sample tables, probes collapsed to max-mean per gene symbol", "disposition": "declared_deviation"}
+  ],
+  "executions": [
+   {"name": "joint", "tool": "tools.joint_contrasts:run_joint_limma", "args": {"comparisons": "planned"}, "role": "primary", "reasoning": "one limma fit per age stratum for the planned contrasts"}
+  ],
+  "enrichment": []
+ }]
+}

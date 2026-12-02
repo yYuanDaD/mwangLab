@@ -1,0 +1,64 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID20502695",
+ "request": "Analyze GSE19062 for PMID 20502695 (Eccentric exercise activates novel transcriptional regulation of hypertrophic signaling pathways not affected by hormone changes.): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session", "platform": "claude-code", "data_root": "data",
+ "cases": [{
+  "case_id": "GSE19062", "accession": "GSE19062",
+  "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC2872670.paper.md"],
+   "metadata": "GSE19062/GSE19062_metadata.csv",
+   "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID20502695/GSE19062_matrix_clean.csv",
+   "raw_tar": false, "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID20502695/scripts/prep_GSE19062.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE19062"],
+     "primary_estimand": "Within-subject change in vastus lateralis mRNA after a single bout of 150 eccentric contractions: 3 h and 48 h post-exercise (exercised right leg) vs baseline (control left leg), E2 and placebo groups collapsed (E2 had no effect on any gene).",
+     "planned_contrasts": ["3H vs BL (S3.4.p1: 310 up + 301 down = 611 genes)", "48H vs BL (S3.4.p1: no gene different)", "PS vs BL (supplementation control, S2.13.p2; no count reported)"],
+     "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "source_locator": "S2.13.p2"},
+     "paper_method": "paired t-test on log2 expression ratios, Benjamini-Hochberg FDR < 0.05",
+     "design_note": "18 men, CON/EXP 9 each (S2.3.p1); GEO holds 16 subjects x 4 time points = 64 arrays, Illumina HumanRef-8 (S2.8.p1). E2 vs placebo not used (null result, S3.4.p1)."},
+    "reasoning": "S3.4.p1 and S2.13.p2 define paired time-point contrasts against baseline with BH FDR<0.05 and collapsed groups; Table 5 gives fold changes for named genes at 3H.", "locator": "S3.4.p1"},
+   "ownership": {"final": {"owned": true, "checks": ["S3.4.p1 names GSE19062", "GPL6255 Human Ref-8, 64 GSM, 16 subjects with 4 biopsies each, title/data_processing text matches the paper's methods"]},
+    "reasoning": "Paper cites GSE19062 as its complete data set; metadata data_processing repeats S2.13.p2 wording."},
+   "alignment": {"key_column": "key",
+    "key_patterns": {"key": ["title", "subject (\\d+)_(baseline|post suppliment|post exercise_3hours|post exercise_48hours)_rep"]},
+    "patterns": {"subject": ["title", "(s)ubject (\\d+)_"], "time": ["source_name_ch1", "(baseline|post supplement|post exercise, 3hours|post exercise, 48hours)$"]},
+    "recode": {"time": {"baseline": "BL", "post supplement": "PS", "post exercise, 3hours": "H3", "post exercise, 48hours": "H48"}},
+    "reasoning": "Matrix columns 'S<n> <BL|PS|3H|48H>' were cleaned by a prep script (drops Detection Pval columns and a blank column; relabels by explicit subject number and time label, never by position) to '<n>_<title time label>', which equals the key derived from metadata title. subject = s_<n>; time recoded to formula-safe levels."},
+   "matrix": {"matrix_type": "linear_normalized intensity (non-normalized Illumina bead summary)", "recommended_method": "limma",
+    "reasoning": "File GSE19062_non-normalized.txt.gz: integer fraction 0.11, values 49-58212, no negatives, median ~125; Illumina probe IDs; so linear intensity, not counts and not log-scale. Paper does not state the normalization (analysis on log2 ratios)."},
+   "design": {"factors": ["time"], "references": {"time": "BL"}, "subject": "subject", "organism": "Human",
+    "planned": ["time_H3_vs_BL", "time_H48_vs_BL", "time_PS_vs_BL"],
+    "final": {"analysis_type": "repeated-measures", "design_column": "time", "formula": "~ subject + time",
+     "contrasts": [
+      {"name": "time_H3_vs_BL", "control": "BL", "treatment": "H3", "role": "primary"},
+      {"name": "time_H48_vs_BL", "control": "BL", "treatment": "H48", "role": "primary"},
+      {"name": "time_PS_vs_BL", "control": "BL", "treatment": "PS", "role": "secondary"}]},
+    "reasoning": "Paper compares each time point to baseline in the same subjects (S2.13.p2). Supplement group collapsed because E2 had no effect (S3.4.p1). Caveat: exercised right leg vs control left leg, so leg is aliased with exercise (also in the paper's design)."},
+   "covariance": {"final": {"status": "required", "blocking_terms": ["subject"], "covariates": []},
+    "confounding_candidates": ["characteristics_ch1.2.supplement"],
+    "reasoning": "Four biopsies per subject; paired analysis needs the subject block. Supplement is between-subject and absorbed by subject blocking; age not added (no paper basis)."},
+   "method": {"final": {"method": "limma (moderated t, subject blocking)", "formula": "~ subject + time",
+     "paper_route": {"method": "paired t-test on log2 ratios, BH FDR", "status": "blocked", "reason": "Paper's per-sample ratio normalization not specified; limma with subject block on log2(x+1) is the equivalent paired model."},
+     "deviations": ["limma moderated paired model instead of plain paired t-test", "log2(x+1) of non-normalized Illumina intensities, no between-array normalization (array medians are similar)", "16 subjects in GEO vs 18 in paper"]},
+    "transform": "log2(x+1)", "reasoning": "Linear intensities need a log transform before limma (matrix policy)."},
+   "threshold": {"final": {"paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+     "threshold_source": "paper_on_deviation_route",
+     "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+     "deviation_note": "paper rule kept (BH FDR<0.05, no fold-change cutoff); only the test differs (limma vs paired t)"},
+    "reasoning": "S2.13.p2: adjusted q < 0.05, Benjamini-Hochberg; no fold-change cutoff."},
+   "study": {"final": {"route": "declared_deviation", "caveats": ["exercised leg (right) vs control leg (left) at baseline: leg and exercise are aliased, as in the paper", "16/18 subjects in GEO", "gene-level lookups need probe->symbol mapping (GPL6255 table kept in run dir)"]},
+    "paper_counts": {"time_H3_vs_BL": 611, "time_H48_vs_BL": 0},
+    "paper_genes": {},
+    "reasoning": "Paper-defined contrasts and threshold, different test and normalization."}
+  },
+  "discrepancies": [
+   {"item": "subject count", "paper": "18 men (9 CON, 9 EXP)", "data": "16 subjects, 64 arrays in GEO", "disposition": "executable_without_change"},
+   {"item": "test and normalization", "paper": "paired t-test on log2 ratios, normalization unstated", "data": "non-normalized linear intensities", "disposition": "executable_without_change"}
+  ],
+  "executions": [
+   {"name": "joint", "tool": "tools.joint_contrasts:run_joint_limma",
+    "args": {"comparisons": ["time_H3_vs_BL", "time_H48_vs_BL", "time_PS_vs_BL"], "covariates": ["subject"]},
+    "role": "primary", "reasoning": "One limma model with subject blocking, three baseline contrasts."}
+  ],
+  "enrichment": []
+ }]}

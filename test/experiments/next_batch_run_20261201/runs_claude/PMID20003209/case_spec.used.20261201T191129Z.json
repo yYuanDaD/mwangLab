@@ -1,0 +1,148 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID20003209",
+  "request": "Analyze GSE18801 (microarray, screen route limma_array) for PMID 20003209 (Transcriptional profile of isoproterenol-induced cardiomyopathy and comparison to exercise-induced cardiac hypertrophy and human cardiac failure.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE18801",
+      "accession": "GSE18801",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_a/papers/PMC2799380.paper.md"],
+        "metadata": "GSE18801/GSE18801_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID20003209/GSE18801_soft_values.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID20003209/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE18801"],
+            "assay": "Affymetrix Mouse Genome 430 2.0 microarray (GPL1261), left ventricle",
+            "organism": "Mouse (8-week-old male C57BL/6)",
+            "factors": {"grp": ["sedentary control (n=3)", "ISO 40 mg/kg/d 10 d osmotic pump (n=3)", "swim 90 min twice daily for 8 wk (n=3)"]},
+            "sample_inclusion": "all 9 arrays, one per mouse heart (S2.2.p1, S5.3.p1)",
+            "primary_estimand": "Effect of 8 weeks of swim exercise training on left-ventricular gene expression versus sedentary controls (physiological hypertrophy); ISO vs sedentary is the paper's pathological-hypertrophy comparison",
+            "planned_contrasts": [
+              "Swim vs sedentary control (S2.2.p1; paper: 2,670 probe sets / 2,534 genes, 936 up / 1,598 down)",
+              "ISO vs sedentary control (S2.2.p1; paper: 940 probe sets / 865 genes, 634 up / 231 down)"
+            ],
+            "repeated_measure_unit": "none; independent animals",
+            "normalization": "RMA (GeneSifter), S5.3.p1",
+            "paper_method": "Student's t test per probe set on RMA signal with Benjamini-Hochberg correction (GeneSifter), plus a 9-pairwise-replicate consistency filter (each control-vs-treated replicate pair FC >= 1.5 and >= 50% greater than any replicate-vs-replicate FC)",
+            "paper_threshold": {
+              "metric": "FDR",
+              "cutoff": 0.05,
+              "effect_metric": "log2FoldChange",
+              "effect_cutoff": 0.5849625,
+              "inclusive": true,
+              "extra_filter": "all 9 pairwise replicate comparisons FC >= 1.5 and >= 1.5x the largest within-group replicate FC",
+              "source_locator": "S5.3.p1; S2.2.p1"
+            },
+            "paper_results": "Swim: 2,670 probe sets (2,534 genes; 936 up, 1,598 down). ISO: 940 probe sets (865 genes; 634 up, 231 down). Table 1 and Table 4 list fold changes for named genes."
+          },
+          "reasoning": "S2.2.p1 and S5.3.p1 define three groups of 3 mice, each treatment compared with the same sedentary controls, RMA then t test + BH, FC >= 1.5 and adjusted p <= 0.05 with a replicate-consistency filter. Swim exercise (S5.1.p2) is the exercise arm; ISO (S5.1.p1) is the pathological comparator.",
+          "confidence": "high",
+          "locator": "S2.2.p1; S5.1.p1-p2; S5.3.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S5.3.p1 names GSE18801 as this study's 9 arrays", "GEO: 9 samples, GPL1261, male C57BL/6 left ventricle, protocols match S5.1", "data_processing text matches S5.3.p1 verbatim"]},
+          "reasoning": "Paper deposits exactly these 9 arrays; GEO treatment/growth protocols copy the paper methods.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"grp": ["title", "^Heart_(control|ISO|swim)_rep\\d$"]},
+          "recode": {"grp": {"control": "SED", "ISO": "ISO", "swim": "SWIM"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids taken from the SOFT sample tables, equal to the metadata index. Group from title, which agrees with characteristics protocol. CEL file names inside the RAW tar (WT_A/B/E for controls, CTR_726/728/730 for ISO, SND_1-3 for swim) are lab IDs; the GEO characteristics are taken as authoritative.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "RMA log2",
+          "recommended_method": "limma",
+          "reasoning": "No processed series file on GEO besides the SOFT per-sample tables; #VALUE = 'RMA normalized signal, median centered (median=0)'. Every probe's median across the 9 arrays is exactly 0, so values are log2 RMA signal minus the per-probe median. Per-probe centering is a row shift: between-group log2 differences and within-group variances are unchanged, so limma contrasts are identical to those on uncentered RMA. Absolute intensity is lost (no intensity filter possible). Paper input is RMA (S5.3.p1), the same scale.",
+          "confidence": "high",
+          "candidates": [{"value": "re-run RMA from CEL files", "reason_rejected": "R affy/mouse4302cdf not installed; the authors' own RMA output is deposited and closer to the paper"}]
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "SED"},
+          "organism": "Mouse",
+          "planned": ["grp_SWIM_vs_SED", "grp_ISO_vs_SED"],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "multi-group, one control",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "grp_SWIM_vs_SED", "control": "SED", "treatment": "SWIM", "role": "primary"},
+              {"name": "grp_ISO_vs_SED", "control": "SED", "treatment": "ISO", "role": "secondary"}
+            ]
+          },
+          "reasoning": "Three groups sharing one sedentary control (S2.2.p1): one model on all 9 arrays with two planned contrasts. Swim vs sedentary is the exercise estimand (interventional, randomized lab animals); ISO vs sedentary is the paper's pathological comparison. Swim vs ISO is not a paper contrast.",
+          "confidence": "high",
+          "candidates": [{"value": "two separate two-group fits", "reason_rejected": "skill rule: one control with several levels -> one model with planned contrasts"}]
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, one array each; no batch, scan date or sex variation recorded (all male). Note: ISO (10 d) and swim (8 wk) arms differ in duration and age at sacrifice, and the controls' timing is not stated; this cannot be modelled and is recorded as a caveat.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, one model ~ 0 + grp, BH)",
+            "formula": "~ 0 + grp",
+            "paper_route": {"method": "Student's t test + BH in GeneSifter with 9-pairwise replicate consistency filter", "status": "blocked", "reason": "GeneSifter's per-pair t test and its proprietary replicate-consistency filter are not available as an executor; limma on the same RMA log2 values is the validated alternative"},
+            "deviations": ["limma moderated t with pooled variance across 3 groups instead of per-pair Student's t", "replicate-consistency filter not applied"]
+          },
+          "transform": null,
+          "reasoning": "Log2 RMA microarray -> limma as-is (matrix policy).",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "inclusive": true},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "inclusive": true},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null, "inclusive": true},
+            "deviation_note": "Paper's extra replicate-consistency filter is not applied; counts are therefore expected to be at or above a filter-free equivalent but the moderated test differs from Student's t."
+          },
+          "reasoning": "S5.3.p1: FC >= 1.5 and adjusted p <= 0.05 (inclusive); log2(1.5)=0.5849625.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "n=3 per group",
+              "Swim (8 wk) and ISO (10 d) arms differ in duration/age; control timing not stated",
+              "Values are per-probe median-centred RMA; paper counts include a replicate-consistency filter not reproduced",
+              "CEL file names (WT/CTR/SND) do not obviously match GEO group labels; GEO characteristics used"
+            ]
+          },
+          "paper_counts": {"joint/grp_SWIM_vs_SED": 2670, "joint/grp_ISO_vs_SED": 940},
+          "paper_genes": {},
+          "reasoning": "Paper counts are probe sets (S2.2.p1). Named-gene checks (Table 1, Table 4) are done by probe symbol in HANDBACK because features are probe IDs.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "test", "paper": "Student's t + BH (GeneSifter) + replicate-consistency filter", "data": "limma moderated t on deposited RMA values", "disposition": "declared_deviation"},
+        {"item": "matrix", "paper": "RMA signal", "data": "RMA signal median-centred per probe (SOFT VALUE)", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "joint",
+          "tool": "tools.joint_contrasts:run_joint_limma",
+          "args": {"comparisons": "planned", "covariates": []},
+          "role": "primary",
+          "reasoning": "One limma model on all 9 arrays; swim vs sedentary (primary) and ISO vs sedentary (secondary)."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "case_id": "GSE19062",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "linear_normalized intensity (non-normalized Illumina bead summary)",
+      "route": "limma on log2(x+1); count models are not valid",
+      "required": {
+        "data_type": "linear_normalized intensity (non-normalized Illumina bead summary)",
+        "key": "bulk_rnaseq_normalized",
+        "files": [
+          "gene x sample FPKM/RPKM/TPM matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex"
+        ],
+        "route": "limma on log2(x+1); count models are not valid"
+      },
+      "count_evidence": {
+        "verdict": "unclear",
+        "reasons": [
+          "non-integer values with count-like spread: estimated counts or normalised values; check provenance"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "time"
+      ],
+      "levels": {
+        "time": {
+          "H3": 16,
+          "H48": 16,
+          "BL": 16,
+          "PS": 16
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 19,
+        "full_rank": true,
+        "residual_df": 45,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 6,
+      "n_analyzable": 6,
+      "too_small": [],
+      "planned_analyzable": [
+        "time_H3_vs_BL",
+        "time_H48_vs_BL",
+        "time_PS_vs_BL"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.0.gender",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "time_H3_vs_BL",
+      "kind": "simple",
+      "factor": "time",
+      "test": "H3",
+      "reference": "BL",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "H3"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "BL"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_H48_vs_BL",
+      "kind": "simple",
+      "factor": "time",
+      "test": "H48",
+      "reference": "BL",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "H48"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "BL"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_PS_vs_BL",
+      "kind": "simple",
+      "factor": "time",
+      "test": "PS",
+      "reference": "BL",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "PS"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "BL"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_H48_vs_H3",
+      "kind": "simple",
+      "factor": "time",
+      "test": "H48",
+      "reference": "H3",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "H48"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "H3"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_PS_vs_H3",
+      "kind": "simple",
+      "factor": "time",
+      "test": "PS",
+      "reference": "H3",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "PS"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "H3"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_PS_vs_H48",
+      "kind": "simple",
+      "factor": "time",
+      "test": "PS",
+      "reference": "H48",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "time": "PS"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "H48"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

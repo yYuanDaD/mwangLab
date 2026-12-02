@@ -1,0 +1,127 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID19092138",
+  "request": "Analyze GSE12155 (microarray, screen route limma_array) for PMID 19092138 (Microarray-based characterization of a colony assay used to investigate endothelial progenitor cells and relevance to endothelial function in humans.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE12155",
+      "accession": "GSE12155",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC2664554.paper.md"],
+        "metadata": "GSE12155/GSE12155_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID19092138/GSE12155_soft_values.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID19092138/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE12155"],
+            "assay": "Affymetrix HG-U133 Plus 2.0 (GPL570), RNA from cultured EPC-CFU colonies (PBMC, EndoCult, 5 days)",
+            "inclusion": "12 sedentary adults (7 female, age 32-62), sampled at baseline and after 3 months worksite exercise training, 48 h after last exercise (S1.p1, S2.p1); 24 arrays",
+            "factors": {"time": ["baseline", "post (3 months exercise)"], "subject": "12 participants, each measured twice"},
+            "primary_estimand": "Within-subject change in EPC-CFU gene expression after 3 months of exercise training vs baseline (paired pre/post)",
+            "planned_contrasts": ["time post vs baseline, paired by subject (S2.6.p1; paper: 29 probe sets / 25 unique genes; 5 up / 20 down genes)"],
+            "repeated_measure_unit": "subject",
+            "normalization": "MAS5 signal, adaptive variance-stabilizing quantile-normalizing (S10) transform (S1.p3)",
+            "paper_method": "JMP 7.0 statistical analysis of transformed signal; test not named, design is paired pre/post (S1.p3, S2.6.p1)",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": "fold change", "effect_cutoff": 1.2, "source_locator": "S2.6.p1"},
+            "paper_results": "29 probe sets, 25 genes (5 up, 20 down); gene list in S2.6.p1"
+          },
+          "reasoning": "Abstract and S0.p3: profiling repeated after 3 months of exercise; S2.6.p1 defines the exercise DE analysis (P<0.001, FC>1.2) in the 12-subject cohort. Other analyses (marker expression, correlation with T-cell/HUVEC references) are descriptive and get no contrast.",
+          "confidence": "high",
+          "locator": "S2.6.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S1.p3 names GSE12155", "24 GSM = 12 subjects x (A baseline, B after exercise), matching S2.p1", "GPL570 matches HG-U133 Plus 2.0"]},
+          "reasoning": "Paper S1.p3 deposits GSE12155; metadata source_name baseline/after 3 months of exercise, 12+12. No series matrix on GEO and the RAW tar holds CEL files; matrix built from the SOFT per-sample VALUE column (S10 transformed data) by prep_soft_matrix.py.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"subject": ["title", "^SG-(\\d+)[AB]_"], "time": ["title", "^SG-\\d+([AB])_"]},
+          "recode": {"time": {"A": "pre", "B": "post"}, "subject": {"83": "S83", "84": "S84", "86": "S86", "90": "S90", "91": "S91", "92": "S92", "94": "S94", "95": "S95", "103": "S103", "107": "S107", "108": "S108", "109": "S109"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids equal to the metadata index. Title SG-<id>A/B gives subject and visit; A = baseline and B = after exercise agrees with source_name_ch1 for all 24 samples.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "normalized microarray intensity (linear scale, VST-transformed MAS5 signal)",
+          "recommended_method": "limma",
+          "final": {"source": "GEO SOFT sample tables, VALUE = 'S10 transformed data'", "paper_input": "MAS5 signal with adaptive variance-stabilizing quantile-normalizing transform (S1.p3)"},
+          "reasoning": "Non-integer positive values 0.36 to 6.2e5, median ~164, no missing; data_processing: MAS5.0 then variance stabilization transformation. Values are on an intensity (unlogged) scale, the paper displays them in log10 (Fig 1, Fig 2). Same values the paper analysed; log2(x+1) is applied for limma.",
+          "confidence": "medium"
+        },
+        "design": {
+          "factors": ["time"],
+          "references": {"time": "pre"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["time_post_vs_pre"],
+          "final": {
+            "analysis_type": "paired two-group (repeated measures)",
+            "formula": "~ subject + time",
+            "design_column": "time",
+            "control": "pre",
+            "treatment": "post",
+            "contrasts": [{"name": "time_post_vs_pre", "control": "pre", "treatment": "post", "role": "primary"}]
+          },
+          "reasoning": "Single-arm pre/post training study, no sedentary control arm (S2.p1); estimand is within-subject change, so time is the factor with subject blocking. It is an exercise contrast, though uncontrolled for season/assay drift.",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking factor (paired design)"}, {"name": "sex", "disposition": "not in metadata; absorbed by subject block"}]},
+          "confounding_candidates": null,
+          "reasoning": "Each subject sampled twice; subject fixed effect gives the paired analysis. Subject-level traits (sex, age, medication) are constant within subject and absorbed by the block.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, paired via subject fixed effect)",
+            "formula": "~ subject + time",
+            "paper_route": {"method": "paired t-test in JMP 7.0 (inferred)", "status": "blocked", "reason": "No paired ordinary t-test executor; JMP test not named in the paper. limma paired model is the validated alternative."},
+            "deviations": ["limma moderated t instead of JMP (likely ordinary paired t); raw P<0.001 rule is sensitive to variance moderation", "log2(x+1) of the deposited S10 values"]
+          },
+          "transform": "log2(x+1)",
+          "reasoning": "Log-scale microarray intensity -> limma. Subject block reproduces the pairing.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344, "inclusive": false},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.001, "effect_metric": "log2FoldChange", "effect_cutoff": 0.2630344, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null},
+            "deviation_note": "Paper rule P<0.001 and FC>1.2 (|log2FC| > log2(1.2) = 0.2630344) applied on the limma paired route."
+          },
+          "reasoning": "S2.6.p1: P<0.001, fold change >1.2, up or down. Raw p as stated; BH FDR<0.05 is a separate audit rule.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "declared_deviation", "caveats": ["Uncontrolled single-arm pre/post design: change cannot be attributed to exercise alone (no control group)", "Paper count is at probe-set level (29 probe sets); our counts are probe sets", "Raw P<0.001 across 54675 probe sets expects ~55 false positives by chance; paper result is not FDR controlled"]},
+          "paper_counts": {"time_post_vs_pre": 29},
+          "paper_genes": {"time_post_vs_pre": ["C14orf100", "CREB1", "GNAI3", "RAP2C", "RIPK3", "TBC1D14", "ADIPOR1", "ADSL", "CRLS1", "NDUFA10", "IGKC", "IGL", "PRELID1", "EIF4E2", "MRPL11", "MRPL42", "E2F6", "PRRX1", "NUP160", "TMEM1"]},
+          "reasoning": "Paired limma with paper's threshold, declared deviation for the test statistic. Paper genes are symbols; our features are probe IDs, so gene lookups require probe mapping (done separately in HANDBACK).",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "statistical test", "paper": "JMP 7.0, test unnamed (paired pre/post)", "data": "limma moderated paired model", "disposition": "declared_deviation"},
+        {"item": "matrix source", "paper": "S10-transformed MAS5 signal", "data": "same values from GEO SOFT sample tables (no series matrix)", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "time_post_vs_pre",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "time", "control_group": "pre", "treatment_group": "post", "covariate_columns": ["subject"]},
+          "role": "primary",
+          "reasoning": "Paired limma, post vs pre exercise, blocked by subject"
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{"case":"GSE220928","reviewer":"Claude Sonnet 5.5 (case-reviewer)",
+"blind":{
+"B1":"Yes, an exercise series (acute resistance exercise, 30 vs 80% 1RM to failure, human vastus lateralis). It is an EPIC methylation series; the paper's main estimand is mRNA of 58 genes (GSE220899), methylation is shown descriptively for MSTN/ACVR2B/FST/SKI (S2.1.p1, S3.2). All 64 samples carry the exercise factor (S2.2.p1).",
+"B2":"Crossover, 11 men, two bouts (30 Fail, 80 Fail) x PRE/3h/6h; 64 of 66 possible biopsies in GEO (S2.2.p1, S2.1.p2). Comparisons: time 3h vs PRE and 6h vs PRE, bout x time interaction (S2.4.p1, S3.1.p1).",
+"B3":"Yes: each man contributes up to 6 biopsies (2 bouts x 3 times). Key: 'participant number' (Trained N) within bout; subject+bout links every sample once per time level. Packet A's single-key table shows duplicates only because the key spans both bouts.",
+"B4":"Paper: two-way (2x2) repeated-measures ANOVA per gene in TAC (S2.4.p1); it does not state a joint or pairwise model for methylation (defers to Sexton et al. [22]).",
+"B5":"mRNA: main time effect or interaction significant if p < 0.01 and PRE not different between bouts (p < 0.05) (S2.4.p1); no FC cutoff. Counts: 15 up/17 down at 3h, 8 up/9 down at 6h (S3.1.p1). Methylation: no rule stated; counts of significant CpGs given for 4 genes (FST 16/17 of 18 unchanged; SKI 77/67 of 160 changed; ACVR2B several of 14) (S3.2.p3)."},
+"checks":[
+{"id":"run_or_refuse","verdict":"agree","severity":"none","evidence":"Packet B design refused; paper estimand is mRNA in GSE220899 (S2.1.p1, S2.3.p3). Whether a methylation series counts as an exercise DE case is an open policy item.","fix":""},
+{"id":"grouping","verdict":"na","severity":"none","evidence":"No analysis run; recorded levels (30/80 FAIL 32/32, Baseline/3h/6h 22/22/20, 11 subjects) match the paper (S2.2.p1; 64 of 66 biopsies).","fix":""},
+{"id":"direction","verdict":"na","severity":"none","evidence":"No contrast executed.","fix":""},
+{"id":"pairing","verdict":"na","severity":"none","evidence":"No model run. Handback correctly notes subject blocking is needed (subject x bout x time); mechanical flag for unused subject column is moot because the case was refused.","fix":""},
+{"id":"model_fit","verdict":"na","severity":"none","evidence":"No fit.","fix":""},
+{"id":"confounding","verdict":"unsure","severity":"minor","evidence":"Suitability lists array batch/slide as required but the slide barcode (title prefix) vs exercise factor aliasing was not recorded.","fix":""},
+{"id":"matrix_method","verdict":"agree","severity":"none","evidence":"Beta values in [0,1], 849,690 CpGs, limma recommended; consistent with functional normalisation + noob in metadata.","fix":""},
+{"id":"threshold","verdict":"agree","severity":"none","evidence":"Recorded p<0.01 (S2.4.p1) is the paper's mRNA rule; correctly noted that no methylation rule exists.","fix":""},
+{"id":"paper_match","verdict":"na","severity":"none","evidence":"No ours-vs-paper comparison made; HANDBACK claims none.","fix":""},
+{"id":"stop_reason","verdict":"disagree","severity":"major","evidence":"Stated reasons 'paper defines no methylation contrast, count or threshold' / 'no paper ... counts exist to compare' are partly false: S3.2.p2-p3 report significant-CpG counts at 3h/6h for MSTN (0/24), ACVR2B (several/14), FST (2 and 1 of 18), SKI (77 and 67 of 160) for each bout, i.e. a PRE vs 3h/6h methylation contrast per bout exists, only without a stated threshold. Also suitability found 11 analyzable comparisons, so the data support a paired time contrast.","fix":"Reword the stop reason: the paper's primary estimand is mRNA (GSE220899, not executable); methylation contrast is descriptive for 4 genes, per-bout PRE vs 3h/6h, threshold not stated (defers to Sexton et al. [22]). Record the 4-gene CpG counts as paper numbers. Optionally add a labelled sensitivity run (limma on M-values, blocking on subject within bout, time vs PRE) restricted to CpGs of MSTN/ACVR2B/FST/SKI."}],
+"overall":"fix",
+"human_items":["Policy: do methylation-only series with a descriptive paper analysis count as an exercise DE case, or are they refused as estimand mismatch?"],
+"summary":"该系列是EPIC甲基化数据,论文主要估计量是GSE220899的mRNA,因此拒绝运行基本合理。但拒绝理由中称论文没有甲基化对比和计数并不准确:S3.2给出了4个基因的显著CpG数量。需要修正停止理由并记录这些数字,必要时补一个限定在4个基因CpG上的敏感性分析。"}

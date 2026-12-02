@@ -1,0 +1,54 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/9065daee0a30db469d33f661de1fda2c4760fafe",
+ "request": "Analyze GSE220928 and GSE220899 for PMID 36980239 (Different Resistance Exercise Loading Paradigms Similarly Affect Skeletal Muscle Gene Expression Patterns of Myostatin-Related Targets and mTORC1 Signaling Markers): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [
+  {
+   "case_id": "GSE220899", "accession": "GSE220899",
+   "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC10047349.paper.md"], "metadata": "GSE220899/GSE220899_metadata.csv", "raw_tar": true, "prep_scripts": []},
+   "gates": {
+    "paper_reconstruction": {"final": {"accessions": ["GSE220899","GSE220928"],
+      "primary_estimand": "Main effect of time (PRE vs 3h, PRE vs 6h) on 58 hypertrophy-related mRNAs after 30%/80% 1RM resistance exercise to failure; bout x time interaction; n=11 trained men, crossover, Clariom S array (RMA log2)",
+      "planned_contrasts": ["time 3h vs PRE (S3.1.p1: 15 up, 17 down of 58, p<0.01)", "time 6h vs PRE (S3.1.p1: 8 up, 9 down of 58, p<0.01)", "bout x time interaction (none significant)"],
+      "paper_threshold": {"metric": "pvalue", "cutoff": 0.01, "source_locator": "S2.4.p1"},
+      "paper_method": "TAC v4.0.2 two-way repeated-measures 2x2 ANOVA on a 58-gene candidate list, requiring PRE not different between bouts (p<0.05)"},
+     "reasoning": "S2.4.p1, S3.1.p1, ABS.p1. Candidate-gene analysis of 58 genes, not genome-wide DEG.", "confidence": "high", "locator": "S2.4.p1"},
+    "ownership": {"final": {"owned": true, "matrix_available": false},
+     "reasoning": "S2.1.p1 names GSE220899 (mRNA array). Metadata (64 samples; 11 participants x 2 bouts x PRE/3h/6h) belongs to the paper, but the series deposits only 64 per-sample CEL.gz files in GSE220899_RAW.tar and no RMA-normalised expression matrix or series matrix of values (the TAC/RMA output was not deposited). The repository has no CEL reader or RMA executor, and writing one by hand is not permitted. Cannot proceed without an external RMA step (e.g. R oligo/affy on Clariom S) or the authors' TAC export.",
+     "decision_status": "manual_review", "stop_reason": "No expression matrix: only CEL files in RAW.tar and no RMA executor in the repository", "confidence": "high"}
+   }
+  },
+  {
+   "case_id": "GSE220928", "accession": "GSE220928",
+   "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC10047349.paper.md"], "metadata": "GSE220928/GSE220928_metadata.csv", "matrix": "GSE220928/GSE220928_NORMALISED_MASTER_Files_matrix_processed_GEO.csv.gz", "raw_tar": false, "prep_scripts": []},
+   "gates": {
+    "paper_reconstruction": {"final": {"accessions": ["GSE220899","GSE220928"],
+      "primary_estimand": "Main effect of time on 58 hypertrophy-related mRNAs (GSE220899 array). GSE220928 is the EPIC DNA methylation series, used only descriptively for CpGs of MSTN/ACVR2B/FST/SKI",
+      "planned_contrasts": ["mRNA time 3h/6h vs PRE (GSE220899)", "CpG M-value changes from PRE for 4 genes (descriptive, Figs 2-3)"],
+      "paper_threshold": {"metric": "pvalue", "cutoff": 0.01, "source_locator": "S2.4.p1"},
+      "paper_method": "mRNA: TAC 2x2 repeated-measures ANOVA; methylation: defers to Sexton et al. [22], no threshold or count stated"},
+     "reasoning": "S2.3.p3 and S3.2.p2 state that the methylation analysis is in the parent paper and was only interrogated manually for 4 genes; the paper's gene-expression estimand lives in GSE220899.", "confidence": "high", "locator": "S2.3.p3"},
+    "ownership": {"final": {"owned": true}, "reasoning": "S2.1.p1 names GSE220928 for DNA methylation. Metadata has 64 samples (11 participants, 30/80 FAIL, Baseline/3h/6h) matching the paper; the processed beta matrix contains matching array IDs.", "confidence": "high"},
+    "alignment": {"key_column": null,
+     "key_patterns": {"key": ["title", "^(\\d+_R\\d+C\\d+)$"]},
+     "matrix_column_pattern": "^(\\d+_R\\d+C\\d+)$",
+     "aliases": {"bout_raw": "characteristics_ch1.0.condition", "time_raw": "characteristics_ch1.1.timepoint", "subj_raw": "characteristics_ch1.2.participant number"},
+     "patterns": {"bout": ["bout_raw", "^(\\d+) FAIL$"], "time": ["time_raw", "^(Baseline|3h|6h)$"], "subject": ["subj_raw", "^Trained (\\d+)$"]},
+     "recode": {"bout": {"30": "f30", "80": "f80"}, "time": {"Baseline": "PRE", "3h": "h3", "6h": "h6"}},
+     "exclude_samples": {},
+     "reasoning": "Array barcodes in metadata title equal beta-matrix columns; the 'Detection Pval' columns are dropped by the column pattern.", "confidence": "high"},
+    "matrix": {"matrix_type": "beta", "recommended_method": "limma",
+     "reasoning": "Values in [0,1], CpG probe IDs, GEO processed beta matrix (849,690 CpGs)."},
+    "design": {"factors": ["time", "bout"], "references": {"time": "PRE", "bout": "f30"}, "subject": "subject", "organism": "Human",
+     "planned": ["time_h3_vs_PRE", "time_h6_vs_PRE"],
+     "final": {"analysis_type": "refused", "reason": "DNA methylation is not gene expression; the paper defines no methylation contrast, count or threshold"},
+     "decision_status": "refused",
+     "stop_reason": "Estimand mismatch: the request and paper concern mRNA expression of 58 genes (analysed in GSE220899). GSE220928 is a methylation series the paper only inspects descriptively for 4 genes and delegates to Sexton et al. [22]; a genome-wide CpG test would not reproduce or represent the paper's gene-expression estimand and no paper threshold or counts exist to compare.",
+     "reasoning": "S2.3.p3, S3.2.p1-p3, S2.4.p1. The exercise time contrast itself is estimable (paired, 11 subjects) but is a different, undeclared estimand.", "confidence": "high"}
+   }
+  }
+ ]
+}
+

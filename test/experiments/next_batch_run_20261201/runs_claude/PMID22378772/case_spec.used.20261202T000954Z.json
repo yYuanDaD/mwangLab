@@ -1,0 +1,58 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID22378772",
+ "request": "Analyze GSE32391 for PMID 22378772 (Voluntary running in mice beneficially modulates myocardial ischemic tolerance, signaling kinases, and gene expression patterns): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [{
+  "case_id": "GSE32391", "accession": "GSE32391",
+  "inputs": {"paper": [], "metadata": "GSE32391/GSE32391_metadata.csv",
+             "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID22378772/GSE32391_gene_log2qn.csv", "raw_tar": false,
+             "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID22378772/prep_gse32391.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE32391"],
+     "primary_estimand": "Effect of 7 days voluntary wheel running (7EX) vs locked-wheel sedentary (7SED) on whole-heart gene expression in male C57BL/6 mice",
+     "planned_contrasts": ["7EX vs 7SED (abstract: 142 known genes, 92% repressed, 14 induced)"],
+     "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "fold_change", "effect_cutoff": 0.3785116, "source_locator": "abstract"},
+     "paper_method": "Illumina arrays, lumi VST + robust spline normalization (GEO data_processing); significance >=1.3-fold and <=5% FDR (abstract); exact test not stated"},
+    "reasoning": "Full text unavailable: reconstruction rests on the PubMed abstract and GEO series description only. Abstract: 7SED vs 7EX mice, 7-day access to locked or rotating wheels; microarray >=1.3-fold, <=5% FDR, 142 known genes (92% repressed).",
+    "locator": "abstract", "confidence": "medium"},
+   "ownership": {"final": {"owned": true},
+    "reasoning": "GSE32391 is the Illumina MouseWG-6 v2 series from the Ashton/Headrick group (Bond/Griffith), male C57Bl/6, whole heart, exercised vs sedentary 7 days, matching the abstract; the paper itself is not available to cite the accession, so ownership rests on design match."},
+   "alignment": {"key_column": null,
+    "patterns": {"grp": ["title", "(exercised|sedentary)"]},
+    "recode": {"grp": {"exercised": "EX", "sedentary": "SED"}},
+    "reasoning": "Prep script mapped non-normalized columns 7EX_rp1-6 to GSM801694-99 and 7SED_rp1-6 to GSM801700-05 (same order as titles 'exercised rep1-6', 'sedentary rep1-6'); matrix columns are GSM ids and equal the metadata index exactly."},
+   "matrix": {"matrix_type": "log_transformed", "recommended_method": "limma",
+    "reasoning": "Deposited file is non-normalized Illumina signal with detection p-values (linear). Prep: detection p<0.05 in >=6 arrays, log2, quantile normalization, collapse to gene symbol (highest mean probe). Result is log2-scale expression."},
+   "design": {"factors": ["grp"], "references": {"grp": "SED"}, "organism": "Mouse", "planned": ["grp_EX_vs_SED"],
+    "final": {"analysis_type": "two-group", "design_column": "grp", "control": "SED", "treatment": "EX",
+     "contrasts": [{"name": "grp_EX_vs_SED", "control": "SED", "treatment": "EX", "role": "primary"}]},
+    "reasoning": "Two arms of 6 animals, independent. Only column splitting the groups is treatment; description 'replicate k' pairs EX and SED by index only, not a pairing (separate animals)."},
+   "covariance": {"final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+    "reasoning": "Independent animals, same sex/strain/age, no batch recorded."},
+   "method": {"final": {"method": "limma", "formula": "~ grp",
+     "paper_route": {"method": "lumi VST + RSN, then significance test (not stated in abstract)", "status": "blocked", "reason": "lumi/VST+RSN not available in the Python route; abstract does not name the test"},
+     "deviations": ["log2 + quantile normalization instead of lumi VST+RSN", "limma moderated t with BH FDR"]},
+    "transform": null,
+    "reasoning": "limma on log2 quantile-normalized gene-level intensities is the validated route for log-scale arrays."},
+   "threshold": {"final": {
+     "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.3785116, "inclusive": true},
+     "threshold_source": "paper_on_deviation_route",
+     "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.3785116, "inclusive": true},
+     "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null},
+     "deviation_note": "Abstract: >=1.3-fold and <=5% FDR; log2(1.3)=0.3785116. Our count is genes (symbols), the paper's is 'known genes'."},
+    "reasoning": "Abstract states >=1.3-fold change and <=5% FDR."},
+   "study": {"final": {"route": "declared_deviation", "caveats": ["Comparison with the paper rests on the abstract only", "Gene-level collapse and normalization differ from the paper's lumi pipeline"]},
+    "paper_counts": {"grp_EX_vs_SED": 142}, "paper_genes": {"grp_EX_vs_SED": ["Ttn", "Actn2", "Myom2", "Alas1"]},
+    "reasoning": "Paper reports 142 DEGs (14 induced incl. titin, a-actinin, myomesin-2, ALAS1)."}
+  },
+  "discrepancies": [{"item": "normalization and test", "paper": "lumi VST+RSN; test not stated in abstract", "data": "non-normalized Illumina intensities only", "disposition": "declared_deviation"}],
+  "executions": [{"name": "grp_EX_vs_SED", "tool": "tools.limma_tools:run_limma_analysis",
+    "args": {"design_column": "grp", "control_group": "SED", "treatment_group": "EX", "alpha": 0.05},
+    "role": "primary", "reasoning": "two-arm limma"}],
+  "enrichment": [{"execution": "grp_EX_vs_SED", "ora": true, "gsea": true, "reasoning": "paper reports pathway/network results (inflammatory/immune, interferon)"}]
+ }]
+}
+

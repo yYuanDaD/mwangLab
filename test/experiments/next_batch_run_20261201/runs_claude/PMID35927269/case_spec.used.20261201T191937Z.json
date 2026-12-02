@@ -1,0 +1,159 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID35927269",
+  "request": "Analyze GSE175622 (microarray, screen route limma_array) for PMID 35927269 (Age-dependent impact of two exercise training regimens on genomic and metabolic remodeling in skeletal muscle and liver of male mice.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE175622",
+      "accession": "GSE175622",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC9237062.paper.md"],
+        "metadata": "GSE175622/GSE175622_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID35927269/prepared/GSE175622_gene_log2_qnorm.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID35927269/prep_agilent_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE175622"],
+            "assay": "Agilent SurePrint G3 Mouse GE 8x60K one-colour microarray (GPL13912), gastrocnemius, male C57BL/6J",
+            "factors": {"age": ["adult (5 mo at start, 6 mo at GEO)", "old (24 mo at start, 25 mo at GEO)"], "treatment": ["CON (sedentary)", "HIIT", "MICT"]},
+            "inclusion": "Fig. 4a legend: A-CON n=4, A-HIIT n=3, A-MICT n=3, O-CON n=4, O-HIIT n=4, O-MICT n=4 (22 arrays); S4.12.p1 says n=4 per group; GEO has 23 arrays (A-HIIT 4, A-MICT 3)",
+            "primary_estimand": "Effect of 4-week HIIT and of 4-week MICT vs age-matched sedentary controls on gastrocnemius gene expression, separately in adult and old mice (S2.3.p2 'HIIT-CON' and 'MICT-CON' pairwise comparisons by age); secondary 'Old-Adult' within each training group (S2.3.p3)",
+            "planned_contrasts": [
+              "adult HIIT vs adult CON (S2.3.p2, Fig. 4b; paper reports GO terms only, no DEG count)",
+              "adult MICT vs adult CON (S2.3.p2, Fig. 4b; GO terms only)",
+              "old HIIT vs old CON (S2.3.p2, Fig. 4b; GO terms only)",
+              "old MICT vs old CON (S2.3.p2, Fig. 4b; GO terms only)",
+              "Old vs Adult within CON, HIIT, MICT (S2.3.p3, Fig. 4d; GO terms only)"
+            ],
+            "paper_method": "Z-normalization of log intensities per array; z-ratio per pairwise comparison; significant genes by z-test p < 0.05, FDR < 0.30, |z-ratio| > 1.5 and ANOVA P < 0.05; PAGE gene-set enrichment (S4.12.p1)",
+            "paper_threshold": {"metric": "z-test p AND FDR AND |z-ratio| AND ANOVA P", "cutoff": 0.05, "fdr_cutoff": 0.30, "effect_metric": "z-ratio", "effect_cutoff": 1.5, "anova_p": 0.05, "source_locator": "S4.12.p1"},
+            "paper_results": "No per-contrast DEG counts reported; GO term counts: 29 shared HIIT-CON terms (23 reciprocal between ages), 64 shared MICT-CON terms (31 reciprocal) (Fig. 4b-c). Named genes (MICT Old-Adult, muscle contraction GO): up Trim63, Aldoa, Tcap, Tnnc2, Tnni2, Myom2; down Chrna3, Ghsr, Cxcr4, F2r (S2.3.p4)"
+          },
+          "reasoning": "Methods S4.12.p1 and results S2.3.p1-p4 define a 2 (age) x 3 (training) between-animal design analysed by pairwise z-ratio comparisons; exercise estimand is HIIT-CON and MICT-CON within each age.",
+          "confidence": "high",
+          "locator": "S4.12.p1; S2.3.p2; Fig. 4"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE175622 as the processed gene-expression deposit", "GEO: gastrocnemius, male C57BL/6J, Agilent 8x60K, HIIT/MICT/Control x 6/25 months, matches S4.12.p1 and Fig. 4", "Matrix built from the series' own _RAW.tar Agilent Feature Extraction files (23 GSMs) - no processed matrix is deposited"]},
+          "reasoning": "Accession and samples match the paper's muscle microarray experiment.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "grp": ["title", "^M(O|Y)_(AC|CON|XR)\\d$"],
+            "slide": ["description", "^\\d+_(\\d+)_\\d_\\d$"]
+          },
+          "recode": {
+            "grp": {"O_AC": "OHIIT", "O_CON": "OCON", "O_XR": "OMICT", "Y_AC": "YHIIT", "Y_CON": "YCON", "Y_XR": "YMICT"},
+            "slide": {"23846": "S46", "23847": "S47", "23848": "S48"}
+          },
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids (built from tar file names), equal to the metadata index. Title codes: MO/MY = old/young(adult); AC = HIIT, XR = MICT, CON = control - verified against characteristics treatment and age columns (AC rows are all 'HIIT', XR rows all 'MICT'). Slide barcode parsed from description (Agilent barcode 2528005238xx) and file names, used for the confounding check only.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 intensity (Agilent gProcessedSignal, detected-probe filtered, quantile-normalized, gene-level)",
+          "recommended_method": "limma",
+          "reasoning": "GEO has no processed matrix; prep_agilent_matrix.py reads FE gProcessedSignal (background-subtracted, detrended; scan_protocol), keeps probes gIsWellAboveBG in >=3 arrays (paper: 'all detectable probes'), log2, quantile normalization, collapses probes to GENE_SYMBOL (highest-mean probe). Result is a continuous log-scale array matrix -> limma. Paper input was Z-normalized log intensities (S4.12.p1), same log-scale family.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "YCON"},
+          "subject": null,
+          "organism": "Mouse",
+          "planned": ["grp_YHIIT_vs_YCON"],
+          "covariate_candidates": ["slide"],
+          "final": {
+            "analysis_type": "multi-group, single contrast identifiable",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "grp_YHIIT_vs_YCON", "control": "YCON", "treatment": "YHIIT", "role": "primary"},
+              {"name": "grp_OMICT_vs_OHIIT", "control": "OHIIT", "treatment": "OMICT", "role": "exploratory"}
+            ]
+          },
+          "candidates": [
+            {"value": "grp_OHIIT_vs_OCON and grp_OMICT_vs_OCON", "reason_rejected": "refused: old CON arrays are all on slide 252800523847 while old HIIT and old MICT are all on slide 252800523848 - the old exercise-vs-sedentary contrasts are completely aliased with array slide (each 8x60K slide is a separate hybridization chamber set, scanned in a separate scan; scan times 10:08 vs 10:25)."},
+            {"value": "grp_YMICT_vs_YCON", "reason_rejected": "refused: adult MICT arrays are on slide ...23847, adult CON on slide ...23846 - completely aliased with slide."},
+            {"value": "Old vs Adult within CON / HIIT / MICT", "reason_rejected": "age contrasts, not exercise effects; CON and MICT age contrasts are slide-aliased; outside the exercise request."},
+            {"value": "6-group model with slide as covariate", "reason_rejected": "not full rank: each group sits on exactly one slide, so group + slide has 8 parameters on 6 occupied cells; only within-slide contrasts are estimable, which is what the planned set keeps."}
+          ],
+          "reasoning": "Paper's estimand is HIIT-CON and MICT-CON within each age (S2.3.p2). Slide layout from barcodes: S46 = adult CON + adult HIIT; S47 = old CON + adult MICT; S48 = old HIIT + old MICT. Only adult HIIT vs adult CON compares exercise with sedentary on the same slide, so it is the only identifiable paper-planned exercise contrast; it runs as primary. Old MICT vs old HIIT (same slide S48) is an identifiable exercise-regimen comparison the paper discusses qualitatively (S2.3.p3, MICT vs HIIT benefit in old mice), run as exploratory. The other three exercise-vs-control contrasts are refused as batch-aliased. One limma model on all 23 arrays (6-level grp) is fitted so all arrays inform the residual variance.",
+          "confidence": "medium"
+        },
+        "covariance": {
+          "final": {
+            "status": "not_required",
+            "blocking_terms": [],
+            "covariates": [{"name": "slide", "disposition": "not modelled: nested in grp (each group on one slide); the two executed contrasts are within one slide each, so slide cancels"}]
+          },
+          "confounding_candidates": ["slide"],
+          "reasoning": "Independent animals, one array each; no repeated measures. Slide is the only technical factor; it is constant within each executed contrast.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, empirical Bayes) on log2 quantile-normalized intensities",
+            "formula": "~ 0 + grp",
+            "paper_route": {"method": "Z-score normalization + z-ratio test with FDR < 0.30, |z-ratio| > 1.5, ANOVA P < 0.05 (NIA in-house)", "status": "blocked", "reason": "no repository executor for the z-ratio method; limma is the validated route for log-scale arrays"},
+            "deviations": ["limma moderated t instead of z-ratio", "quantile normalization of log2 gProcessedSignal instead of per-array Z-normalization", "probe-to-gene collapse by highest-mean probe"]
+          },
+          "transform": null,
+          "reasoning": "Matrix is already log2-scale and normalized in the prep script; limma is the policy route for log-scale arrays.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "z-test p AND FDR AND |z-ratio| AND ANOVA P", "cutoff": 0.05, "fdr_cutoff": 0.30, "effect_metric": "z-ratio", "effect_cutoff": 1.5},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.30, "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "The paper's rule is defined on z-ratios (a standardized difference of per-array z-scores) and has no limma equivalent, so the workflow default BH padj < 0.05 is applied. Audit rule padj < 0.30 mirrors only the FDR component of the paper's rule (no z-ratio or ANOVA filter)."
+          },
+          "reasoning": "S4.12.p1 threshold is method-specific; not transferable to limma logFC/padj.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "3 of 4 paper exercise-vs-control contrasts (adult MICT-CON, old HIIT-CON, old MICT-CON) are refused: completely aliased with array slide.",
+              "Paper reports no DEG counts, only GO-term counts from PAGE; no count comparison is possible.",
+              "GEO has 4 adult HIIT arrays while Fig. 4a lists n=3; which array the paper dropped is not stated, so all 4 are kept.",
+              "Paper's named genes come from the old-vs-adult MICT comparison, which is not run (slide-aliased, age not exercise)."
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {"joint/grp_OMICT_vs_OHIIT": ["Trim63", "Aldoa", "Tcap", "Tnnc2", "Tnni2", "Myom2", "Chrna3", "Ghsr", "Cxcr4", "F2r"]},
+          "reasoning": "Method and threshold deviate (declared); only one paper-planned exercise contrast is identifiable. Gene lookups on the exploratory old MICT vs HIIT table are a rough check only: the paper's genes are from Old-vs-Adult MICT."
+        }
+      },
+      "discrepancies": [
+        {"item": "adult HIIT sample size", "paper": "Fig. 4a: A-HIIT n=3 (S4.12.p1 says n=4 per group)", "data": "GEO: 4 adult HIIT arrays (MY_AC1-4)", "disposition": "executable_without_change"},
+        {"item": "adult MICT sample size", "paper": "Fig. 4a: A-MICT n=3", "data": "GEO: 3 arrays (MY_XR2 absent)", "disposition": "executable_without_change"},
+        {"item": "processed data", "paper": "DA.p1: processed gene expression in GEO", "data": "only raw Agilent FE files in _RAW.tar; matrix rebuilt by prep_agilent_matrix.py", "disposition": "executable_with_declared_deviation"},
+        {"item": "slide layout", "paper": "not discussed", "data": "group aliased with slide for adult MICT, old CON, old HIIT, old MICT relative to their controls", "disposition": "blocks_estimand"}
+      ],
+      "executions": [
+        {
+          "name": "joint",
+          "tool": "tools.joint_contrasts:run_joint_limma",
+          "args": {"comparisons": ["grp_YHIIT_vs_YCON", "grp_OMICT_vs_OHIIT"]},
+          "role": "primary",
+          "reasoning": "One limma model ~0+grp on all 23 arrays; adult HIIT vs CON is the paper-planned exercise contrast (primary); old MICT vs old HIIT is exploratory."
+        }
+      ],
+      "enrichment": [
+        {"execution": "joint/grp_YHIIT_vs_YCON", "ora": true, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Paper's muscle result is GO/PAGE gene-set level (Fig. 4b-c)."},
+        {"execution": "joint/grp_OMICT_vs_OHIIT", "ora": true, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "Exploratory; paper emphasises MICT translation/proteostasis/OXPHOS in old mice (S2.3.p3-p4)."}
+      ]
+    }
+  ]
+}

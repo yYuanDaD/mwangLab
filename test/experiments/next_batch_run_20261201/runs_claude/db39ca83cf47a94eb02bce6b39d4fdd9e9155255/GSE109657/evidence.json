@@ -1,0 +1,1223 @@
+{
+  "schema_version": "1.0",
+  "run_id": "db39ca83cf47a94eb02bce6b39d4fdd9e9155255",
+  "subject_id": "GSE109657",
+  "created_at": "2026-12-01T14:24:10",
+  "finished_at": "2026-12-01T14:24:28",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC6235852.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\rescreen_a\\papers\\PMC6235852.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T14:24:10",
+      "sha256": null,
+      "attributes": {
+        "sha256": "bbe3511ed8b949c777fc15aee4053c6fe954601707302308253098931f5e6e7f",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE109657_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE109657\\GSE109657_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:24:10",
+      "sha256": null,
+      "attributes": {
+        "sha256": "fd5bd0da924d751c62c7ffdfee0e7ebe593dab8a0284277cd66d5ceb55ec8889",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "user",
+      "label": "prep script prep_soft_matrix.py",
+      "uri": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\prep_soft_matrix.py",
+      "locator": null,
+      "captured_at": "2026-12-01T14:24:10",
+      "sha256": null,
+      "attributes": {
+        "sha256": "73ee43fa78459b6fbcfc494aa83340cb0b04242d9893dcaaee47105493a3f73c",
+        "kind": "user"
+      }
+    },
+    {
+      "source_id": "SRC-0004",
+      "origin": "artifact",
+      "label": "GSE109657_gene_level.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\prep\\GSE109657_gene_level.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:24:10",
+      "sha256": null,
+      "attributes": {
+        "sha256": "7263107cea255c160ac5cf450585f3ff9d875aeb734b8800f9723c56e477eb4f",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE109657"
+        ],
+        "assay": "Affymetrix Human Gene 2.0 ST array (GPL16686), vastus lateralis biopsies",
+        "sample_inclusion": "11 untrained young men, biopsy before and 48-72 h after a 6-week supramaximal HIIT (22 arrays); no control group (S3.2.p9)",
+        "factors": {
+          "time": [
+            "pre",
+            "post"
+          ],
+          "subject": "11 men, repeated measure"
+        },
+        "primary_estimand": "Within-subject change in muscle gene expression after 6-week HIIT (post vs pre), paired by subject",
+        "planned_contrasts": [
+          "post vs pre, paired (S2.2.p1; paper: 79 up + 73 down = 152 probe sets/genes)"
+        ],
+        "paper_threshold": {
+          "metric": "FDR",
+          "cutoff": 0.05,
+          "effect_metric": "fold change",
+          "effect_rule": "FC > 1.2 (up) or FC < 0.8 (down)",
+          "source_locator": "S4.13.p2"
+        },
+        "paper_normalization": "Expression Console RMA; probe sets below the mean of 3575 negative-control probes excluded; each value divided by the per-probe median of all samples and log2-transformed (S4.13.p2)",
+        "paper_method": "Paired Student's t-test per probe set, FDR-adjusted (Filgen Microarray Data Analysis Tool v3.2) (S4.13.p2)",
+        "paper_results": "79 up / 73 down (Tables 2-3); GO up: glucose metabolism, ECM, angiogenesis, mitochondrial membrane (S2.2.p1)"
+      },
+      "reason": "Methods S4.9.p1 and S4.13.p2 define the assay, preprocessing, paired t-test and FDR<0.05 with FC>1.2/<0.8; S2.2.p1 and Tables 2-3 give the counts. Single-arm pre/post design; the estimand is the paired training change.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:10"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "matrix_file": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\prep\\GSE109657_gene_level.csv",
+        "owned": true,
+        "checks": [
+          "S4.9.p1 names GSE109657",
+          "GEO: 22 vastus lateralis samples, 11 pre + 11 post HIIT, male, GPL16686 = Human Gene 2.0 ST as in the paper",
+          "submitter institute matches the author group"
+        ],
+        "accession": "GSE109657",
+        "metadata_file": "E:\\agent\\mwangLab_pdf\\data\\GSE109657\\GSE109657_metadata.csv"
+      },
+      "reason": "Paper S4.9.p1 deposits the microarray data under GSE109657; sample counts, tissue, sex and platform match.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0004",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:10"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact:metadata_index",
+        "n_aligned": 22,
+        "n_metadata": 22,
+        "coverage": 1.0,
+        "unmatched_matrix_columns": [],
+        "unmatched_metadata_samples": [],
+        "excluded_samples": {},
+        "derived_columns": {
+          "source": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\aligned_metadata.csv",
+          "columns": {
+            "time": {
+              "source": "title",
+              "regex": "^Muscle_(pre|post)_\\d+$"
+            },
+            "subject": {
+              "source": "title",
+              "regex": "^Muscle_(?:pre|post)_(\\d+)$",
+              "recode": {
+                "1": "S01",
+                "2": "S02",
+                "3": "S03",
+                "4": "S04",
+                "5": "S05",
+                "6": "S06",
+                "7": "S07",
+                "8": "S08",
+                "9": "S09",
+                "10": "S10",
+                "11": "S11"
+              }
+            }
+          },
+          "output": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\design_metadata.csv",
+          "sha256": "fdfd2d57e4f690fa181dcf221308d6a19477165d37bcc327c13aed49d56dea2a",
+          "levels": {
+            "time": {
+              "pre": 11,
+              "post": 11
+            },
+            "subject": {
+              "S01": 2,
+              "S02": 2,
+              "S03": 2,
+              "S04": 2,
+              "S05": 2,
+              "S06": 2,
+              "S07": 2,
+              "S08": 2,
+              "S09": 2,
+              "S10": 2,
+              "S11": 2
+            }
+          }
+        }
+      },
+      "reason": "Matrix columns are GSM IDs extracted from the SOFT sample tables, so exact match on the metadata index. time and subject come from the title (Muscle_pre_N / Muscle_post_N). Pairing by the shared number N is supported by the data: on the 3000 most variable genes, same-number pre/post Spearman correlation averages 0.21 vs -0.08 for other pre/post pairs.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0004",
+        "SRC-0002",
+        "ART-0003",
+        "ART-0004",
+        "ART-0005"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:10"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "matrix_type": "log2 expression (microarray, per-probe median-centred)",
+        "recommended_method": "limma",
+        "profile": {
+          "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\aligned_matrix.csv",
+          "sha256": "7263107cea255c160ac5cf450585f3ff9d875aeb734b8800f9723c56e477eb4f",
+          "n_features": 15628,
+          "n_samples": 22,
+          "annotation_columns_dropped": [],
+          "duplicated_feature_ids": 0,
+          "missing_values": 0,
+          "negative_values": 171850,
+          "negative_fraction": 0.499831,
+          "min": -2.720947414,
+          "max": 3.960523485,
+          "median": 0.0,
+          "integer_fraction": 0.0003,
+          "candidates": [
+            "signed_log_scale (log ratios, M-values, or centered data)"
+          ],
+          "count_evidence": {
+            "n_complete_features": 15628,
+            "non_integer_fraction": 0.9997,
+            "column_sum_min": -678.8871186201892,
+            "column_sum_median": 19.063232183594913,
+            "column_sum_max": 251.42861103763954,
+            "column_sum_cv": null,
+            "column_sums_equal": false,
+            "column_sums_near_1e6": false,
+            "dispersion": {
+              "window": [
+                0.5,
+                10.0
+              ],
+              "n_genes": 0,
+              "median_var_to_mean": null,
+              "pattern": "not_measured"
+            },
+            "verdict": "normalized_likely",
+            "reasons": [
+              "negative values: counts cannot be negative"
+            ]
+          }
+        }
+      },
+      "reason": "No processed matrix file in GEO; the _RAW.tar holds CEL files (no CEL executor/annotation package here). SOFT sample-table VALUEs range -4.5..4.8 with every probe's median across the 22 samples = 0, i.e. log2(RMA value / per-probe median), exactly the paper's S4.13.p2 transform. Log scale -> limma. Per-probe centring is a constant per probe and does not change within-subject differences. Absolute expression is lost, so the paper's negative-control low-expression filter cannot be reproduced. Transcript clusters mapped to symbols via platform GB_ACC (RefSeq) + MyGene.info (16,929 of 53,617 clusters), one cluster per symbol (highest variance) -> 15,628 genes.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:10"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "paired two-group (repeated measures)",
+        "design_column": "time",
+        "control": "pre",
+        "treatment": "post",
+        "contrasts": [
+          {
+            "name": "time_post_vs_pre",
+            "control": "pre",
+            "treatment": "post",
+            "role": "primary"
+          }
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\suitability\\suitability.md",
+          "n_comparisons": 1,
+          "n_analyzable": 1
+        }
+      },
+      "reason": "Single-arm pre/post training study (S4.2.p1); paired by subject as in the paper's paired t-test (S4.13.p2). No control group, so the estimand is the within-subject change after training, which the paper attributes to HIIT (S3.2.p9 limitation recorded as caveat).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0004",
+        "ART-0006"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:14"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "required",
+        "blocking_terms": [
+          "subject"
+        ],
+        "covariates": [
+          {
+            "name": "subject",
+            "disposition": "blocking term (fixed effect) for the paired design"
+          }
+        ],
+        "design_check": {
+          "formula_equivalent": "~ C(time) + C(subject)",
+          "n_samples": 22,
+          "n_columns": 12,
+          "columns": [
+            "Intercept",
+            "time_pre",
+            "subject_S02",
+            "subject_S03",
+            "subject_S04",
+            "subject_S05",
+            "subject_S06",
+            "subject_S07",
+            "subject_S08",
+            "subject_S09",
+            "subject_S10",
+            "subject_S11"
+          ],
+          "rank": 12,
+          "full_rank": true,
+          "residual_df": 10,
+          "levels": {
+            "time": {
+              "pre": 11,
+              "post": 11
+            },
+            "subject": {
+              "S01": 2,
+              "S02": 2,
+              "S03": 2,
+              "S04": 2,
+              "S05": 2,
+              "S06": 2,
+              "S07": 2,
+              "S08": 2,
+              "S09": 2,
+              "S10": 2,
+              "S11": 2
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "post",
+                "S01"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S02"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S03"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S04"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S05"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S06"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S07"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S08"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S09"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S10"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "post",
+                "S11"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S01"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S02"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S03"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S04"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S05"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S06"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S07"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S08"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S09"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S10"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "pre",
+                "S11"
+              ],
+              "n": 1
+            }
+          ],
+          "min_cell_size": 1,
+          "missing_values": {}
+        },
+        "confounding": [
+          {
+            "column": "title",
+            "n_levels": 22,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "geo_accession",
+            "n_levels": 22,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "status",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "submission_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "last_update_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "type",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "channel_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "source_name_ch1",
+            "n_levels": 2,
+            "status": "complete_confounding",
+            "crosstab": {
+              "post": {
+                "vastus lateralis muscle, after HIIT": 11,
+                "vastus lateralis muscle, before HIIT": 0
+              },
+              "pre": {
+                "vastus lateralis muscle, after HIIT": 0,
+                "vastus lateralis muscle, before HIIT": 11
+              }
+            }
+          },
+          {
+            "column": "organism_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "taxid_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.0.tissue",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.1.gender",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.2.time point",
+            "n_levels": 2,
+            "status": "complete_confounding",
+            "crosstab": {
+              "post": {
+                "post": 11,
+                "pre": 0
+              },
+              "pre": {
+                "post": 0,
+                "pre": 11
+              }
+            }
+          },
+          {
+            "column": "molecule_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "extract_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "label_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "label_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "hyb_protocol",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "scan_protocol",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_processing",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "platform_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_name",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_department",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_institute",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_address",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_city",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_state",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_zip/postal_code",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_country",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "supplementary_file",
+            "n_levels": 22,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "series_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_row_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "subject",
+            "n_levels": 11,
+            "status": "crossed",
+            "crosstab": {
+              "post": {
+                "S01": 1,
+                "S02": 1,
+                "S03": 1,
+                "S04": 1,
+                "S05": 1,
+                "S06": 1,
+                "S07": 1,
+                "S08": 1,
+                "S09": 1,
+                "S10": 1,
+                "S11": 1
+              },
+              "pre": {
+                "S01": 1,
+                "S02": 1,
+                "S03": 1,
+                "S04": 1,
+                "S05": 1,
+                "S06": 1,
+                "S07": 1,
+                "S08": 1,
+                "S09": 1,
+                "S10": 1,
+                "S11": 1
+              }
+            }
+          }
+        ]
+      },
+      "reason": "Repeated biopsies from the same 11 men; subject is the blocking unit (paired t-test in S4.13.p2). No batch or other covariates recorded in GEO.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0004",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:14"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "matrix_type": "log2 expression (microarray, per-probe median-centred)",
+        "method": "limma (moderated t, ~ subject + time)",
+        "formula": "~ subject + time",
+        "paper_route": {
+          "method": "paired Student's t-test per probe set after negative-control expression filter (Filgen MDAT)",
+          "status": "blocked",
+          "reason": "No paired ordinary t-test executor in the runner, and the low-expression filter needs absolute RMA values that the deposited median-centred values no longer carry (CEL re-processing needs oligo/pd.hugene.2.0.st, not installed)."
+        },
+        "deviations": [
+          "limma moderated paired t (subject fixed effect) instead of ordinary paired t-test",
+          "no negative-control low-expression filter; gene universe = RefSeq-annotated transcript clusters (15,628 symbols) instead of the paper's filtered probe sets",
+          "gene-level (one transcript cluster per symbol) instead of probe-set level; clusters without a RefSeq GB_ACC in GPL16686 (e.g. PPARGC1A, MYH1, snoRNAs, LOC genes) are absent"
+        ]
+      },
+      "reason": "Log-scale array data -> limma, the validated alternative to the paper's paired t; subject block reproduces the pairing.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:14"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.2630344,
+          "effect_cutoff_down": 0.3219281,
+          "inclusive": false
+        },
+        "threshold_source": "paper_on_deviation_route",
+        "applied_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.2630344,
+          "effect_cutoff_down": 0.3219281,
+          "inclusive": false
+        },
+        "audit_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": null
+        },
+        "deviation_note": "Paper rule FDR<0.05 and FC>1.2 or FC<0.8 (log2 0.2630344 up, -0.3219281 down) applied to the limma route."
+      },
+      "reason": "S4.13.p2: FC >1.2 or <0.8 and FDR <0.05; exact log2 conversions log2(1.2)=0.2630344, log2(0.8)=-0.3219281.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:14"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "run_limma_analysis",
+        "subset": "time_post_vs_pre",
+        "role": "primary",
+        "tool": "tools.limma_tools:run_limma_analysis",
+        "n_samples": 22,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\aligned_matrix.csv",
+        "formula": "~ subject + time",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\time_post_vs_pre\\DEG_results_post_vs_pre.csv"
+        ],
+        "counts": {
+          "time_post_vs_pre": {
+            "applied": {
+              "rule": "padj < 0.05 and (log2FoldChange > 0.263034 or log2FoldChange < -0.321928)",
+              "n_tested": 15628,
+              "n_significant": 86,
+              "n_up": 31,
+              "n_down": 55,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 15628,
+              "n_significant": 127,
+              "n_up": 34,
+              "n_down": 93,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "Paired post vs pre HIIT, subject as blocking term.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:20"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "enrichment",
+      "selected": {
+        "organism": "Human",
+        "subset": "time_post_vs_pre",
+        "feature_id_type": "gene_symbol",
+        "method": "ORA (Enrichr GO BP/MF/CC + KEGG)",
+        "gene_sets": "Enrichr GO_Biological_Process_2023, GO_Molecular_Function_2023, GO_Cellular_Component_2023, KEGG",
+        "input_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.2630344,
+          "effect_cutoff_down": 0.3219281,
+          "inclusive": false
+        },
+        "direction": "up",
+        "input_threshold_source": "applied",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_up\\DEG_results_post_vs_pre_GO_Biological_Process_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_up\\DEG_results_post_vs_pre_GO_Cellular_Component_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_up\\DEG_results_post_vs_pre_GO_Molecular_Function_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_up\\DEG_results_post_vs_pre_KEGG_2021_Human.csv"
+        ],
+        "summary": "Enrichment analysis complete for 31 Human genes (direction=up, padj<0.05, |log2FC|>0.2630344). ### GO_Biological_Process_2023 — top 10 terms (sorted by adjusted p): - Positive Regulation Of Cell Junction Assembly (GO:1901890) | padj=1.15e-01 | overlap=2/61 | genes=IRX3;KDR - Positive Regulation Of Gap Junction Assembly (GO:1903598) | padj=1.15e-01 | overlap=1/5 | genes=IRX3 - His-Purkinje System Development (GO:0003164) | padj=1.15e-01 | overlap=1/5 | genes=IRX3 - Vascular Endothelial Growth Factor Receptor-2 Signaling Pathway (GO:0036324) | padj=1.15e-01 | overlap=1/5 | genes=KDR - Chitin Catabolic Process (GO:0006032) | padj=1.15e-01 | overlap=1/5 | genes=CHIT1 - Chitin Metabolic Process (GO:0006030) | padj=1.15e-01 | overlap=1/5 | genes=CHIT1 - Regulation Of Digestive System Process (GO:0044058) | padj=1.15e-01 | overlap=1/6 | genes=SGK1 - Positive Regulation Of Membrane Depolarization (GO:1904181) | padj=1.15e-01 | overlap=1/6 | genes=KDR - Vascular Wound Healing (GO:0061042) | padj=1.15e-01 | overlap=1/6 | genes=KDR - Histidine Catabolic Process (GO:0006548) | padj=1.15e-01 | overlap=1/6 | genes=CARNS1 ### GO_Molecular_Function_2023 — top 10 terms (sorted by adjusted p): - Chitinase Activity (GO:0004568) | padj=1.36e-01 | overlap=1/5 | genes=CHIT1 - Myosin Light Chain Binding (GO:0032027) | padj=1.36e-01 | overlap=1/5 | genes=IQGAP3 - Vascular Endothelial Growth Factor Receptor Activity (GO:0005021) | padj=1.36e-01 | overlap=1/6 | genes=KDR - Ionotropic Glutamate Rece..."
+      },
+      "reason": "Paper reports GO/pathway enrichment of up-regulated genes (S2.2.p1).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0007"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:21"
+    },
+    {
+      "decision_id": "DEC-0011",
+      "step": "enrichment",
+      "selected": {
+        "organism": "Human",
+        "subset": "time_post_vs_pre",
+        "feature_id_type": "gene_symbol",
+        "method": "ORA (Enrichr GO BP/MF/CC + KEGG)",
+        "gene_sets": "Enrichr GO_Biological_Process_2023, GO_Molecular_Function_2023, GO_Cellular_Component_2023, KEGG",
+        "input_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 0.2630344,
+          "effect_cutoff_down": 0.3219281,
+          "inclusive": false
+        },
+        "direction": "down",
+        "input_threshold_source": "applied",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_down\\DEG_results_post_vs_pre_GO_Biological_Process_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_down\\DEG_results_post_vs_pre_GO_Cellular_Component_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_down\\DEG_results_post_vs_pre_GO_Molecular_Function_2023.csv",
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\ora_down\\DEG_results_post_vs_pre_KEGG_2021_Human.csv"
+        ],
+        "summary": "Enrichment analysis complete for 81 Human genes (direction=down, padj<0.05, |log2FC|>0.2630344). ### GO_Biological_Process_2023 — top 10 terms (sorted by adjusted p): - Negative Regulation Of Translational Initiation (GO:0045947) | padj=1.17e-02 | overlap=3/13 | genes=PAIP2B;PAIP2;C8ORF88 - Regulation Of Translational Initiation (GO:0006446) | padj=4.60e-02 | overlap=4/65 | genes=PAIP2B;HSPB1;PAIP2;C8ORF88 - Multi-Pass Transmembrane Protein Insertion Into ER Membrane (GO:0160063) | padj=9.78e-02 | overlap=2/8 | genes=NOMO3;NOMO2 - Response To Unfolded Protein (GO:0006986) | padj=1.24e-01 | overlap=3/44 | genes=DERL1;HSPB1;HSPB3 - Positive Regulation Of Granulocyte Macrophage Colony-Stimulating Factor Production (GO:0032725) | padj=1.61e-01 | overlap=2/13 | genes=IL18;IL17D - Regulation Of Granulocyte Macrophage Colony-Stimulating Factor Production (GO:0032645) | padj=1.80e-01 | overlap=2/15 | genes=IL18;IL17D - Circulatory System Development (GO:0072359) | padj=1.91e-01 | overlap=4/132 | genes=KAT2B;PDLIM3;FLRT3;ALPK3 - Establishment Of Skin Barrier (GO:0061436) | padj=2.12e-01 | overlap=2/19 | genes=IL18;TP63 - Response To Cadmium Ion (GO:0046686) | padj=2.12e-01 | overlap=2/21 | genes=MT1X;EGFR - Skin Epidermis Development (GO:0098773) | padj=2.12e-01 | overlap=2/21 | genes=IL18;TP63 ### GO_Molecular_Function_2023 — top 10 terms (sorted by adjusted p): - Calmodulin-Dependent Protein Kinase Activity (GO:0004683) | padj=1.12e-02 | overlap=3/23 | genes=MYLK2;EEF2K;MKNK2 - M..."
+      },
+      "reason": "Paper reports GO/pathway enrichment of down-regulated genes (S2.2.p1).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0007"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:23"
+    },
+    {
+      "decision_id": "DEC-0012",
+      "step": "enrichment",
+      "selected": {
+        "organism": "Human",
+        "subset": "time_post_vs_pre",
+        "feature_id_type": "gene_symbol",
+        "method": "GSEA preranked (gseapy prerank)",
+        "gene_sets": "MSigDB Hallmark",
+        "ranking_metric": "stat",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\enrichment_time_post_vs_pre\\gsea\\DEG_results_post_vs_pre_GSEA_Hallmark.csv"
+        ],
+        "summary": "GSEA complete on 15628 Human genes ranked by 'stat'. 50 Hallmark sets tested, 23 significant at FDR q < 0.25. ### Top 10 UP (NES > 0, enriched in treatment): - HALLMARK_OXIDATIVE_PHOSPHORYLATION | NES=2.29 | NOM p=0.00e+00 | FDR q=0.00e+00 - HALLMARK_HEDGEHOG_SIGNALING | NES=1.64 | NOM p=1.66e-02 | FDR q=4.18e-02 - HALLMARK_ESTROGEN_RESPONSE_LATE | NES=1.38 | NOM p=1.13e-02 | FDR q=2.41e-01 - HALLMARK_ALLOGRAFT_REJECTION | NES=1.29 | NOM p=2.07e-02 | FDR q=3.42e-01 - HALLMARK_KRAS_SIGNALING_DN | NES=1.29 | NOM p=5.32e-02 | FDR q=2.83e-01 - HALLMARK_ANGIOGENESIS | NES=1.27 | NOM p=1.21e-01 | FDR q=2.68e-01 - HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION | NES=1.27 | NOM p=6.27e-02 | FDR q=2.38e-01 - HALLMARK_APICAL_JUNCTION | NES=1.23 | NOM p=5.70e-02 | FDR q=2.63e-01 - HALLMARK_HYPOXIA | NES=1.23 | NOM p=7.94e-02 | FDR q=2.40e-01 - HALLMARK_COAGULATION | NES=1.13 | NOM p=2.23e-01 | FDR q=4.31e-01 ### Top 10 DOWN (NES < 0, depleted in treatment): - HALLMARK_PROTEIN_SECRETION | NES=-2.31 | NOM p=0.00e+00 | FDR q=0.00e+00 - HALLMARK_TGF_BETA_SIGNALING | NES=-1.66 | NOM p=6.02e-03 | FDR q=4.72e-02 - HALLMARK_CHOLESTEROL_HOMEOSTASIS | NES=-1.58 | NOM p=1.24e-02 | FDR q=7.84e-02 - HALLMARK_UV_RESPONSE_DN | NES=-1.55 | NOM p=6.89e-03 | FDR q=7.35e-02 - HALLMARK_UNFOLDED_PROTEIN_RESPONSE | NES=-1.55 | NOM p=5.96e-03 | FDR q=5.92e-02 - HALLMARK_HEME_METABOLISM | NES=-1.54 | NOM p=5.51e-03 | FDR q=5.39e-02 - HALLMARK_G2M_CHECKPOINT | NES=-1.51 | NOM p=6.68e-03 | FDR q=6.35e-02 - HALLMA..."
+      },
+      "reason": "Full-ranking Hallmark GSEA as a threshold-free complement.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0007"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:28"
+    },
+    {
+      "decision_id": "DEC-0013",
+      "step": "study",
+      "selected": {
+        "route": "declared_deviation",
+        "caveats": [
+          "No non-training control group: the change post vs pre includes any time/biopsy effect (paper S3.2.p9).",
+          "Different gene universe and no expression filter changes the FDR denominator; counts are not directly comparable.",
+          "Paper's tables count probe sets incl. snoRNA/miRNA/LOC clusters that lack RefSeq accessions here."
+        ],
+        "results": {
+          "time_post_vs_pre": {
+            "n_deg": 86,
+            "up": 31,
+            "down": 55,
+            "rule": "padj < 0.05 and (log2FoldChange > 0.263034 or log2FoldChange < -0.321928)",
+            "audit_n": 127
+          }
+        },
+        "paper_counts": {
+          "time_post_vs_pre": 152
+        },
+        "comparison": {
+          "time_post_vs_pre": {
+            "ours": 86,
+            "paper": 152
+          }
+        },
+        "paper_gene_check": {
+          "time_post_vs_pre": {
+            "NMRK2": {
+              "AveExpr": -0.2594,
+              "log2FoldChange": 2.1869,
+              "padj": 1.13e-06,
+              "pvalue": 7.22e-11
+            },
+            "CA14": {
+              "AveExpr": -0.1027,
+              "log2FoldChange": 1.1745,
+              "padj": 0.00699,
+              "pvalue": 4.92e-06
+            },
+            "CARNS1": {
+              "AveExpr": 0.0076,
+              "log2FoldChange": 0.3563,
+              "padj": 0.0165,
+              "pvalue": 3.33e-05
+            },
+            "FGF6": {
+              "AveExpr": -0.0302,
+              "log2FoldChange": 0.4355,
+              "padj": 0.00257,
+              "pvalue": 1.15e-06
+            },
+            "MYLK4": null,
+            "PGK1": {
+              "AveExpr": 0.0231,
+              "log2FoldChange": 0.2625,
+              "padj": 0.0391,
+              "pvalue": 0.000218
+            },
+            "PPP1R3C": null,
+            "SGK1": {
+              "AveExpr": -0.0522,
+              "log2FoldChange": 0.4417,
+              "padj": 0.0322,
+              "pvalue": 0.000156
+            },
+            "PKM": null,
+            "KDR": {
+              "AveExpr": -0.0319,
+              "log2FoldChange": 0.3992,
+              "padj": 0.0213,
+              "pvalue": 5.45e-05
+            },
+            "COL4A1": null,
+            "MSTN": {
+              "AveExpr": 0.1069,
+              "log2FoldChange": -0.8675,
+              "padj": 0.000458,
+              "pvalue": 5.86e-08
+            },
+            "ASB15": {
+              "AveExpr": 0.0244,
+              "log2FoldChange": -0.5208,
+              "padj": 0.000764,
+              "pvalue": 1.47e-07
+            },
+            "NRAP": {
+              "AveExpr": 0.0032,
+              "log2FoldChange": -0.4301,
+              "padj": 0.00257,
+              "pvalue": 1.1e-06
+            },
+            "ALDH2": {
+              "AveExpr": -0.0341,
+              "log2FoldChange": -0.4909,
+              "padj": 0.00145,
+              "pvalue": 4.29e-07
+            },
+            "MYLK2": {
+              "AveExpr": 0.03,
+              "log2FoldChange": -0.3913,
+              "padj": 0.0497,
+              "pvalue": 0.000396
+            },
+            "SMTNL1": {
+              "AveExpr": 0.0376,
+              "log2FoldChange": -0.7966,
+              "padj": 0.0155,
+              "pvalue": 2.16e-05
+            },
+            "LGR5": {
+              "AveExpr": -0.1375,
+              "log2FoldChange": -0.8459,
+              "padj": 0.0199,
+              "pvalue": 4.96e-05
+            }
+          }
+        }
+      },
+      "reason": "Paper Tables 2-3: 79 up, 73 down; named up genes (S2.3.p1) and down genes (Table 3).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0003"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:24:28"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\paper_reconstruction.json",
+      "role": "paper_reconstruction",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "19f69c5b05b4acb2d4e85e528e1a830694f26aae8e5095c71bf05ace7fcf31ae",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\paper_data_discrepancies.json",
+      "role": "paper_data_discrepancies",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "14fee7a6179266ad3185009d8875c09556cf1e4e534750bc1e7c0f997ceef8df",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\aligned_matrix.csv",
+      "role": "aligned_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "7263107cea255c160ac5cf450585f3ff9d875aeb734b8800f9723c56e477eb4f",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\design_metadata.csv",
+      "role": "design_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "fdfd2d57e4f690fa181dcf221308d6a19477165d37bcc327c13aed49d56dea2a",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\aligned\\alignment_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "6189438b0fc78ca23423103c01f622f623e30125f3cd7ca6a3518485b5406efb",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "ea08ce3c5e56d45339de0f6b19bebc134610e13c900f945eb396848d79b64131",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\results\\time_post_vs_pre\\DEG_results_post_vs_pre.csv",
+      "role": "deg_time_post_vs_pre",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "a1b12d34869b904af50b2cc852ed55268362ac559766c00f7352e9b2ce87a7a6",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\db39ca83cf47a94eb02bce6b39d4fdd9e9155255\\GSE109657\\reproduction_summary.json",
+      "role": "reproduction_summary",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "3c331604488aca4a7bef1bd27c0fe860592ce91354e7235abaa004414e9b8a72",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

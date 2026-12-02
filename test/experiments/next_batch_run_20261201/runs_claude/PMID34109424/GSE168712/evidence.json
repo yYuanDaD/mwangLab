@@ -1,0 +1,838 @@
+{
+  "schema_version": "1.0",
+  "run_id": "PMID34109424",
+  "subject_id": "GSE168712",
+  "created_at": "2026-12-01T14:14:04",
+  "finished_at": "2026-12-01T14:14:13",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC8201655.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\multi_b\\papers\\PMC8201655.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T14:14:04",
+      "sha256": null,
+      "attributes": {
+        "sha256": "1e7cbc1faccb07b5006f54a6c310ae1f62b2d609193163ffb1bca21095d2201f",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE168712_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE168712\\GSE168712_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:14:04",
+      "sha256": null,
+      "attributes": {
+        "sha256": "99420d022a8ee31445031115afb2455e1677495a76aadc74850b9d1e61074b84",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "user",
+      "label": "prep script prep_mirna.py",
+      "uri": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\prep_mirna.py",
+      "locator": null,
+      "captured_at": "2026-12-01T14:14:04",
+      "sha256": null,
+      "attributes": {
+        "sha256": "ac9d816fec8c637d41c4363778f727488e83c5ccde9ca3c54ee33a914a842bbc",
+        "kind": "user"
+      }
+    },
+    {
+      "source_id": "SRC-0004",
+      "origin": "artifact",
+      "label": "GSE168712_mirna_raw_counts.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712_mirna_raw_counts.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T14:14:04",
+      "sha256": null,
+      "attributes": {
+        "sha256": "48dfe2ef9d9ed51017636a87d2dc4ddfab759f3e2e8513de50f680800e32a951",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE168713 (SuperSeries, DA.p1)",
+          "GSE168712 (miRNA-seq)",
+          "GSE168711 (lncRNA-seq)"
+        ],
+        "primary_estimand": "Effect of 8 weeks moderate treadmill exercise vs cage control on miRNA expression in rat femur/tibia (S1.p3, S2.1.1.p1)",
+        "planned_contrasts": [
+          "exercise vs control, miRNA-seq (S3.1.2.p1; paper: 16 up + 2 down = 18 DEMs)"
+        ],
+        "factors": {
+          "group": [
+            "exercise",
+            "control"
+          ]
+        },
+        "inclusion": "12 male 8-wk SD rats randomized 6/6 (S2.1.1.p1); GEO deposits 3 libraries per group",
+        "paper_method": "edgeR (S2.1.7.p1, FIG3); vendor ACGT101-miR (LC Sciences) pipeline (S2.1.5.p1)",
+        "paper_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": false,
+          "source_locator": "S3.1.2.p1"
+        },
+        "paper_results": "16 up / 2 down miRNAs; qPCR-validated up: miR-9942, miR-30d, miR-7704, miR-5100, miR-1260 (S3.1.2.p1)"
+      },
+      "reason": "Two-arm randomized rat treadmill study (S2.1.1.p1). DE by edgeR with |log2FC|>1 and P<0.05 (S3.1.2.p1; methods S2.1.7.p1 write >=1 and <=0.05 for replicated designs, an immaterial boundary difference). Raw p, not FDR.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:04"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "matrix_file": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712_mirna_raw_counts.csv",
+        "owned": true,
+        "checks": [
+          "DA.p1 cites SuperSeries GSE168713; GSE168712 series_id lists GSE168713",
+          "growth_protocol matches S2.1.1.p1 verbatim (12 SD rats, 8 wk treadmill, 10->20 m/min)",
+          "library_strategy miRNA-Seq on HiSeq 2500 matches S2.1.5.p1"
+        ],
+        "accession": "GSE168712",
+        "metadata_file": "E:\\agent\\mwangLab_pdf\\data\\GSE168712\\GSE168712_metadata.csv"
+      },
+      "reason": "Same lab, same protocol text, SuperSeries cited by the paper. GEO characteristics label the cell type as BMSCs while the paper says femur/tibia RNA; recorded as a discrepancy (tissue label), not an ownership failure.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0004",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:04"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact:key",
+        "n_aligned": 6,
+        "n_metadata": 6,
+        "coverage": 1.0,
+        "unmatched_matrix_columns": [],
+        "unmatched_metadata_samples": [],
+        "excluded_samples": {},
+        "derived_columns": {
+          "source": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\aligned_metadata.csv",
+          "columns": {
+            "grp": {
+              "source": "characteristics_ch1.1.group",
+              "regex": "^(exercise|control) group$",
+              "recode": {
+                "exercise": "EX",
+                "control": "CON"
+              }
+            }
+          },
+          "output": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\design_metadata.csv",
+          "sha256": "1b589e155cacf30d98ea13b3c13d5ce16c1bec96bcbe0a4168657e67e850ccca",
+          "levels": {
+            "grp": {
+              "EX": 3,
+              "CON": 3
+            }
+          }
+        }
+      },
+      "reason": "Matrix columns TrainedN/ControlN were renamed to treadmill_N/NC_N in prep_mirna.py; the vendor-to-GEO label pairing is recorded in the sister series GSE168711 (title 'treadmill 1' <-> description 'Trained1', 'NC1' <-> 'Control1'). Key derived from title, exact match. Group from characteristics group.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0004",
+        "SRC-0002",
+        "ART-0003",
+        "ART-0004",
+        "ART-0005"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:04"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "source": "GSE168712_All_Expressed_miRNA.csv '(raw)' columns, extracted by prep_mirna.py (legend rows removed, duplicated precursor rows with identical counts collapsed)",
+        "paper_input": "ACGT101-miR read counts into edgeR",
+        "matrix_type": "estimated counts",
+        "recommended_method": "edgeR",
+        "profile": {
+          "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\aligned_matrix.csv",
+          "sha256": "e1de4c3ef6a31ee8e04f07737c5b91cc88a7581d2bc027974380266f341fcb95",
+          "n_features": 1253,
+          "n_samples": 6,
+          "annotation_columns_dropped": [],
+          "duplicated_feature_ids": 0,
+          "missing_values": 0,
+          "negative_values": 0,
+          "negative_fraction": 0.0,
+          "min": 0.0,
+          "max": 926771.0,
+          "median": 6.5,
+          "integer_fraction": 0.9018,
+          "candidates": [
+            "linear_normalized (FPKM/TPM/RPKM/intensity) or estimated_counts"
+          ],
+          "count_evidence": {
+            "n_complete_features": 1253,
+            "non_integer_fraction": 0.0982,
+            "column_sum_min": 1080913.9166666667,
+            "column_sum_median": 2809368.6083333334,
+            "column_sum_max": 4109556.700000001,
+            "column_sum_cv": 0.475394,
+            "column_sums_equal": false,
+            "column_sums_near_1e6": false,
+            "dispersion": {
+              "window": [
+                0.5,
+                10.0
+              ],
+              "n_genes": 642,
+              "median_var_to_mean": 6.0,
+              "pattern": "poisson_or_wider"
+            },
+            "verdict": "unclear",
+            "reasons": [
+              "non-integer values with count-like spread: estimated counts or normalised values; check provenance"
+            ]
+          }
+        }
+      },
+      "reason": "The '(raw)' columns are read counts with ~10% half-integer values (multi-mapped reads split across loci, e.g. 4.5, 60.5); the '(norm)' columns are vendor-normalized and not used. These are estimated counts; round for count models.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:04"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "two-group",
+        "design_column": "grp",
+        "control": "CON",
+        "treatment": "EX",
+        "contrasts": [
+          {
+            "name": "grp_EX_vs_CON",
+            "control": "CON",
+            "treatment": "EX",
+            "role": "primary"
+          }
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\suitability\\suitability.md",
+          "n_comparisons": 1,
+          "n_analyzable": 1
+        }
+      },
+      "reason": "Single randomized exercise vs control factor (S2.1.1.p1); n=3 per group in GEO.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0004",
+        "ART-0006"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:07"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "not_required",
+        "blocking_terms": [],
+        "covariates": [],
+        "design_check": {
+          "formula_equivalent": "~ C(grp)",
+          "n_samples": 6,
+          "n_columns": 2,
+          "columns": [
+            "Intercept",
+            "grp_EX"
+          ],
+          "rank": 2,
+          "full_rank": true,
+          "residual_df": 4,
+          "levels": {
+            "grp": {
+              "EX": 3,
+              "CON": 3
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "CON"
+              ],
+              "n": 3
+            },
+            {
+              "cell": [
+                "EX"
+              ],
+              "n": 3
+            }
+          ],
+          "min_cell_size": 3,
+          "missing_values": {}
+        },
+        "confounding": [
+          {
+            "column": "title",
+            "n_levels": 6,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "geo_accession",
+            "n_levels": 6,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "status",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "submission_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "last_update_date",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "type",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "channel_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "source_name_ch1",
+            "n_levels": 2,
+            "status": "complete_confounding",
+            "crosstab": {
+              "CON": {
+                "control group_BMSCs": 3,
+                "exercise group_BMSCs": 0
+              },
+              "EX": {
+                "control group_BMSCs": 0,
+                "exercise group_BMSCs": 3
+              }
+            }
+          },
+          {
+            "column": "organism_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "taxid_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.0.strain",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "characteristics_ch1.1.group",
+            "n_levels": 2,
+            "status": "complete_confounding",
+            "crosstab": {
+              "CON": {
+                "control group": 3,
+                "exercise group": 0
+              },
+              "EX": {
+                "control group": 0,
+                "exercise group": 3
+              }
+            }
+          },
+          {
+            "column": "characteristics_ch1.2.cell type",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "growth_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "molecule_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "extract_protocol_ch1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_processing",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "platform_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_name",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_email",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_institute",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_address",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_city",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_zip/postal_code",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "contact_country",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "instrument_model",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_selection",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_source",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "library_strategy",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "relation",
+            "n_levels": 6,
+            "status": "sample_identifier"
+          },
+          {
+            "column": "supplementary_file_1",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "series_id",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "data_row_count",
+            "n_levels": 1,
+            "status": "constant"
+          },
+          {
+            "column": "key",
+            "n_levels": 6,
+            "status": "sample_identifier"
+          }
+        ]
+      },
+      "reason": "Independent animals randomized to arms; no batch, pairing or sex variation (all male).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0004",
+        "SRC-0002",
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:07"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "matrix_type": "estimated counts",
+        "method": "edgeR (inmoose, TMM + GLM QL F-test)",
+        "formula": "~ grp",
+        "rounding_documented": true,
+        "paper_route": {
+          "method": "edgeR",
+          "status": "reproduced"
+        },
+        "deviations": [
+          "Half-integer estimated counts rounded to integers",
+          "inmoose edgeR QL F-test; the vendor pipeline's exact edgeR test (exactTest vs QL) is not stated"
+        ],
+        "transform": "round"
+      },
+      "reason": "Paper used edgeR (S2.1.7.p1). edgeR executor needs integers; counts rounded (documented).",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "SRC-0001"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:07"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": false
+        },
+        "threshold_source": "paper",
+        "applied_threshold": {
+          "metric": "pvalue",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": 1.0,
+          "inclusive": false
+        },
+        "audit_threshold": {
+          "metric": "padj",
+          "cutoff": 0.05,
+          "effect_metric": "log2FoldChange",
+          "effect_cutoff": null
+        }
+      },
+      "reason": "S3.1.2.p1: log2 fold change >1 and P<0.05 (raw P). Audit: BH FDR<0.05, no FC.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:07"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "run_edger_analysis",
+        "subset": "grp_EX_vs_CON",
+        "role": "primary",
+        "tool": "tools.edger_tools:run_edger_analysis",
+        "n_samples": 6,
+        "matrix": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\transformed\\rounded_counts.csv",
+        "transform": "round",
+        "formula": "~ grp",
+        "outputs": [
+          "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\results\\grp_EX_vs_CON\\DEG_results_EX_vs_CON.csv"
+        ],
+        "counts": {
+          "grp_EX_vs_CON": {
+            "applied": {
+              "rule": "pvalue < 0.05 and |log2FoldChange| > 1",
+              "n_tested": 1253,
+              "n_significant": 62,
+              "n_up": 42,
+              "n_down": 20,
+              "deg_sanity": "ok"
+            },
+            "audit": {
+              "rule": "padj < 0.05",
+              "n_tested": 1253,
+              "n_significant": 14,
+              "n_up": 5,
+              "n_down": 9,
+              "deg_sanity": "ok"
+            }
+          }
+        }
+      },
+      "reason": "paper's edgeR two-group comparison",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0003",
+        "ART-0004"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:13"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "study",
+      "selected": {
+        "route": "paper_aligned",
+        "caveats": [
+          "GEO deposits 3 libraries per arm while the paper randomized 6 per arm; whether libraries were pooled is not stated",
+          "GEO labels the samples BMSCs; the paper says RNA from femur and tibia",
+          "Raw P threshold without multiple-testing control, as in the paper"
+        ],
+        "results": {
+          "grp_EX_vs_CON": {
+            "n_deg": 62,
+            "up": 42,
+            "down": 20,
+            "rule": "pvalue < 0.05 and |log2FoldChange| > 1",
+            "audit_n": 14
+          }
+        },
+        "paper_counts": {
+          "grp_EX_vs_CON": 18
+        },
+        "comparison": {
+          "grp_EX_vs_CON": {
+            "ours": 62,
+            "paper": 18
+          }
+        },
+        "paper_gene_check": {
+          "grp_EX_vs_CON": {
+            "cja-mir-9942-p3": {
+              "log2FoldChange": 3.0341,
+              "padj": 0.76,
+              "pvalue": 0.276
+            },
+            "rno-miR-30d-3p": {
+              "log2FoldChange": 2.6109,
+              "padj": 0.76,
+              "pvalue": 0.262
+            },
+            "hsa-miR-7704_R-1_1ss16CT": {
+              "log2FoldChange": 2.1939,
+              "padj": 0.76,
+              "pvalue": 0.0783
+            },
+            "hsa-mir-5100-p5_1ss17TC": {
+              "log2FoldChange": 1.8579,
+              "padj": 0.33,
+              "pvalue": 0.00871
+            },
+            "cgr-miR-1260": {
+              "log2FoldChange": 1.7413,
+              "padj": 0.224,
+              "pvalue": 0.0052
+            }
+          }
+        }
+      },
+      "reason": "Paper-aligned edgeR on the deposited raw counts with the paper's threshold. Paper genes mapped to the matrix's miR_name entries for miR-9942(-3p), miR-30d(-3p), miR-7704, miR-5100(-p5), miR-1260.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0003"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T14:14:13"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\paper_reconstruction.json",
+      "role": "paper_reconstruction",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "659e23eb94a25002f323d1394245947b74b7253079cfbc98536105e0fdfe1df8",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\paper_data_discrepancies.json",
+      "role": "paper_data_discrepancies",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "3a26d0fb829ef3a457161f1360cb647f76b46a1e814c4de2f977064c70e7a022",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\aligned_matrix.csv",
+      "role": "aligned_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "e1de4c3ef6a31ee8e04f07737c5b91cc88a7581d2bc027974380266f341fcb95",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\design_metadata.csv",
+      "role": "design_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "1b589e155cacf30d98ea13b3c13d5ce16c1bec96bcbe0a4168657e67e850ccca",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\aligned\\alignment_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "fb216ce3ab49b35eeec9b2f8272276924809fcd22e77a286197a32719a759073",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "5b1441071681890aaf9740efed123c152047c4cac3a0d61a541b920abdc63ede",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\transformed\\rounded_counts.csv",
+      "role": "transformed_matrix",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "b662b310f4797f4e9486907371f6cd2fd47b95e351e9d9206bfe8dee0b9a78bc",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\results\\grp_EX_vs_CON\\DEG_results_EX_vs_CON.csv",
+      "role": "deg_grp_EX_vs_CON",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "38d8dec255e0ab1f27bd9ef3e84e845820bec92f1f0091768a73153d89609ac5",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0009",
+      "path": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID34109424\\GSE168712\\reproduction_summary.json",
+      "role": "reproduction_summary",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "ff898df425977e0df3708c92b85516f9838e1bcd8c065885931521ad34a5886f",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

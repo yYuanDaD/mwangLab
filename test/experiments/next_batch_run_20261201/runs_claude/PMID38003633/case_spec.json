@@ -1,0 +1,134 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID38003633",
+  "request": "Analyze GSE243228 (microarray, screen route limma_array) for PMID 38003633 (Maternal Exercise Prior to and during Gestation Induces Sex-Specific Alterations in the Mouse Placenta.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE243228",
+      "accession": "GSE243228",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_a/papers/PMC10671464.paper.md"],
+        "metadata": "GSE243228/GSE243228_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID38003633/GSE243228_soft_values.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID38003633/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE243228"],
+            "assay": "Affymetrix GeneChip Mouse Genome 230 2.0 (GPL1261), RMA log2 (S4.3.p1)",
+            "sample_inclusion": "12 arrays: sex-stratified placenta RNA pools from different dams, 3 per sex x treatment (6 EX, 6 SED; S4.3.p1, FIG3)",
+            "factors": {"treatment": ["SED", "EX"], "fetal sex": ["Male", "Female"]},
+            "primary_estimand": "Effect of maternal voluntary wheel running (EX vs SED) on placental transcript expression, separately in male and female placentas",
+            "planned_contrasts": [
+              "Male placenta EX vs SED (S2.3.p1; paper: 283 transcripts, Table S6)",
+              "Female placenta EX vs SED (S2.3.p1; paper: 661 transcripts, Table S2)"
+            ],
+            "secondary_contrasts_not_exercise": "Female vs Male within EX (56) and within SED (42) at +/-1.2-fold p<0.05 (S2.3.p1); sex effect, not the exercise estimand",
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.4854268, "source_locator": "S4.3.p1; FIG3", "note": "+/-1.4-fold (minimum) and Student's t-test p < 0.05, unadjusted"},
+            "paper_method": "RMA (affy), per-sex Student's t-test EX vs SED; limma/sva named as packages used",
+            "paper_results": "283 male / 661 female DEGs; 28 shared; male: down lipid metabolism (Apoc1-4, Lpl, Acox1, Cyp11a1); female: up muscle differentiation (Notch1, Hdac4, Hdac9, myosins)"
+          },
+          "reasoning": "S4.3.p1 gives arrays, RMA, Student's t-test and the +/-1.4-fold p<0.05 filter; S2.3.p1 and S3.p3 give the per-sex counts 283 (male) and 661 (female). FIG3 legend: minimum +/-1.4-fold, N=6 placentas per group.",
+          "locator": "S4.3.p1",
+          "confidence": "high"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE243228", "GPL1261 = Mouse 230 2.0 as in S4.3.p1", "12 GSMs titled Male/Female_placenta_SED/EX", "data_processing text matches S4.3.p1 verbatim (RMA, +/-1.4-fold p<0.05)"]},
+          "reasoning": "Data availability statement DA.p1 names this series; platform, tissue, groups and processing text all match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"sex": ["title", "^(Male|Female)_"], "trt": ["title", "_(SED|EX)_Con_"]},
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids (built from the SOFT GSM tables) and equal the metadata index. sex and trt parsed from title; they agree with characteristics Sex and treatment group columns.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 RMA microarray intensities",
+          "recommended_method": "limma",
+          "final": {"source": "VALUE column of each GSM table in GSE243228_family.soft.gz (GSE243228_soft_values.csv, built by prep_soft_matrix.py)", "paper_input": "RMA log2 expression (S4.3.p1)"},
+          "reasoning": "Values 1.65-14.5, median ~5.7 with near-identical per-sample distributions, matching RMA log2 output stated in data_processing and S4.3.p1. The deposited GSE243228_processed.xls.gz cannot be read (no xlrd) and CEL re-processing is impossible (no affy/oligo), so the submitter's GSM values are used.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["trt"],
+          "references": {"trt": "SED"},
+          "strata": ["sex"],
+          "subject": null,
+          "organism": "Mouse",
+          "planned": ["trt_EX_vs_SED_sex-Male", "trt_EX_vs_SED_sex-Female"],
+          "final": {
+            "analysis_type": "two-group within each sex stratum",
+            "design_column": "trt",
+            "control": "SED",
+            "treatment": "EX",
+            "contrasts": [
+              {"name": "trt_EX_vs_SED_sex-Male", "control": "SED", "treatment": "EX", "role": "primary"},
+              {"name": "trt_EX_vs_SED_sex-Female", "control": "SED", "treatment": "EX", "role": "primary"}
+            ]
+          },
+          "candidates": [
+            {"value": "pooled EX vs SED across sexes", "reason_rejected": "paper analyses each sex separately and its central claim is sex-specific effects (S2.3.p1)"},
+            {"value": "sex x trt interaction model", "reason_rejected": "not what the paper estimates; per-sex contrasts reproduce its tables"}
+          ],
+          "reasoning": "Paper compares EX vs SED within male and within female placentas (S2.3.p1, FIG3A). n=3 pools per arm per sex; each array is a pool from distinct dams (S4.3.p1).",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Each array is an independent pool of placentas from different dams (S4.3.p1); no batch or scan date recorded in GEO. Whether male and female pools share dams is not stated, but sex is analysed as separate strata so no cross-sex pairing enters a model.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, two-group, per sex)",
+            "formula": "~ trt",
+            "paper_route": {"method": "Student's t-test on RMA log2 values", "status": "blocked", "reason": "no Student's t-test executor in the runner; limma is the validated two-group route for log-scale arrays and the paper names limma among its packages"},
+            "deviations": ["limma moderated t instead of per-probe Student's t-test; counts at a raw-p rule will differ somewhat"]
+          },
+          "transform": null,
+          "reasoning": "Log2 RMA arrays -> limma. Fitted separately per sex so variance is estimated within sex as in a per-sex t-test.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.4854268, "inclusive": false, "effect_inclusive": true},
+            "threshold_source": "paper_on_deviation_route",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.4854268, "inclusive": false, "effect_inclusive": true},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null},
+            "deviation_note": "Paper rule (raw p < 0.05 and >= 1.4-fold; log2(1.4) = 0.4854268) applied to limma p-values instead of Student's t-test p-values. Audit: BH padj < 0.05."
+          },
+          "reasoning": "S4.3.p1 and FIG3: minimum +/-1.4-fold change and p < 0.05 (Student's t-test), no multiple-testing correction.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": ["n=3 pooled arrays per arm per sex; raw-p rule without FDR control", "limma instead of Student's t-test", "matrix from GSM VALUE tables, not re-processed from CEL"]
+          },
+          "paper_counts": {"male_EX_vs_SED": 283, "female_EX_vs_SED": 661},
+          "paper_genes": {"male_EX_vs_SED": ["Apoc1", "Apoc2", "Apoc3", "Apoc4", "Lpl", "Acox1", "Cyp11a1", "Cyp24a1"], "female_EX_vs_SED": ["Notch1", "Hdac4", "Hdac9"]},
+          "reasoning": "Per-sex counts from S2.3.p1; named genes from S2.3.p1 and S2.4.p1.",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "test", "paper": "Student's t-test", "data": "runner offers limma", "disposition": "declared_deviation"},
+        {"item": "dam N", "paper": "Abstract/FIG1: EX N=7, SED N=8; S4.2.p1: N=7 SED, N=8 EX", "data": "12 pooled arrays, 3 per sex x arm", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "male_EX_vs_SED", "tool": "tools.limma_tools:run_limma_analysis", "args": {"design_column": "trt", "control_group": "SED", "treatment_group": "EX"}, "subset": {"sex": ["Male"]}, "role": "primary", "reasoning": "paper's male EX vs SED (283 transcripts)"},
+        {"name": "female_EX_vs_SED", "tool": "tools.limma_tools:run_limma_analysis", "args": {"design_column": "trt", "control_group": "SED", "treatment_group": "EX"}, "subset": {"sex": ["Female"]}, "role": "primary", "reasoning": "paper's female EX vs SED (661 transcripts)"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

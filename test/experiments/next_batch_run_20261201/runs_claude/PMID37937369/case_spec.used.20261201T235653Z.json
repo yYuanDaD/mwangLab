@@ -1,0 +1,106 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID37937369",
+  "request": "Analyze GSE209885 for PMID 37937369 (Exercise attenuates polyglutamine-mediated neuromuscular degeneration in a mouse model of SBMA): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE209885",
+      "accession": "GSE209885",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC10834330.paper.md"],
+        "metadata": "GSE209885/GSE209885_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID37937369/GSE209885_gene_log2.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID37937369/prep_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE209885"],
+            "primary_estimand": "Effect of 4-week early (5-9 wk) forced-wheel running exercise vs sedentary on quadriceps gene expression in male AR97Q SBMA mice at 9 weeks (intervention effect in disease-model mice; WT not profiled).",
+            "planned_contrasts": ["Exercise vs Sedentary, AR97Q quadriceps, n=3/group (S3.4.p1, FIG4 legend; paper: 230 up + 561 down = 791 DEGs)"],
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true, "source_locator": "S3.4.p1"},
+            "paper_method": "Agilent SurePrint G3 mouse 8x60K microarray; DE tool not named in text (iDEP used for KEGG per SUP1; likely limma); FDR<0.05 and |logFC|>=1",
+            "inclusion": "all 6 GSMs: 3 exercise, 3 sedentary AR97Q male quadriceps, 9 wk"
+          },
+          "reasoning": "S3.4.p1: microarray of AR97Q quadriceps at 9 weeks with or without early exercise; DEGs FDR<0.05 and |logFC|>=1: 230 up, 561 down. S2.10.p1 platform; S2.12.p1 GSE209885. FIG4 legend n=3 per group.",
+          "confidence": "high",
+          "locator": "S3.4.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.12.p1 names GSE209885", "6 samples all quadriceps AR97Q 9 wk male", "platform GPL21810 Agilent mouse 8x60K matches S2.10.p1"]},
+          "reasoning": "S2.12.p1 deposits microarray data as GSE209885; metadata descriptions say AR97Q quadriceps exercise/sedentary."
+        },
+        "alignment": {
+          "key_column": "geo_accession",
+          "patterns": {"grp": ["title", "^(Exercise|Sedentary)_rep\\d+$"]},
+          "recode": {"grp": {"Exercise": "EX", "Sedentary": "SED"}},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM IDs built from the soft-file sample tables; exact match on geo_accession. Group from title."
+        },
+        "matrix": {
+          "matrix_type": "log_transformed",
+          "recommended_method": "limma",
+          "reasoning": "Deposit has no matrix file: the RAW.tar holds Agilent Feature Extraction files; the soft sample tables give Agilent Processed Signal globally scaled (trimmed mean 2500, linear). prep_matrix.py drops control probes and probes without symbol, log2-transforms, and averages probes per gene symbol (27306 genes) so enrichment can use symbols. One-colour array -> limma."
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "SED"},
+          "organism": "Mouse",
+          "planned": ["grp_EX_vs_SED"],
+          "final": {
+            "analysis_type": "two-group",
+            "design_column": "grp",
+            "control": "SED",
+            "treatment": "EX",
+            "contrasts": [{"name": "grp_EX_vs_SED", "control": "SED", "treatment": "EX", "role": "primary"}]
+          },
+          "reasoning": "Single factor with two levels; independent animals; the only exercise contrast available (no WT arm deposited)."
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent animals, same sex/age/tissue; no batch field. Array/batch not recorded."
+        },
+        "method": {
+          "final": {"method": "limma (moderated t, empirical Bayes)", "formula": "~ grp", "paper_route": {"method": "unnamed (iDEP-style, likely limma)", "status": "approximated", "reason": "paper does not name the DE test; limma on log2 expression is the standard iDEP microarray route"}},
+          "transform": null,
+          "reasoning": "log2 one-colour array intensities -> limma moderated t. Input already log2 gene-level."
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S3.4.p1: FDR<0.05 and absolute logFC >=1; BH padj used for FDR."
+        },
+        "study": {
+          "final": {"route": "paper_aligned"},
+          "paper_counts": {"grp_EX_vs_SED": 791},
+          "paper_genes": {"grp_EX_vs_SED": ["Chrng", "Myh3"]},
+          "reasoning": "Paper: 230 up + 561 down; Chrng and Myh3 denervation markers reported down (S3.4.p3). Our gene-level matrix is an approximation of the paper's probe-level analysis."
+        }
+      },
+      "discrepancies": [
+        {"item": "expression matrix", "paper": "normalized microarray data analysed (probable iDEP)", "data": "no matrix deposited; rebuilt from soft sample tables (Agilent scaled signal), gene-averaged", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {
+          "name": "grp_EX_vs_SED",
+          "tool": "tools.limma_tools:run_limma_analysis",
+          "args": {"design_column": "grp", "control_group": "SED", "treatment_group": "EX", "alpha": 0.05},
+          "role": "primary",
+          "reasoning": "planned two-arm limma on log2 array data"
+        }
+      ],
+      "enrichment": [
+        {"execution": "grp_EX_vs_SED", "ora": true, "gsea": true, "direction": "all", "ranking_metric": "stat", "reasoning": "paper reports GO CC enrichment of DEGs; gene symbols available"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,818 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID29416570",
+ "request": "Analyze GSE109474 and GSE109475 for PMID 29416570: how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [
+  {
+   "case_id": "GSE109475_miRNA",
+   "accession": "GSE109475",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC5785820.paper.md"
+    ],
+    "metadata": "GSE109475/GSE109475_metadata.csv",
+    "matrix": "GSE109475/GSE109475_miRNA.csv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE109474",
+       "GSE109475"
+      ],
+      "primary_estimand": "Within-participant change in sperm sRNA abundance after 6 weeks endurance training (Trained vs Untrained), plus Detrained comparisons; GSE109475 = sRNA-seq, GSE109474 = RRBS (separate methylation estimand, not executed)",
+      "planned_contrasts": [
+       "Trained vs Untrained (S2.1.p1)",
+       "Detrained vs Untrained (S2.1.p1)",
+       "Detrained vs Trained (S2.1.p1)"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S3.5.p1"
+      },
+      "paper_method": "edgeR with participant + training effects; dynamic CPM filter 5*median(nreads/1e6), feature kept if > cutoff in >=8 samples (S3.5.p1, S3.4.p2-3)",
+      "paper_results": "5 piRNA + 27 repeat fragments T vs U; any pair: 3 miRNA, 2 tRNA, 6 piRNA, 38 repeats (S2.1.p1)"
+     },
+     "reasoning": "S2.1.p1, S3.4-S3.5: sRNA-seq on 9 U/T and 6 D participants; FDR<0.1 edgeR with participant blocking.",
+     "locator": "S2.1.p1",
+     "confidence": "high"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "GSE109475 sRNA series with participant/training status metadata matches the paper's sRNA cohort (9 U/T, 6 D = 24 samples; S3.1.p1). Matrix columns sncRNA_<participant>_<time> equal metadata titles."
+    },
+    "alignment": {
+     "key_column": "title",
+     "aliases": {
+      "subject": "characteristics_ch1.0.participant",
+      "grp": "characteristics_ch1.1.training status"
+     },
+     "patterns": {},
+     "recode": {},
+     "exclude_samples": {},
+     "reasoning": "Matrix column names exactly equal metadata title for all 24 samples; subject=participant, grp=training status (Untrained/Trained/Detrained)."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "edgeR",
+     "reasoning": "Integer counts of reads assigned to miRNA features (featureCounts, S3.5.p1); per-class matrix."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "Untrained"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_Trained_vs_Untrained",
+      "grp_Detrained_vs_Untrained",
+      "grp_Detrained_vs_Trained"
+     ],
+     "final": {
+      "analysis_type": "repeated-measures multi-level",
+      "design_column": "grp",
+      "formula": "~ subject + grp",
+      "contrasts": [
+       {
+        "name": "grp_Trained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Trained",
+        "role": "primary"
+       },
+       {
+        "name": "grp_Detrained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       },
+       {
+        "name": "grp_Detrained_vs_Trained",
+        "control": "Trained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Same men sampled at three time points; paper models participant + training (S3.5.p1). Primary exercise effect = Trained vs Untrained; detraining contrasts follow the paper's three pairwise comparisons."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "reasoning": "Participant is the repeated-measure blocking unit (S3.5.p1)."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald) with participant blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "edgeR",
+       "status": "blocked",
+       "reason": "edgeR executor here supports two-arm without blocking; edgeR-with-covariate not available in case runner"
+      },
+      "deviations": [
+       "DESeq2 with subject term in place of edgeR GLM with participant term"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Counts; same design as paper's participant+training model; edgeR with blocking not exposed."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "FDR<0.1 kept from paper; BH under DESeq2 instead of edgeR."
+     },
+     "reasoning": "S3.5.p1: FDR < 0.1, no fold-change cutoff."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation"
+     },
+     "paper_counts": {
+      "deseq2_miRNA/grp_Trained_vs_Untrained": 0,
+      "deseq2_miRNA/grp_Detrained_vs_Untrained": 1,
+      "deseq2_miRNA/grp_Detrained_vs_Trained": 2
+     },
+     "paper_genes": {},
+     "reasoning": "Paper counts are per class (S2.1.p1); piRNA 5 T vs U, miRNA/tRNA only in Detrained comparisons."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "DE method",
+     "paper": "edgeR",
+     "data": "DESeq2 blocking executor used",
+     "disposition": "declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "deseq2_miRNA",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "covariates": [
+       "subject"
+      ],
+      "include": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "alpha": 0.1
+     },
+     "filter_low_counts": {
+      "min_cpm": 0.2,
+      "min_samples": 8
+     },
+     "role": "primary",
+     "reasoning": "One model on all 24 samples with participant blocking and filter per paper (cutoff 0.2 CPM in >=8 samples)."
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE109475_piRNA",
+   "accession": "GSE109475",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC5785820.paper.md"
+    ],
+    "metadata": "GSE109475/GSE109475_metadata.csv",
+    "matrix": "GSE109475/GSE109475_piRNA.csv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE109474",
+       "GSE109475"
+      ],
+      "primary_estimand": "Within-participant change in sperm sRNA abundance after 6 weeks endurance training (Trained vs Untrained), plus Detrained comparisons; GSE109475 = sRNA-seq, GSE109474 = RRBS (separate methylation estimand, not executed)",
+      "planned_contrasts": [
+       "Trained vs Untrained (S2.1.p1)",
+       "Detrained vs Untrained (S2.1.p1)",
+       "Detrained vs Trained (S2.1.p1)"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S3.5.p1"
+      },
+      "paper_method": "edgeR with participant + training effects; dynamic CPM filter 5*median(nreads/1e6), feature kept if > cutoff in >=8 samples (S3.5.p1, S3.4.p2-3)",
+      "paper_results": "5 piRNA + 27 repeat fragments T vs U; any pair: 3 miRNA, 2 tRNA, 6 piRNA, 38 repeats (S2.1.p1)"
+     },
+     "reasoning": "S2.1.p1, S3.4-S3.5: sRNA-seq on 9 U/T and 6 D participants; FDR<0.1 edgeR with participant blocking.",
+     "locator": "S2.1.p1",
+     "confidence": "high"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "GSE109475 sRNA series with participant/training status metadata matches the paper's sRNA cohort (9 U/T, 6 D = 24 samples; S3.1.p1). Matrix columns sncRNA_<participant>_<time> equal metadata titles."
+    },
+    "alignment": {
+     "key_column": "title",
+     "aliases": {
+      "subject": "characteristics_ch1.0.participant",
+      "grp": "characteristics_ch1.1.training status"
+     },
+     "patterns": {},
+     "recode": {},
+     "exclude_samples": {},
+     "reasoning": "Matrix column names exactly equal metadata title for all 24 samples; subject=participant, grp=training status (Untrained/Trained/Detrained)."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "edgeR",
+     "reasoning": "Integer counts of reads assigned to piRNA features (featureCounts, S3.5.p1); per-class matrix."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "Untrained"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_Trained_vs_Untrained",
+      "grp_Detrained_vs_Untrained",
+      "grp_Detrained_vs_Trained"
+     ],
+     "final": {
+      "analysis_type": "repeated-measures multi-level",
+      "design_column": "grp",
+      "formula": "~ subject + grp",
+      "contrasts": [
+       {
+        "name": "grp_Trained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Trained",
+        "role": "primary"
+       },
+       {
+        "name": "grp_Detrained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       },
+       {
+        "name": "grp_Detrained_vs_Trained",
+        "control": "Trained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Same men sampled at three time points; paper models participant + training (S3.5.p1). Primary exercise effect = Trained vs Untrained; detraining contrasts follow the paper's three pairwise comparisons."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "reasoning": "Participant is the repeated-measure blocking unit (S3.5.p1)."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald) with participant blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "edgeR",
+       "status": "blocked",
+       "reason": "edgeR executor here supports two-arm without blocking; edgeR-with-covariate not available in case runner"
+      },
+      "deviations": [
+       "DESeq2 with subject term in place of edgeR GLM with participant term"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Counts; same design as paper's participant+training model; edgeR with blocking not exposed."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "FDR<0.1 kept from paper; BH under DESeq2 instead of edgeR."
+     },
+     "reasoning": "S3.5.p1: FDR < 0.1, no fold-change cutoff."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation"
+     },
+     "paper_counts": {
+      "deseq2_piRNA/grp_Trained_vs_Untrained": 5,
+      "deseq2_piRNA/grp_Detrained_vs_Untrained": 0
+     },
+     "paper_genes": {},
+     "reasoning": "Paper counts are per class (S2.1.p1); piRNA 5 T vs U, miRNA/tRNA only in Detrained comparisons."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "DE method",
+     "paper": "edgeR",
+     "data": "DESeq2 blocking executor used",
+     "disposition": "declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "deseq2_piRNA",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "covariates": [
+       "subject"
+      ],
+      "include": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "alpha": 0.1
+     },
+     "filter_low_counts": {
+      "min_cpm": 2.7,
+      "min_samples": 8
+     },
+     "role": "primary",
+     "reasoning": "One model on all 24 samples with participant blocking and filter per paper (cutoff 2.7 CPM in >=8 samples)."
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE109475_tRNA",
+   "accession": "GSE109475",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC5785820.paper.md"
+    ],
+    "metadata": "GSE109475/GSE109475_metadata.csv",
+    "matrix": "GSE109475/GSE109475_tRNA.csv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE109474",
+       "GSE109475"
+      ],
+      "primary_estimand": "Within-participant change in sperm sRNA abundance after 6 weeks endurance training (Trained vs Untrained), plus Detrained comparisons; GSE109475 = sRNA-seq, GSE109474 = RRBS (separate methylation estimand, not executed)",
+      "planned_contrasts": [
+       "Trained vs Untrained (S2.1.p1)",
+       "Detrained vs Untrained (S2.1.p1)",
+       "Detrained vs Trained (S2.1.p1)"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S3.5.p1"
+      },
+      "paper_method": "edgeR with participant + training effects; dynamic CPM filter 5*median(nreads/1e6), feature kept if > cutoff in >=8 samples (S3.5.p1, S3.4.p2-3)",
+      "paper_results": "5 piRNA + 27 repeat fragments T vs U; any pair: 3 miRNA, 2 tRNA, 6 piRNA, 38 repeats (S2.1.p1)"
+     },
+     "reasoning": "S2.1.p1, S3.4-S3.5: sRNA-seq on 9 U/T and 6 D participants; FDR<0.1 edgeR with participant blocking.",
+     "locator": "S2.1.p1",
+     "confidence": "high"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "GSE109475 sRNA series with participant/training status metadata matches the paper's sRNA cohort (9 U/T, 6 D = 24 samples; S3.1.p1). Matrix columns sncRNA_<participant>_<time> equal metadata titles."
+    },
+    "alignment": {
+     "key_column": "title",
+     "aliases": {
+      "subject": "characteristics_ch1.0.participant",
+      "grp": "characteristics_ch1.1.training status"
+     },
+     "patterns": {},
+     "recode": {},
+     "exclude_samples": {},
+     "reasoning": "Matrix column names exactly equal metadata title for all 24 samples; subject=participant, grp=training status (Untrained/Trained/Detrained)."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "edgeR",
+     "reasoning": "Integer counts of reads assigned to tRNA features (featureCounts, S3.5.p1); per-class matrix."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "Untrained"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_Trained_vs_Untrained",
+      "grp_Detrained_vs_Untrained",
+      "grp_Detrained_vs_Trained"
+     ],
+     "final": {
+      "analysis_type": "repeated-measures multi-level",
+      "design_column": "grp",
+      "formula": "~ subject + grp",
+      "contrasts": [
+       {
+        "name": "grp_Trained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Trained",
+        "role": "primary"
+       },
+       {
+        "name": "grp_Detrained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       },
+       {
+        "name": "grp_Detrained_vs_Trained",
+        "control": "Trained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Same men sampled at three time points; paper models participant + training (S3.5.p1). Primary exercise effect = Trained vs Untrained; detraining contrasts follow the paper's three pairwise comparisons."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "reasoning": "Participant is the repeated-measure blocking unit (S3.5.p1)."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald) with participant blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "edgeR",
+       "status": "blocked",
+       "reason": "edgeR executor here supports two-arm without blocking; edgeR-with-covariate not available in case runner"
+      },
+      "deviations": [
+       "DESeq2 with subject term in place of edgeR GLM with participant term"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Counts; same design as paper's participant+training model; edgeR with blocking not exposed."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "FDR<0.1 kept from paper; BH under DESeq2 instead of edgeR."
+     },
+     "reasoning": "S3.5.p1: FDR < 0.1, no fold-change cutoff."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation"
+     },
+     "paper_counts": {
+      "deseq2_tRNA/grp_Trained_vs_Untrained": 0,
+      "deseq2_tRNA/grp_Detrained_vs_Untrained": 2,
+      "deseq2_tRNA/grp_Detrained_vs_Trained": 0
+     },
+     "paper_genes": {},
+     "reasoning": "Paper counts are per class (S2.1.p1); piRNA 5 T vs U, miRNA/tRNA only in Detrained comparisons."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "DE method",
+     "paper": "edgeR",
+     "data": "DESeq2 blocking executor used",
+     "disposition": "declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "deseq2_tRNA",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "covariates": [
+       "subject"
+      ],
+      "include": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "alpha": 0.1
+     },
+     "filter_low_counts": {
+      "min_cpm": 0.5,
+      "min_samples": 8
+     },
+     "role": "primary",
+     "reasoning": "One model on all 24 samples with participant blocking and filter per paper (cutoff 0.5 CPM in >=8 samples)."
+    }
+   ],
+   "enrichment": []
+  },
+  {
+   "case_id": "GSE109475_rmskGenome",
+   "accession": "GSE109475",
+   "inputs": {
+    "paper": [
+     "E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC5785820.paper.md"
+    ],
+    "metadata": "GSE109475/GSE109475_metadata.csv",
+    "matrix": "GSE109475/GSE109475_rmskGenome.csv.gz",
+    "raw_tar": false,
+    "prep_scripts": []
+   },
+   "gates": {
+    "paper_reconstruction": {
+     "final": {
+      "accessions": [
+       "GSE109474",
+       "GSE109475"
+      ],
+      "primary_estimand": "Within-participant change in sperm sRNA abundance after 6 weeks endurance training (Trained vs Untrained), plus Detrained comparisons; GSE109475 = sRNA-seq, GSE109474 = RRBS (separate methylation estimand, not executed)",
+      "planned_contrasts": [
+       "Trained vs Untrained (S2.1.p1)",
+       "Detrained vs Untrained (S2.1.p1)",
+       "Detrained vs Trained (S2.1.p1)"
+      ],
+      "paper_threshold": {
+       "metric": "FDR",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null,
+       "source_locator": "S3.5.p1"
+      },
+      "paper_method": "edgeR with participant + training effects; dynamic CPM filter 5*median(nreads/1e6), feature kept if > cutoff in >=8 samples (S3.5.p1, S3.4.p2-3)",
+      "paper_results": "5 piRNA + 27 repeat fragments T vs U; any pair: 3 miRNA, 2 tRNA, 6 piRNA, 38 repeats (S2.1.p1)"
+     },
+     "reasoning": "S2.1.p1, S3.4-S3.5: sRNA-seq on 9 U/T and 6 D participants; FDR<0.1 edgeR with participant blocking.",
+     "locator": "S2.1.p1",
+     "confidence": "high"
+    },
+    "ownership": {
+     "final": {
+      "owned": true
+     },
+     "reasoning": "GSE109475 sRNA series with participant/training status metadata matches the paper's sRNA cohort (9 U/T, 6 D = 24 samples; S3.1.p1). Matrix columns sncRNA_<participant>_<time> equal metadata titles."
+    },
+    "alignment": {
+     "key_column": "title",
+     "aliases": {
+      "subject": "characteristics_ch1.0.participant",
+      "grp": "characteristics_ch1.1.training status"
+     },
+     "patterns": {},
+     "recode": {},
+     "exclude_samples": {},
+     "reasoning": "Matrix column names exactly equal metadata title for all 24 samples; subject=participant, grp=training status (Untrained/Trained/Detrained)."
+    },
+    "matrix": {
+     "matrix_type": "raw counts",
+     "recommended_method": "edgeR",
+     "reasoning": "Integer counts of reads assigned to rmskGenome features (featureCounts, S3.5.p1); per-class matrix."
+    },
+    "design": {
+     "factors": [
+      "grp"
+     ],
+     "references": {
+      "grp": "Untrained"
+     },
+     "subject": "subject",
+     "organism": "Human",
+     "planned": [
+      "grp_Trained_vs_Untrained",
+      "grp_Detrained_vs_Untrained",
+      "grp_Detrained_vs_Trained"
+     ],
+     "final": {
+      "analysis_type": "repeated-measures multi-level",
+      "design_column": "grp",
+      "formula": "~ subject + grp",
+      "contrasts": [
+       {
+        "name": "grp_Trained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Trained",
+        "role": "primary"
+       },
+       {
+        "name": "grp_Detrained_vs_Untrained",
+        "control": "Untrained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       },
+       {
+        "name": "grp_Detrained_vs_Trained",
+        "control": "Trained",
+        "treatment": "Detrained",
+        "role": "secondary"
+       }
+      ]
+     },
+     "reasoning": "Same men sampled at three time points; paper models participant + training (S3.5.p1). Primary exercise effect = Trained vs Untrained; detraining contrasts follow the paper's three pairwise comparisons."
+    },
+    "covariance": {
+     "final": {
+      "status": "required",
+      "blocking_terms": [
+       "subject"
+      ],
+      "covariates": []
+     },
+     "reasoning": "Participant is the repeated-measure blocking unit (S3.5.p1)."
+    },
+    "method": {
+     "final": {
+      "method": "DESeq2 (pydeseq2 Wald) with participant blocking",
+      "formula": "~ subject + grp",
+      "paper_route": {
+       "method": "edgeR",
+       "status": "blocked",
+       "reason": "edgeR executor here supports two-arm without blocking; edgeR-with-covariate not available in case runner"
+      },
+      "deviations": [
+       "DESeq2 with subject term in place of edgeR GLM with participant term"
+      ]
+     },
+     "transform": null,
+     "reasoning": "Counts; same design as paper's participant+training model; edgeR with blocking not exposed."
+    },
+    "threshold": {
+     "final": {
+      "paper_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "threshold_source": "paper_on_deviation_route",
+      "applied_threshold": {
+       "metric": "padj",
+       "cutoff": 0.1,
+       "effect_metric": null,
+       "effect_cutoff": null
+      },
+      "audit_threshold": {
+       "metric": "padj",
+       "cutoff": 0.05,
+       "effect_cutoff": null
+      },
+      "deviation_note": "FDR<0.1 kept from paper; BH under DESeq2 instead of edgeR."
+     },
+     "reasoning": "S3.5.p1: FDR < 0.1, no fold-change cutoff."
+    },
+    "study": {
+     "final": {
+      "route": "declared_deviation"
+     },
+     "paper_counts": {
+      "deseq2_rmskGenome/grp_Trained_vs_Untrained": 27
+     },
+     "paper_genes": {},
+     "reasoning": "Paper counts are per class (S2.1.p1); piRNA 5 T vs U, miRNA/tRNA only in Detrained comparisons."
+    }
+   },
+   "discrepancies": [
+    {
+     "item": "DE method",
+     "paper": "edgeR",
+     "data": "DESeq2 blocking executor used",
+     "disposition": "declared_deviation"
+    }
+   ],
+   "executions": [
+    {
+     "name": "deseq2_rmskGenome",
+     "tool": "tools.joint_contrasts:run_joint_deseq2",
+     "args": {
+      "comparisons": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "covariates": [
+       "subject"
+      ],
+      "include": [
+       "grp_Trained_vs_Untrained",
+       "grp_Detrained_vs_Untrained",
+       "grp_Detrained_vs_Trained"
+      ],
+      "alpha": 0.1
+     },
+     "filter_low_counts": {
+      "min_cpm": 2.9,
+      "min_samples": 8
+     },
+     "role": "primary",
+     "reasoning": "One model on all 24 samples with participant blocking and filter per paper (cutoff 2.9 CPM in >=8 samples)."
+    }
+   ],
+   "enrichment": []
+  }
+ ]
+}

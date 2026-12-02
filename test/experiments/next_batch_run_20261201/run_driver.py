@@ -17,6 +17,7 @@ interrupted: handle by hand per RESUME_211.md).
     python test/experiments/next_batch_run_20261201/run_211_driver.py --workers 5 [--limit N] [--dry-run]
 """
 import argparse
+import shutil
 import csv
 import json
 import os
@@ -96,7 +97,7 @@ def field(text, name):
 def pending():
     q = {r["n"]: r for r in csv.DictReader(open(os.path.join(HERE, "queue.csv"), encoding="utf-8"))}
     done = {r["paper_id"] for r in csv.DictReader(open(os.path.join(RUNS, "progress.csv"), encoding="utf-8"))}
-    order = open(os.path.join(HERE, "run_order.txt")).read().strip().split(",")
+    order = open(os.path.join(HERE, os.environ.get("RUN_ORDER", "run_order.txt"))).read().strip().split(",")
     out = []
     for n in order:
         pid = q[n]["paper_id"]
@@ -164,6 +165,12 @@ def do_paper(n, pid, gse):
             if new:
                 w.writerow(["time", "row", "paper_id", "status", "minutes", "tokens", "review", "vs_paper"])
             w.writerow([f"{datetime.now():%Y-%m-%d %H:%M}", n, pid, status, f"{mins:.1f}", toks, review, vs])
+    # Earlier attempts kept by case_runner (_previous/) can hold GB-sized matrices (EPIC methylation);
+    # the disk filled on 2026-12-01. Results of the final attempt stay.
+    for root, dirs, _ in os.walk(os.path.join(RUNS, pid)):
+        if "_previous" in dirs:
+            shutil.rmtree(os.path.join(root, "_previous"), ignore_errors=True)
+            dirs.remove("_previous")
     log(f"done row {n} {pid}: review {review}")
 
 
@@ -183,6 +190,9 @@ def main():
 
     def worker():
         while True:
+            if shutil.disk_usage(RUNS).free < 8 * 1024 ** 3:
+                log("less than 8 GB free on the run disk; this worker stops")
+                return
             with LOCK:
                 nxt = next(it, None)
             if nxt is None:

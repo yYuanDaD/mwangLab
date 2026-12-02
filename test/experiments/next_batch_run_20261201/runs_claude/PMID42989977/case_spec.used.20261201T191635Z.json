@@ -1,0 +1,237 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID42989977",
+  "request": "Analyze GSE335793 (microarray, screen route limma_array) for PMID 42989977 (Acute sprint exercise transcriptome in adipose tissue of healthy adults: Associations with growth hormone.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE335793_by_arm",
+      "accession": "GSE335793",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC13740967.paper.md"],
+        "metadata": "GSE335793/GSE335793_metadata.csv",
+        "matrix": "GSE335793/GSE335793_sst_rma_from_soft.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID42989977/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE335793"],
+            "assay": "Affymetrix Human Gene 2.1 ST microarray (GPL17692), SST-RMA log2 signal (TAC)",
+            "primary_estimand": "Within-subject change in subcutaneous abdominal adipose tissue expression 2 h after exercise vs pre-exercise, separately in SIT (3x30-s all-out sprints, n=12) and CON (unloaded cycling, n=6); plus SIT-vs-CON difference in change (time x load interaction)",
+            "planned_contrasts": [
+              "SIT post vs pre, paired, n=12 (S3.4.p1, Table 2: 34 DEGs, 13 up/21 down at adj p<0.1)",
+              "CON post vs pre, paired, n=6 (S3.4.p2: 0 DEGs at adj p<0.1; Table 2 lists 15 at adj p<0.3)",
+              "time x load interaction (S3.4.p2: 15 genes; robust limma; threshold not stated)",
+              "Pooled SIT+CON post vs pre, n=18 (S3.4.p3, Table 3: 74 DEGs, 30 up/44 down at adj p<0.05) -> separate case GSE335793_pooled"
+            ],
+            "factors": {"load": ["SIT", "CON"], "time": ["pre", "post 120 min"], "sex": ["female", "male"]},
+            "inclusion": "All 36 arrays (18 subjects x 2 time points) retained; PCA found no outliers (S2.5.p2)",
+            "repeated_measure_unit": "subject (pre and post biopsy from each subject)",
+            "normalization": "SST-RMA in TAC software, log2 (S2.5.p2)",
+            "paper_method": "limma (S2.5.p3); robust regression limma for SIT vs CON interaction",
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.1, "effect_metric": null, "effect_cutoff": null, "source_locator": "S3.4.p1"},
+            "paper_results": "SIT 34 DEGs (13 up incl. MIR604, MIR938, ENPP2, HES1; 21 down incl. PER1, CTGF, ZBTB16, NEDD9, NFKBIA); CON 0 at adj p<0.1; interaction 15 genes incl. GHR"
+          },
+          "reasoning": "Methods S2.5.p2-p3 and Results S3.4.p1-p3 define within-group pre/post limma analyses with per-analysis FDR cut-offs (SIT 0.1, CON 0.1 in text / 0.3 in Table 2, pooled 0.05). No fold-change cut-off is applied. Pairing is not stated explicitly for limma, but each subject has pre and post biopsies (S2.2.p1) and Table 2/3 are post/pre within subjects, so the paired design is the faithful reading.",
+          "confidence": "medium",
+          "locator": "S2.5.p3; S3.4.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["S2.5.p3 names GSE335793", "36 GSMs = 18 subjects x pre/post", "SIT 12 (6F/6M) and CON 6 (3F/3M) match Table 1", "platform Human Gene 2.1 ST matches S2.5.p2", "data_processing matches SST-RMA/TAC"]},
+          "reasoning": "Paper deposits GSE335793 (S2.5.p3); group sizes and sex split match exactly.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "arm": ["characteristics_ch1.3.exercise condition", "^(?:pre|post)(exercise|control)$"],
+            "time": ["characteristics_ch1.3.exercise condition", "^(pre|post)(?:exercise|control)$"],
+            "subject": ["characteristics_ch1.5.individual", "^subject ([A-R])$"]
+          },
+          "recode": {"arm": {"exercise": "SIT", "control": "CON"}},
+          "aliases": {"sex": "characteristics_ch1.1.gender"},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids built from the SOFT sample tables; exact match to metadata index. 'exercise' = SIT, 'control' = unloaded CON (S2.2.p1). Subject from 'individual' field (18 subjects, 2 samples each).",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 SST-RMA microarray signal",
+          "recommended_method": "limma",
+          "final": {"source": "GEO family SOFT per-sample VALUE tables ('log2, SST-RMA signal'), 48225 transcript clusters x 36, range 0.71-13.46, no NaN; built by prep_soft_matrix.py because no series matrix or supplementary matrix is deposited (only CEL files in _RAW.tar)", "paper_input": "SST-RMA processed CEL data (TAC) - same as deposited VALUE"},
+          "reasoning": "SOFT #VALUE header states log2 SST-RMA signal; values 0.7-13.5 are log2 scale. Identical processing to the paper (S2.5.p2).",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["arm", "time"],
+          "references": {"arm": "CON", "time": "pre"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["time_post_vs_pre_arm-SIT", "time_post_vs_pre_arm-CON", "arm_time_SIT_post_vs_CON_pre"],
+          "covariate_candidates": ["sex"],
+          "final": {
+            "analysis_type": "paired_change",
+            "formula": "per-subject (post - pre) differences; ~ 1 within arm for SIT and CON; ~ C(arm) for interaction",
+            "contrasts": [
+              {"name": "SIT_post_vs_pre", "role": "primary"},
+              {"name": "CON_post_vs_pre", "role": "secondary"},
+              {"name": "SITchange_vs_CONchange", "role": "secondary"}
+            ]
+          },
+          "reasoning": "Paper's estimands are within-subject post-vs-pre changes per load group (S3.4.p1-p2) and the time x load interaction (S3.4.p2). CON is unloaded cycling with identical timing, so SIT post-vs-pre alone includes diurnal/biopsy effects (paper S4.2.p1 acknowledges this); the interaction is the exercise-load-specific effect. Both are run. Sex is balanced within arm (Table 1) and not in the paper's limma model, so it is not added.",
+          "confidence": "medium"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "sex", "disposition": "not_included: balanced within arm, paper's limma did not adjust; per-subject differences remove sex main effect"}]},
+          "confounding_candidates": ["sex"],
+          "reasoning": "Repeated biopsies per subject: handled by within-subject post-pre differences (paired_change).",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {
+            "method": "limma (paired-change: lmFit/eBayes on per-subject log2 differences)",
+            "formula": "delta ~ 1 (per arm); delta ~ C(arm) (interaction)",
+            "deviations": ["Interaction fitted with ordinary limma eBayes, not robust regression (paper S2.5.p3); no robust option in the executor", "Paper's limma setup (TAC paired vs unpaired) not stated; paired differences used"]
+          },
+          "transform": null,
+          "reasoning": "Log2 array data -> limma as-is (policy). Paired change matches the pre/post-per-subject design.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "padj", "cutoff": 0.1, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.1, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.3, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "deviation_note": "Paper cut-off for SIT and for the CON statement in text is adj p<0.1 (S3.4.p1-p2); audit adj p<0.3 matches the CON list in Table 2. Interaction threshold not stated; applied rule used."
+          },
+          "reasoning": "S3.4.p1 'adjusted p < 0.1'; Table 2 note 'Adjusted p < 0.1 for SIT and < 0.3 for CON'.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["Interaction run with ordinary limma instead of robust limma", "SIT post-vs-pre is confounded with diurnal/biopsy effects; CON arm and interaction address this"]},
+          "paper_counts": {"SIT/SIT_post_vs_pre": 34, "CON/CON_post_vs_pre": 0, "interaction/SITchange_vs_CONchange": 15},
+          "paper_genes": {
+            "SIT/SIT_post_vs_pre": ["16712934", "16712936", "17080554", "16949759", "17117533", "16840846", "17023646", "16791991", "17015652"],
+            "CON/CON_post_vs_pre": ["16705961", "16855127", "16840846"]
+          },
+          "reasoning": "Counts from S3.4.p1-p2; genes are Table 2 probesets (MIR604, MIR938, ENPP2, HES1 up; ZBTB16, PER1, CTGF, NFKBIA, NEDD9 down; CON DDIT4, SMAD7, PER1 down).",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "processed matrix", "paper": "SST-RMA from CEL via TAC", "data": "No matrix file; SST-RMA log2 VALUE tables in family SOFT used", "disposition": "executable_without_change"},
+        {"item": "interaction method", "paper": "robust regression limma", "data": "executor offers ordinary limma eBayes", "disposition": "declared_deviation"}
+      ],
+      "executions": [
+        {"name": "SIT", "tool": "tools.multigroup_tools:run_multigroup_analysis",
+         "args": {"plan": {"analysis_type": "paired_change", "subject_column": "subject", "time_column": "time", "baseline_level": "pre", "followup_levels": ["post"], "group_column": "arm", "formula": "~ 1", "contrasts": [{"name": "SIT_post_vs_pre", "coefficients": {"Intercept": 1}}]}},
+         "subset": {"arm": ["SIT"]}, "role": "primary", "reasoning": "S3.4.p1 SIT post vs pre, n=12 paired"},
+        {"name": "CON", "tool": "tools.multigroup_tools:run_multigroup_analysis",
+         "args": {"plan": {"analysis_type": "paired_change", "subject_column": "subject", "time_column": "time", "baseline_level": "pre", "followup_levels": ["post"], "group_column": "arm", "formula": "~ 1", "contrasts": [{"name": "CON_post_vs_pre", "coefficients": {"Intercept": 1}}]}},
+         "subset": {"arm": ["CON"]}, "role": "secondary", "reasoning": "S3.4.p2 CON post vs pre, n=6 paired"},
+        {"name": "interaction", "tool": "tools.multigroup_tools:run_multigroup_analysis",
+         "args": {"plan": {"analysis_type": "paired_change", "subject_column": "subject", "time_column": "time", "baseline_level": "pre", "followup_levels": ["post"], "group_column": "arm", "formula": "~ C(arm)", "contrasts": [{"name": "SITchange_vs_CONchange", "coefficients": {"C(arm)[T.SIT]": 1}}]}},
+         "role": "secondary", "reasoning": "S3.4.p2 time x load interaction (paper used robust limma)"}, {"name": "SIT_unpaired", "tool": "tools.limma_tools:run_limma_analysis", "args": {"design_column": "time", "control_group": "pre", "treatment_group": "post"}, "subset": {"arm": ["SIT"]}, "role": "sensitivity", "reasoning": "Paper does not state whether limma was paired (TAC); unpaired sensitivity to explain count difference"}
+      ],
+      "enrichment": []
+    },
+    {
+      "case_id": "GSE335793_pooled",
+      "accession": "GSE335793",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_b/papers/PMC13740967.paper.md"],
+        "metadata": "GSE335793/GSE335793_metadata.csv",
+        "matrix": "GSE335793/GSE335793_sst_rma_from_soft.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID42989977/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE335793"],
+            "primary_estimand": "Within-subject post (2 h) vs pre change in adipose expression pooled over SIT and CON (n=18), i.e. the bout+time-of-day effect independent of load",
+            "planned_contrasts": ["Pooled post vs pre, paired, n=18 (S3.4.p3, Table 3: 74 DEGs, 30 up/44 down at adj p<0.05)"],
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null, "source_locator": "S3.4.p3"},
+            "paper_method": "limma",
+            "paper_results": "74 DEGs; down PER1, CTGF, ZBTB16, DDIT4, CIART; up MIR604, ENPP2, HES1"
+          },
+          "reasoning": "S3.4.p3: because few interactions were found, DEGs were analysed in all 18 subjects independent of load at adj p<0.05.",
+          "confidence": "high",
+          "locator": "S3.4.p3"
+        },
+        "ownership": {"final": {"owned": true, "checks": ["same series as GSE335793_by_arm"]}, "reasoning": "S2.5.p3 names GSE335793.", "confidence": "high"},
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "arm": ["characteristics_ch1.3.exercise condition", "^(?:pre|post)(exercise|control)$"],
+            "time": ["characteristics_ch1.3.exercise condition", "^(pre|post)(?:exercise|control)$"],
+            "subject": ["characteristics_ch1.5.individual", "^subject ([A-R])$"]
+          },
+          "recode": {"arm": {"exercise": "SIT", "control": "CON"}},
+          "aliases": {"sex": "characteristics_ch1.1.gender"},
+          "exclude_samples": {},
+          "reasoning": "As in GSE335793_by_arm.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 SST-RMA microarray signal",
+          "recommended_method": "limma",
+          "final": {"source": "GEO family SOFT VALUE tables (log2 SST-RMA), prep_soft_matrix.py", "paper_input": "SST-RMA (TAC)"},
+          "reasoning": "log2 scale, same processing as paper.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["time"],
+          "references": {"time": "pre"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["time_post_vs_pre"],
+          "covariate_candidates": [],
+          "final": {"analysis_type": "paired_change", "formula": "delta ~ 1 over all 18 subjects", "contrasts": [{"name": "pooled_post_vs_pre", "role": "primary"}]},
+          "reasoning": "Paper's Table 3 analysis pools both arms. This is a post-vs-pre time effect that includes diurnal change (paper S4.2.p1), not a load-specific exercise effect.",
+          "confidence": "medium"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "arm", "disposition": "not_included: paper pooled independent of load"}, {"name": "sex", "disposition": "not_included: balanced, paper did not adjust"}]},
+          "confounding_candidates": ["arm", "sex"],
+          "reasoning": "Paired within subject.",
+          "confidence": "high"
+        },
+        "method": {
+          "final": {"method": "limma (paired-change: lmFit/eBayes on per-subject log2 differences)", "formula": "delta ~ 1", "deviations": []},
+          "transform": null,
+          "reasoning": "log2 array -> limma.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false}
+          },
+          "reasoning": "S3.4.p3 / Table 3 note: adjusted p < 0.05.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["Pooled post-vs-pre includes diurnal/biopsy effects; paper attributes clock-gene drops to time of day (S4.2.p1)"]},
+          "paper_counts": {"pooled/pooled_post_vs_pre": 74},
+          "paper_genes": {"pooled/pooled_post_vs_pre": ["16712934", "17080554", "16949759", "17117533", "16840846", "17023646", "16705961", "16670479", "16791991"]},
+          "reasoning": "Table 3 probesets: MIR604, ENPP2, HES1 up; ZBTB16, PER1, CTGF, DDIT4, CIART, NFKBIA down.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "processed matrix", "paper": "SST-RMA via TAC", "data": "SOFT VALUE tables", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "pooled", "tool": "tools.multigroup_tools:run_multigroup_analysis",
+         "args": {"plan": {"analysis_type": "paired_change", "subject_column": "subject", "time_column": "time", "baseline_level": "pre", "followup_levels": ["post"], "group_column": "arm", "formula": "~ 1", "contrasts": [{"name": "pooled_post_vs_pre", "coefficients": {"Intercept": 1}}]}},
+         "role": "primary", "reasoning": "S3.4.p3 pooled 18-subject post vs pre"}, {"name": "pooled_unpaired", "tool": "tools.limma_tools:run_limma_analysis", "args": {"design_column": "time", "control_group": "pre", "treatment_group": "post"}, "role": "sensitivity", "reasoning": "unpaired sensitivity (paper pairing unstated)"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

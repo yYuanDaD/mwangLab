@@ -1,0 +1,830 @@
+{
+  "schema_version": "1.0",
+  "run_id": "PMID36273106",
+  "subject_id": "PMID36273106",
+  "created_at": "2026-12-01T18:24:12",
+  "finished_at": "2026-12-01T18:30:42",
+  "status": "completed",
+  "error": null,
+  "sources": [
+    {
+      "source_id": "SRC-0001",
+      "origin": "paper",
+      "label": "PMC9588010.paper.md",
+      "uri": "E:\\agent\\mwangLab\\test\\experiments\\paper_screen_20261124\\rescreen_a\\papers\\PMC9588010.paper.md",
+      "locator": null,
+      "captured_at": "2026-12-01T18:24:12",
+      "sha256": null,
+      "attributes": {
+        "sha256": "6fcb4602d0b8ed3bd91aefb89e1f9fc5034439117730ac414afa8c50e6f02229",
+        "kind": "paper"
+      }
+    },
+    {
+      "source_id": "SRC-0002",
+      "origin": "metadata",
+      "label": "GSE214544_metadata.csv",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE214544\\GSE214544_metadata.csv",
+      "locator": null,
+      "captured_at": "2026-12-01T18:24:12",
+      "sha256": null,
+      "attributes": {
+        "sha256": "04371c3b79da440bfd1e00f56dd10aab12cc2cfb581bc0e757f3cfda6410b868",
+        "kind": "metadata"
+      }
+    },
+    {
+      "source_id": "SRC-0003",
+      "origin": "artifact",
+      "label": "GSE214544_RAW.tar (per-library 10x MEX)",
+      "uri": "E:\\agent\\mwangLab_pdf\\data\\GSE214544\\GSE214544_RAW.tar",
+      "locator": null,
+      "captured_at": "2026-12-01T18:24:12",
+      "sha256": null,
+      "attributes": {
+        "sha256": "678a0ad8ea2b53906dbd3db84525afa706fb7dc6b6a703afcc0b01dad0ae2324",
+        "kind": "matrix"
+      }
+    }
+  ],
+  "claims": [],
+  "decisions": [
+    {
+      "decision_id": "DEC-0001",
+      "step": "paper_reconstruction",
+      "selected": {
+        "accessions": [
+          "GSE214544"
+        ],
+        "assay": "10x 3' scRNA-seq, human vastus lateralis mononuclear cells",
+        "primary_estimand": "within-person pre (0 h) vs 3 h post single bout (3x30 s all-out sprints) transcriptional response, separately per annotated cell type",
+        "planned_contrasts": [
+          "post_vs_pre within each of 6 cell types (endothelial, mesenchymal, myogenic, pericyte, lymphoid, myeloid/monocyte); also within 3 myogenic subclusters (PAX7+, TNNI1+, TNNI2+)"
+        ],
+        "sample_inclusion": "3 subjects (F 26, M 50, M 26) x pre/post = 6 biopsies; subject 3 libraries sequenced twice (8 GSM total)",
+        "paper_method": "Wilcoxon signed-rank test per cluster, cells as replicates; Seurat/Scanpy, BBKNN, Leiden, DoubletFinder, scCATCH annotation",
+        "paper_threshold": {
+          "metric": "FDR",
+          "adjustment": "BH-type FDR (Wilcoxon, cells as replicates)",
+          "cutoff": 0.05,
+          "effect_metric": null,
+          "effect_cutoff": null,
+          "inclusive": false,
+          "source_locator": "S4.6.p1",
+          "additional_rule": "gene expressed in >50% of cells of the cluster both pre and post"
+        },
+        "paper_counts": {
+          "all_cell_types_total": 874,
+          "unique": 535,
+          "mesenchymal": 304,
+          "endothelial": 281,
+          "monocyte": 120,
+          "myogenic": 111,
+          "pericyte": 49,
+          "lymphocyte": 9,
+          "myogenic_subclusters": {
+            "PAX7": 255,
+            "TNNI1": 138,
+            "TNNI2": 51
+          }
+        },
+        "repeated_measure_unit": "subject (same person pre and post)",
+        "normalization": "scale 1e4 + log1p; cell-level",
+        "cell_type_labels_deposited": false
+      },
+      "reason": "Paper defines a per-cell-type paired pre/post exercise effect; DE rule FDR<0.05 with >50% expression filter (S4.6.p1); counts from S2.7 and Fig 3b.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "SRC-0002"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:24:13"
+    },
+    {
+      "decision_id": "DEC-0002",
+      "step": "ownership",
+      "selected": {
+        "accession": "GSE214544",
+        "matrix_file": "GSE214544_RAW.tar (8 libraries, MEX)",
+        "metadata_file": "GSE214544_metadata.csv",
+        "owned": true,
+        "checks": [
+          "paper Data availability DA.p1 names GSE214544",
+          "metadata: vastus lateralis, mononuclear cells, 3x30-s sprint, pre/post, Sex F/M/M and age 26/50/26 match Table 1",
+          "8 GSM = 6 biopsies + 2 deep-seq re-runs of subject 3 (paper S2.2.p1)"
+        ]
+      },
+      "reason": "Accession, tissue, protocol, subject age/sex and the re-sequenced subject 3 all match the paper.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "SRC-0002",
+        "SRC-0003"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:24:13"
+    },
+    {
+      "decision_id": "DEC-0003",
+      "step": "alignment",
+      "selected": {
+        "method": "exact: GSM id in library file names == metadata geo_accession; subject from title ('Sample N') verified against sex/age",
+        "key_column": "geo_accession",
+        "n_aligned": 8,
+        "n_metadata": 8,
+        "coverage": 1.0,
+        "cell_to_sample": "cell barcode -> library (files are per library), so every cell has sample, condition and subject",
+        "technical_replicates": "subject 3 pre/post sequenced twice: the first-run libraries (GSM6611299/300) have every barcode contained in the deep-seq libraries (GSM6611301/302), i.e. the same cells; the deep-seq libraries are used and the first runs dropped to avoid counting cells twice (paper integrated them as separate samples)",
+        "cell_type_source": "NOT deposited (no cell annotation file in GEO). Cells annotated by this session with marker-score lineages (declared deviation); see matrix/design gates",
+        "cell_qc": "paper rules: 200<=genes<=3000, mito<15%, genes in >=20 cells; DoubletFinder NOT run (deviation)"
+      },
+      "reason": "Library to GSM to subject/condition is exact and consistent with Table 1; subject-3 deep-seq libraries are supersets of the first runs.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0003",
+        "ART-0001",
+        "ART-0002"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:24:13"
+    },
+    {
+      "decision_id": "DEC-0004",
+      "step": "matrix",
+      "selected": {
+        "matrix_type": "raw counts",
+        "unit": "10x UMI counts per cell (filtered matrix.mtx, Cell Ranger 3.1.0, GRCh38)",
+        "recommended_method": "pseudobulk sum then DESeq2",
+        "profile": {
+          "library": "GSM6611295",
+          "shape_genes_x_cells": [
+            33538,
+            2462
+          ],
+          "all_integer": true,
+          "min": 1.0,
+          "max": 1016.0,
+          "median_umi_per_cell": 1067.0
+        },
+        "feature_ids": "gene symbols (features.tsv col 2)"
+      },
+      "reason": "Integer UMI counts, GEO data_processing says MEX element = number of UMIs; summable to pseudobulk.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0002",
+        "SRC-0003",
+        "ART-0003"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:24:14"
+    },
+    {
+      "decision_id": "DEC-0005",
+      "step": "design",
+      "selected": {
+        "analysis_type": "paired",
+        "formula": "~ subject + cond",
+        "design_column": "cond",
+        "control": "pre",
+        "treatment": "post",
+        "contrasts": [
+          {
+            "name": "post_vs_pre|endothelial",
+            "cell_type": "endothelial"
+          },
+          {
+            "name": "post_vs_pre|lymphoid",
+            "cell_type": "lymphoid"
+          },
+          {
+            "name": "post_vs_pre|mesenchymal",
+            "cell_type": "mesenchymal"
+          },
+          {
+            "name": "post_vs_pre|myeloid",
+            "cell_type": "myeloid"
+          },
+          {
+            "name": "post_vs_pre|myogenic",
+            "cell_type": "myogenic"
+          },
+          {
+            "name": "post_vs_pre|pericyte",
+            "cell_type": "pericyte"
+          }
+        ],
+        "unit": "one pseudobulk profile per subject x condition x cell type (raw UMI sums); cells are not replicates",
+        "cell_types_analyzed": [
+          "endothelial",
+          "lymphoid",
+          "mesenchymal",
+          "myeloid",
+          "myogenic",
+          "pericyte"
+        ],
+        "cell_types_skipped": {
+          "unassigned": "no lineage marker score above threshold/margin (~25% of cells)"
+        },
+        "excluded_from_estimand": [
+          "myogenic subclusters PAX7/TNNI1/TNNI2 (needs re-clustering; no deposited labels)",
+          "cell-type composition change (no executor; recorded as not analyzed)",
+          "pseudotime shift (Fig 5)"
+        ],
+        "cell_annotation": "marker-score lineage assignment by this session (6 lineages, z-scored mean log1p of 6-10 canonical markers; argmax with margin) - declared deviation from the paper's Leiden+scCATCH labels",
+        "rejected_alternatives": [
+          "all-cell bulk pseudobulk (confounded by the post-exercise lymphoid/myeloid influx)",
+          "cells as replicates (pseudoreplication; the paper's Wilcoxon)"
+        ],
+        "suitability": {
+          "verdict": "analyzable",
+          "failed": [],
+          "warnings": [],
+          "report": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\suitability\\suitability.md",
+          "n_comparisons": 1,
+          "n_analyzable": 1
+        }
+      },
+      "reason": "Paper estimand is the per-cell-type paired pre/post effect in the same 3 people. 3 complete pairs in each of 6 lineages; subject pairing must be modelled. Cell types are self-annotated because GEO has no labels.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "SRC-0002",
+        "ART-0007",
+        "ART-0005",
+        "ART-0006",
+        "ART-0004"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:25:57"
+    },
+    {
+      "decision_id": "DEC-0006",
+      "step": "covariance",
+      "selected": {
+        "status": "required",
+        "blocking_terms": [
+          "subject"
+        ],
+        "covariates": [
+          {
+            "name": "sex",
+            "disposition": "nested: constant within subject, absorbed by the subject term"
+          },
+          {
+            "name": "age",
+            "disposition": "nested: constant within subject, absorbed by the subject term"
+          },
+          {
+            "name": "n_cells",
+            "disposition": "excluded: depth differences are handled by DESeq2 size factors"
+          },
+          {
+            "name": "library/run (deep-seq)",
+            "disposition": "excluded: only the deep-seq libraries are used for subject 3"
+          }
+        ],
+        "design_check": {
+          "formula_equivalent": "~ C(subject) + C(cond)",
+          "n_samples": 6,
+          "n_columns": 4,
+          "columns": [
+            "Intercept",
+            "subject_S2",
+            "subject_S3",
+            "cond_pre"
+          ],
+          "rank": 4,
+          "full_rank": true,
+          "residual_df": 2,
+          "levels": {
+            "subject": {
+              "S1": 2,
+              "S2": 2,
+              "S3": 2
+            },
+            "cond": {
+              "post": 3,
+              "pre": 3
+            }
+          },
+          "cells": [
+            {
+              "cell": [
+                "S1",
+                "post"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "S1",
+                "pre"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "S2",
+                "post"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "S2",
+                "pre"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "S3",
+                "post"
+              ],
+              "n": 1
+            },
+            {
+              "cell": [
+                "S3",
+                "pre"
+              ],
+              "n": 1
+            }
+          ],
+          "min_cell_size": 1,
+          "missing_values": {}
+        },
+        "pairs": "3 complete subjects per cell type; no incomplete pairs"
+      },
+      "reason": "Same three people before and after; subject is a blocking term. Residual df = 6 - (3 subject + 1 cond) = 2.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0007"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:25:57"
+    },
+    {
+      "decision_id": "DEC-0007",
+      "step": "method",
+      "selected": {
+        "method": "DESeq2 (Wald, pydeseq2)",
+        "matrix_type": "raw counts",
+        "formula": "~ subject + cond",
+        "paper_route": {
+          "method": "Wilcoxon signed-rank test per cluster with cells as replicates",
+          "status": "blocked",
+          "reason": "treats cells as replicates (pseudoreplication) and needs the paper's own cell labels/clusters, which are not deposited; replicates here are the 3 subjects"
+        },
+        "alternative": "per-cell-type pseudobulk + DESeq2 with subject blocking (declared deviation)",
+        "filters": "paper's >50%-of-cells expression filter is not applied (no per-cell filter at pseudobulk level); DESeq2 independent filtering/low-count removal as in the tool"
+      },
+      "reason": "Pseudobulk + count model is the validated route for scRNA with donor replication; paper's cell-level Wilcoxon is not used.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001",
+        "ART-0007"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:25:57"
+    },
+    {
+      "decision_id": "DEC-0008",
+      "step": "threshold",
+      "selected": {
+        "paper_threshold": {
+          "metric": "FDR",
+          "adjustment": "BH-type FDR (Wilcoxon, cells as replicates)",
+          "cutoff": 0.05,
+          "effect_metric": null,
+          "effect_cutoff": null,
+          "inclusive": false,
+          "source_locator": "S4.6.p1",
+          "additional_rule": "gene expressed in >50% of cells of the cluster both pre and post"
+        },
+        "threshold_source": "paper_on_deviation_route",
+        "applied_threshold": {
+          "metric": "padj",
+          "adjustment": "BH",
+          "cutoff": 0.05,
+          "effect_metric": null,
+          "effect_cutoff": null,
+          "inclusive": false
+        },
+        "deviation_note": "paper FDR<0.05 (cell-level Wilcoxon, plus >50% expression filter) applied as BH padj<0.05 on the DESeq2 pseudobulk result; no log2FC cutoff in either"
+      },
+      "reason": "Paper states FDR<0.05 and no fold-change cutoff.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:25:57"
+    },
+    {
+      "decision_id": "DEC-0009",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "endothelial",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\endothelial\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 18,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for endothelial.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0008"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:27:01"
+    },
+    {
+      "decision_id": "DEC-0010",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "lymphoid",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\lymphoid\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 0,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for lymphoid.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0009"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:27:40"
+    },
+    {
+      "decision_id": "DEC-0011",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "mesenchymal",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\mesenchymal\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 3,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for mesenchymal.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0010"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:28:14"
+    },
+    {
+      "decision_id": "DEC-0012",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "myeloid",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\myeloid\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 0,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for myeloid.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0011"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:28:47"
+    },
+    {
+      "decision_id": "DEC-0013",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "myogenic",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\myogenic\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 15,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for myogenic.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0012"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:29:28"
+    },
+    {
+      "decision_id": "DEC-0014",
+      "step": "execution",
+      "selected": {
+        "method": "DESeq2",
+        "subset": "pericyte",
+        "formula": "~ subject + cond",
+        "outputs": [
+          "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\pericyte\\DEG_results_post_vs_pre.csv"
+        ],
+        "n_significant": 0,
+        "deg_sanity": "ok"
+      },
+      "reason": "DESeq2 completed for pericyte.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "ART-0013"
+      ],
+      "confidence": 0.9,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "completed",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:30:15"
+    },
+    {
+      "decision_id": "DEC-0015",
+      "step": "study",
+      "selected": {
+        "route": "declared_deviation",
+        "exploratory": true,
+        "exploratory_reason": "3 biological replicates per arm (paired), residual df = 2 (<4); cell types self-annotated",
+        "paper_counts": {
+          "mesenchymal": 304,
+          "endothelial": 281,
+          "monocyte(myeloid)": 120,
+          "myogenic": 111,
+          "pericyte": 49,
+          "lymphocyte": 9,
+          "total": 874
+        },
+        "our_counts_padj_lt_0.05": {
+          "endothelial": 18,
+          "lymphoid": 0,
+          "mesenchymal": 3,
+          "myeloid": 0,
+          "myogenic": 15,
+          "pericyte": 0
+        },
+        "our_total": 36,
+        "named_gene_comparison": {
+          "agree_in_direction_nominal": [
+            "mesenchymal TPM1 up p=0.003, RGCC up p=0.005",
+            "endothelial TIMP3 up (padj 0.04)",
+            "pericyte TIMP3/TPM1/ACTA2 up (nominal p<0.05)",
+            "myeloid NFKBIA up (nominal p=0.05)",
+            "myogenic MYOD1 up (nominal p=0.01)"
+          ],
+          "not_reproduced": [
+            "mesenchymal VIM/UBC/GPX4/RHOBTB3, endothelial ACTB/UBC/CALM1, lymphoid FTH1/IFITM2/CALM1/HLA-E, myogenic MYF6/UBC/HSP90AB1/SOD2 not significant"
+          ],
+          "other_top_myogenic": "NR4A1, NR4A3, PPARGC1A, MT-genes: canonical acute-exercise genes"
+        },
+        "caveats": [
+          "Counts are 36 vs the paper's 874: the paper used cells as replicates (Wilcoxon); 3-donor pseudobulk has little power, so the difference in counts is expected and not evidence against the paper's biology",
+          "Cell labels are marker-score assignments, not the paper's clusters; ~25% of cells unassigned; DoubletFinder not run",
+          "Endothelial top hits S100A8/S100A9/HBB/LCN6 suggest ambient-RNA or myeloid/erythroid contamination, plausibly from the post-exercise immune influx (lymphoid and myeloid fractions rose, as in the paper); read the endothelial result with caution",
+          "Subject 3 contributes most cells (>80%) but one pseudobulk each; pseudobulk per subject is weighted equally",
+          "Composition change, pseudotime shift and myogenic subclusters (PAX7/TNNI1/TNNI2) not analysed; no enrichment run"
+        ]
+      },
+      "reason": "Planned route differs from the paper's method and labels, so declared_deviation; directions of several named genes agree.",
+      "method": "llm",
+      "alternatives": [],
+      "evidence_ids": [
+        "SRC-0001"
+      ],
+      "confidence": 0.6,
+      "details": {
+        "decision_status": "valid",
+        "execution_status": "not_started",
+        "stop_reason": null
+      },
+      "recorded_at": "2026-12-01T18:30:42"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-0001",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\library_map.csv",
+      "role": "alignment_map",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "8af8ed9fd7e09f20b373a3a96e9e1a2f0141e35d89303edcda7828a33624a358",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0002",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\barcode_overlap.json",
+      "role": "evidence",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "fc592eb2899c2cb27d2cf3a3dd8f2e6e0e2e75164b3402212d4bd29a90b88d2d",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0003",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\matrix_profile.json",
+      "role": "matrix_profile",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "ae6ef4f8bf2aa212e239ffbb1a2760e603dc837c4865f14e2faaa06777bf93b7",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0004",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\annotation_summary.csv",
+      "role": "cell_annotation_summary",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "be4d5dfb136ec4c798ff82b6ac7c6d81837d5007db99d091825d41050ca5dade",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0005",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\cell_metadata_assigned.csv",
+      "role": "cell_metadata",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "8b09cc5c80e2f50acfafac585cad02416394e4a64277ffa96b9c91dfd30f8f98",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0006",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\pseudobulk_manifest.json",
+      "role": "pseudobulk_manifest",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "e8a65ae0922ae8b7b0d435ca3478276d1920734dab98a9c30ce55a9665722e0b",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0007",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\suitability\\suitability.json",
+      "role": "suitability_report",
+      "produced_by": null,
+      "media_type": "application/json",
+      "sha256": "78af3c29a17dbcf43b6d824d438f5bbc29758aef1fa826490d09dc4699b9830c",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0008",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\endothelial\\DEG_results_post_vs_pre.csv",
+      "role": "deg_endothelial",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "03a82f421e422ae8784999011f3c43f9a84aad6cfb495af9c0a36d79c7e184ec",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0009",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\lymphoid\\DEG_results_post_vs_pre.csv",
+      "role": "deg_lymphoid",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "1a96f911190f82c0ba966b4134e86c8b589a11a290347c5850e40dff692cf155",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0010",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\mesenchymal\\DEG_results_post_vs_pre.csv",
+      "role": "deg_mesenchymal",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "b863a4c15b3c562bf70dc849c8d3738fd0d944f4aaeafaeb9d947f5589133a95",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0011",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\myeloid\\DEG_results_post_vs_pre.csv",
+      "role": "deg_myeloid",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "b17b052a4f6d0b9f986c1cc55cb02c81db38f3c6885a22755d890b30d42bf7cd",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0012",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\myogenic\\DEG_results_post_vs_pre.csv",
+      "role": "deg_myogenic",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "a85bf40e6fb2c12f12e1c4246e95cc13644578ba5b516f881fc0386f7b48d3a0",
+      "evidence_ids": [],
+      "attributes": {}
+    },
+    {
+      "artifact_id": "ART-0013",
+      "path": "E:\\agent\\mwangLab_pdf\\test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID36273106\\PMID36273106\\results\\pericyte\\DEG_results_post_vs_pre.csv",
+      "role": "deg_pericyte",
+      "produced_by": null,
+      "media_type": "text/csv",
+      "sha256": "1afa24f4fc5df1723580bc2efc0468ba69db59349f8088ff82f04ad96764f242",
+      "evidence_ids": [],
+      "attributes": {}
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID34857871",
+ "request": "Analyze GSE117070 for PMID 34857871 (Genomics and transcriptomics landscapes associated to changes in insulin sensitivity in response to endurance exercise training): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "Claude Sonnet 5.5 session", "platform": "claude-code", "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [{"case_id":"GSE117070","accession":"GSE117070",
+  "inputs":{"paper":["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC8639975.paper.md"],
+            "metadata":"GSE117070/GSE117070_metadata.csv","raw_tar":true,"prep_scripts":[]},
+  "gates":{
+   "paper_reconstruction":{"final":{"accessions":["GSE117070"],
+     "primary_estimand":"Association of baseline (pre-training) vastus lateralis mRNA with baseline S_i and delta-S_i (pre-ranked GSEA, MEF2A target enrichment, 3-gene regression). No pre vs post DE contrast is reported; the paper states CAMK2D/CAMK2G/HDAC4 'were not responsive to the training intervention'.",
+     "planned_contrasts":[],
+     "paper_threshold":{"metric":"FDR","cutoff":0.05,"effect_metric":null,"effect_cutoff":null,"source_locator":"S2.9.p1"},
+     "paper_method":"RMA + MAS5 absent filter + ComBat + JetSet; LME regression on S_i (family random effect), clusterProfiler preranked GSEA",
+     "inclusion":"41 HERITAGE White participants, pre and post biopsies (82 arrays), S2.7.p1"},
+     "reasoning":"S2.7.p1/S2.8.p1/S2.9.p1: expression is used as a baseline predictor of S_i/delta-S_i, not as a pre vs post exercise DE result. S_i phenotype is not in GEO.","locator":"S2.9.p1","confidence":"high"},
+   "ownership":{"final":{"owned":true},"reasoning":"S2.7.p1 names GSE117070; 82 samples = 41 pre + 41 post (title participant.X.pre/post.training), matching n=41.","locator":"S2.7.p1","confidence":"high"},
+   "alignment":{"key_column":null,"reasoning":"Only per-sample CEL files (GSE117070_RAW.tar) are deposited; no series matrix or expression table exists, so there are no matrix columns to align with metadata.","confidence":"high"},
+   "matrix":{"matrix_type":"unavailable","recommended_method":"none","reasoning":"GEO has no processed matrix (data_row_count empty; only RAW.tar of Affymetrix CEL files). Paper pipeline (MAS5 absent filter, RMA, ComBat on batch, JetSet) needs R affy/oligo; neither is installed here and the repository has no CEL/RMA executor. A hand-written RMA would not reproduce the paper and is forbidden. Stopped at matrix; installing affy/oligo (or supplying the authors' RMA matrix and batch labels) could unblock a paired pre-vs-post limma analysis (subject blocking, 41 pairs) as exploratory.","decision_status":"manual_review","stop_reason":"No expression matrix: only CEL files; no RMA executor or R affy/oligo available. Also the paper's own estimand is baseline-expression vs S_i (phenotype not in GEO), not pre/post DE.","confidence":"high"}
+  }}]}
+

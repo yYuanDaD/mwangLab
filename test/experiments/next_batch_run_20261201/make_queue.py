@@ -18,9 +18,10 @@ qpath = os.path.join(HERE, "queue.csv")
 old = list(csv.DictReader(open(qpath, encoding="utf-8"))) if os.path.exists(qpath) else []
 have = {r["paper_id"] for r in old}
 rows = list(old)
+MAX = int(os.environ.get("QUEUE_MAX", "0"))  # stop at this many queued rows (0 = no cap)
 for f in sys.argv[1:]:
     for r in csv.DictReader(open(f, encoding="utf-8-sig")):
-        if r["decision"] != "keep" or r["paper_id"] in have:
+        if r["decision"] != "keep" or r["paper_id"] in have or (MAX and len(rows) >= MAX):
             continue
         have.add(r["paper_id"])
         rows.append({"n": str(len(rows) + 1), "paper_id": r["paper_id"], "gse": r["gse"], "route": r["route"],

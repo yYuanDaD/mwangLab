@@ -1,0 +1,135 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID36499248",
+  "request": "Analyze GSE199465 (microarray, screen route limma_array) for PMID 36499248 (Treatment with EV-miRNAs Alleviates Obesity-Associated Metabolic Dysfunction in Mice.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-code session)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE199465",
+      "accession": "GSE199465",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_a/papers/PMC9736074.paper.md"],
+        "metadata": "GSE199465/GSE199465_metadata.csv",
+        "matrix": "GSE199465/GSE199465_sstrma_from_soft_symbol.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID36499248/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE199465"],
+            "assay": "Affymetrix Clariom S HT mouse array (GPL24242), liver, sWAT, gastrocnemius; n = 4/group (S2.5.p1, S4.5.p1)",
+            "factors": {"group": ["CT (chow, lean)", "HFD (untreated obese)", "HIIT (HFD + 4 wk HIIT)", "EV (HFD + EV-miRNA injections)"], "tissue": ["Liver", "sWAT", "Gastrocnemius"]},
+            "sample_inclusion": "48 arrays deposited; GSM5973680 (Liver HFD rep3) failed QC and was not analysed (GEO description), leaving liver HFD n = 3",
+            "primary_estimand": "Effect of HIIT training in obese HFD-fed male mice: HIIT vs untreated HFD, per tissue (liver, sWAT, gastrocnemius) (S2.5.p2, S2.6, FIG6, FIG7: HIIT/HFD)",
+            "planned_contrasts": [
+              "HIIT vs HFD, liver (S2.6.p1, FIG6A; exercise, primary)",
+              "HIIT vs HFD, sWAT (S2.5.p2, FIG6C; exercise, primary)",
+              "HIIT vs HFD, gastrocnemius (S2.7.p3, FIG6C; exercise, primary)",
+              "HFD vs CT per tissue (S2.5.p1, FIG5A; diet, not exercise; liver up = 1166)",
+              "EV vs HFD per tissue (S2.6; EV treatment, not exercise)"
+            ],
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "inclusive": false, "source_locator": "FIG5A, S2.6.p1 ('FC > 1.5, p < 0.05'); GEO data_processing ('Fold Change < -1,5 or > 1,5; P-Value < 0,05')"},
+            "paper_method": "TAC 4.0, Gene Level SST-RMA, ANOVA method eBayes (limma), per tissue (S4.5.p1, GEO data_processing)",
+            "paper_results": "HIIT vs HFD totals only in Supplementary Figure S5B,C (not available); text: sWAT most changes, muscle fewest (S2.5.p2); 395 of 1166 liver HFD-up genes downregulated by HIIT (S2.6.p1); Hsd3b4/Hsd3b5 up with HIIT in liver; Srebf1 increased in liver by HIIT (S3.p6); muscle Pparg, Foxo1 reverted (down) by HIIT (S2.7.p3)"
+          },
+          "reasoning": "Paper compares HIIT and EV treatments with untreated HFD mice in each tissue (S2.5.p2, FIG6A 'HIIT/HFD'). The exercise estimand is HIIT vs HFD within tissue. Threshold is FC > 1.5 in either direction and raw p < 0.05 (FIG5A, S2.6.p1), computed by TAC eBayes (GEO data_processing).",
+          "confidence": "high",
+          "locator": "S2.5, S2.6.p1, S4.5.p1, FIG5A, FIG6"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE199465", "GEO: Clariom S HT mouse, liver/sWAT/gastrocnemius, CT/HFD/HIIT/EXO groups x 4 reps, matches S4.5.p1", "male C57BL/6J, matches S4.1.p1"]},
+          "reasoning": "Data availability statement DA.p1 names GSE199465; design, tissues, platform and n match the paper.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {"grp": ["title", "^\\S+ (CT|HFD|HIIT|EXO),"]},
+          "aliases": {"tissue": "characteristics_ch1.0.tissue"},
+          "recode": {"grp": {"CT": "CT", "HFD": "HFD", "HIIT": "HIIT", "EXO": "EV"}},
+          "exclude_samples": {"GSM5973680": "failed QC per GEO description; no data table deposited; not in paper's analysis"},
+          "reasoning": "Matrix columns are GSM IDs (built from SOFT tables), exact match on the metadata index. Group from title, cross-checked against characteristics treatment; tissue from characteristics.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "final": {"source": "GSM data tables in GSE199465_family.soft.gz (TAC 4.0 Gene Level SST-RMA, log2), rows relabelled with unique GPL24242 gene symbols, one row per transcript cluster", "paper_input": "SST-RMA log2 gene-level signal (S4.5.p1)"},
+          "matrix_type": "log_scale",
+          "recommended_method": "limma",
+          "reasoning": "Values 1.45-19.93, median 5.3, non-integer: log2 RMA signal, as GEO data_processing states (SST-RMA). No series matrix; RAW.tar holds CEL files, so the per-sample SOFT tables are the processed data the authors analysed.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp"],
+          "references": {"grp": "HFD"},
+          "subject": null,
+          "organism": "Mouse",
+          "strata": ["tissue"],
+          "planned": [
+            "grp_HIIT_vs_HFD_tissue-Liver",
+            "grp_HIIT_vs_HFD_tissue-sWAT",
+            "grp_HIIT_vs_HFD_tissue-Gastrocnemius"
+          ],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "multi-group, stratified by tissue (one 4-level model per tissue)",
+            "design_column": "grp",
+            "contrasts": [
+              {"name": "grp_HIIT_vs_HFD_tissue-Liver", "control": "HFD", "treatment": "HIIT", "role": "primary"},
+              {"name": "grp_HIIT_vs_HFD_tissue-sWAT", "control": "HFD", "treatment": "HIIT", "role": "primary"},
+              {"name": "grp_HIIT_vs_HFD_tissue-Gastrocnemius", "control": "HFD", "treatment": "HIIT", "role": "primary"}
+            ]
+          },
+          "reasoning": "Exercise effect = HIIT vs HFD (both on HFD; only training differs), within tissue; tissues are separate arrays from the same animals' organs and the paper analyses each separately, so tissue is a stratum. One 4-level grp model per tissue, as the TAC ANOVA/eBayes does. HFD vs CT (diet) and EV vs HFD are not exercise contrasts; HFD vs CT liver is run as a secondary check against the paper's one stated count (1166 up). HIIT vs CT is not planned in the paper.",
+          "confidence": "high",
+          "candidates": [
+            {"value": "HIIT vs CT", "reason_rejected": "confounds diet with training; paper does not test it for expression"},
+            {"value": "pool tissues with tissue covariate", "reason_rejected": "paper analyses each tissue separately; tissue x group interaction expected"}
+          ]
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Independent mice per group within a tissue; no batch or scan-date information recorded; within each tissue stratum samples are different animals, no repeated measures.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {"method": "limma (moderated t, eBayes) ~ grp per tissue", "formula": "~ grp", "paper_route": {"method": "TAC 4.0 eBayes ANOVA on SST-RMA", "status": "reproduced_equivalent"}, "deviations": ["inmoose limma instead of TAC 4.0's limma-based eBayes; same model class"]},
+          "transform": null,
+          "reasoning": "Log2 RMA signal suits limma directly; TAC 4.0 ANOVA eBayes is limma's moderated test on a one-way model per tissue.",
+          "confidence": "high"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "inclusive": false},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 0.5849625, "inclusive": false},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null}
+          },
+          "reasoning": "FIG5A and S2.6.p1: FC > 1.5 either direction, p < 0.05 (raw, TAC gene-level p); log2(1.5) = 0.5849625. Audit: BH padj < 0.05 without FC cutoff.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["Paper's HIIT vs HFD DEG totals are only in Supplementary Figure S5B,C (not available), so totals cannot be compared; only liver HFD vs CT up (1166) is in the text", "Liver HFD n = 3 after QC exclusion", "Raw p threshold, no multiple-testing correction, as in the paper"]},
+          "paper_counts": {},
+          "paper_genes": {
+            "liver/grp_HIIT_vs_HFD_tissue-Liver": ["Hsd3b4", "Hsd3b5", "Srebf1", "Ccnd1", "Cdkn1a"],
+            "muscle/grp_HIIT_vs_HFD_tissue-Gastrocnemius": ["Pparg", "Foxo1"]
+          },
+          "reasoning": "Paper-aligned limma per tissue at the paper's FC/p rule.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "processed matrix", "paper": "TAC SST-RMA gene level", "data": "no series matrix; values taken from SOFT GSM tables (same SST-RMA values)", "disposition": "executable_without_change"},
+        {"item": "liver HFD n", "paper": "n = 4/group", "data": "GSM5973680 failed QC, no data; n = 3", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {"name": "liver", "tool": "tools.joint_contrasts:run_joint_limma", "args": {"comparisons": ["grp_HIIT_vs_HFD_tissue-Liver", "grp_HFD_vs_CT_tissue-Liver"]}, "subset": {"tissue": ["Liver"]}, "role": "primary", "reasoning": "one 4-group limma model on liver arrays; HIIT vs HFD primary, HFD vs CT as count check"},
+        {"name": "swat", "tool": "tools.joint_contrasts:run_joint_limma", "args": {"comparisons": ["grp_HIIT_vs_HFD_tissue-sWAT"]}, "subset": {"tissue": ["sWAT"]}, "role": "primary", "reasoning": "one 4-group limma model on sWAT arrays"},
+        {"name": "muscle", "tool": "tools.joint_contrasts:run_joint_limma", "args": {"comparisons": ["grp_HIIT_vs_HFD_tissue-Gastrocnemius"]}, "subset": {"tissue": ["Gastrocnemius"]}, "role": "primary", "reasoning": "one 4-group limma model on gastrocnemius arrays"}
+      ],
+      "enrichment": []
+    }
+  ]
+}

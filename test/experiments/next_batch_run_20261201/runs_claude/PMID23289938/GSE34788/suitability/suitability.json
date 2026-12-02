@@ -1,0 +1,277 @@
+{
+  "case_id": "GSE34788",
+  "verdict": "partially_analyzable",
+  "failed": [],
+  "warnings": [
+    "covariance",
+    "sample_size"
+  ],
+  "factors": [
+    "grp",
+    "time"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "log-scale expression (log2 normalised microarray)",
+      "route": "limma on log2(x+1); count models are not valid",
+      "required": {
+        "data_type": "log-scale expression (log2 normalised microarray)",
+        "key": "bulk_rnaseq_normalized",
+        "files": [
+          "gene x sample FPKM/RPKM/TPM matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID",
+          "group / condition",
+          "subject ID for repeated samples",
+          "sex"
+        ],
+        "route": "limma on log2(x+1); count models are not valid"
+      },
+      "count_evidence": {
+        "verdict": "normalized_likely",
+        "reasons": [
+          "non-integer values on a log scale (log-CPM, log intensities)"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "grp",
+        "time"
+      ],
+      "levels": {
+        "grp": {
+          "ctrl": 88,
+          "resp": 32
+        },
+        "time": {
+          "post": 60,
+          "pre": 60
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "partial",
+      "covariance_status": "required",
+      "blocking_terms": [
+        "subject"
+      ],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [
+        "characteristics_ch1.7.composite score"
+      ],
+      "between_subject_factors": [
+        "grp"
+      ],
+      "decisions": [
+        {
+          "column": "subject",
+          "decision": "block",
+          "reason": "same subject sampled at several levels: repeated measures"
+        },
+        {
+          "column": "characteristics_ch1.7.composite score",
+          "decision": "check",
+          "reason": "splits the samples exactly like a design factor: if it is that factor's own column, ignore it; if it is a batch, the comparison cannot be separated from it and the case stops"
+        },
+        {
+          "column": "data_processing",
+          "decision": "omit",
+          "reason": "constant: carries no batch information"
+        },
+        {
+          "column": "grp",
+          "decision": "between_subjects",
+          "reason": "constant within each subject: fit within-subject differences (paired_change) or a mixed model; not subject + factor in one fixed model"
+        }
+      ],
+      "design": {
+        "formula_equivalent": "~ C(time) + C(subject)",
+        "rank": 61,
+        "full_rank": true,
+        "residual_df": 59,
+        "min_cell_size": 1
+      }
+    },
+    "sample_size": {
+      "status": "partial",
+      "n_comparisons": 5,
+      "n_analyzable": 5,
+      "too_small": [],
+      "planned_analyzable": [],
+      "unknown_planned": [
+        "grp_resp_vs_ctrl"
+      ]
+    },
+    "sex": {
+      "status": "no_markers",
+      "summary": "Sex inference failed: none of the sex-marker genes (Ddx3y, Uty, Eif2s3y, Kdm5d, Rps4y1, Xist) were found in the matrix index. The matrix may use IDs that don't map (check organism='Human') or lack sex chromosomes.",
+      "metadata_sex_column": "characteristics_ch1.1.gender",
+      "sexes": [
+        "female"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "female"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "grp_resp_vs_ctrl_time-post",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "resp",
+      "reference": "ctrl",
+      "within": {
+        "time": "post"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "post",
+            "grp": "resp"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "post",
+            "grp": "ctrl"
+          },
+          "n": 44
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_resp_vs_ctrl_time-pre",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "resp",
+      "reference": "ctrl",
+      "within": {
+        "time": "pre"
+      },
+      "cells": [
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "resp"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "time": "pre",
+            "grp": "ctrl"
+          },
+          "n": 44
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-ctrl",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "ctrl"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 44
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 44
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "time_post_vs_pre_grp-resp",
+      "kind": "simple",
+      "factor": "time",
+      "test": "post",
+      "reference": "pre",
+      "within": {
+        "grp": "resp"
+      },
+      "cells": [
+        {
+          "cell": {
+            "grp": "resp",
+            "time": "post"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "resp",
+            "time": "pre"
+          },
+          "n": 16
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_time_resp_post_vs_ctrl_pre",
+      "kind": "interaction",
+      "factor": "grp:time",
+      "test": "resp:post",
+      "reference": "ctrl:pre",
+      "within": {},
+      "cells": [
+        {
+          "cell": {
+            "grp": "resp",
+            "time": "post"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "post"
+          },
+          "n": 44
+        },
+        {
+          "cell": {
+            "grp": "resp",
+            "time": "pre"
+          },
+          "n": 16
+        },
+        {
+          "cell": {
+            "grp": "ctrl",
+            "time": "pre"
+          },
+          "n": 44
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID43036167",
+  "request": "Analyze GSE334708 (ncrna_seq, screen route counts) for PMID 43036167 (Eight weeks of increased daily walking are associated with changes in circulating exosomal miRNA profiles in healthy male adults: A pilot study.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Code session (claude-sonnet-5-5)",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE334708",
+      "accession": "GSE334708",
+      "inputs": {
+        "paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/multi_a/papers/PMC13771539.paper.md"],
+        "metadata": "GSE334708/GSE334708_metadata.csv",
+        "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID43036167/GSE334708_miRNA_counts_meanCPMge1.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID43036167/prep_filter_meancpm.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE334708"],
+            "assay": "plasma exosomal small RNA-seq (miRNA), exceRpt mature miRNA sense read counts (S2.4.p1)",
+            "primary_estimand": "within-person change in circulating exosomal miRNA abundance after 8 weeks of +3000 steps/day walking (post vs pre) in protocol-adherent sedentary men",
+            "sample_inclusion": "7 protocol-adherent participants of 9 enrolled; 2 non-adherent excluded (S3.1.p1, S2.5.p1); pre and post plasma per participant (S2.3.p1)",
+            "factors": {"time": ["Pre", "Post"], "subject": "JW1..JW7"},
+            "planned_contrasts": ["Post vs Pre (S3.2.p1, FIG4; paper: 2 differentially abundant miRNAs, both down: hsa-miR-516a-5p, hsa-miR-518b; 0 up)"],
+            "normalization_and_filter": "CPM; miRNAs with mean CPM < 1 excluded before analysis (S2.5.p1)",
+            "paper_method": "DESeq2 on raw read counts, default independent filtering (S2.5.p1); design formula (paired or not) not stated",
+            "paper_threshold": {"metric": "FDR", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "effect_inclusive": true, "source_locator": "S2.5.p1"},
+            "paper_results": "2 down (log2FC < -5, FDR < 0.05), 0 up (ABS.p1, S3.2.p1)",
+            "repeated_measure_unit": "participant"
+          },
+          "reasoning": "Single-arm pre/post intervention (S2.1.p1, S2.3.p1). Statistical analysis S2.5.p1 gives CPM filter, DESeq2 and |log2FC|>=1 & FDR<0.05. Results S3.2.p1 / ABS.p1 report two downregulated miRNAs. GO/KEGG in S3.3 are on miRTarBase targets of the two miRNAs, not on the DE ranking.",
+          "confidence": "high",
+          "locator": "S2.5.p1"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["DA.p1 names GSE334708", "14 libraries = 7 participants x pre/post, matching the 7 protocol-adherent participants (S3.1.p1)", "1205 miRNA features = 1205 miRNAs reported in S3.2.p1", "data_processing restates the paper's exceRpt/CPM<1/DESeq2 pipeline"]},
+          "reasoning": "Matrix GSE334708_readCounts_miRNAmature_sense.txt.gz and GEO metadata belong to the paper's accession; the deposited samples are only the adherent participants, so no further exclusion is needed.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_patterns": {"key": ["title", "^(JW\\d+(?:Pre|Post))-intervention"]},
+          "key_column": "key",
+          "patterns": {"subject": ["title", "^(JW\\d+)(?:Pre|Post)"], "time": ["title", "^JW\\d+(Pre|Post)-intervention"]},
+          "recode": {},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns (JW1Post ...) equal the library name at the start of the GEO title; exact match on that derived key. subject and time parsed from the same title; time agrees with characteristics treatment column.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "raw counts",
+          "recommended_method": "DESeq2",
+          "final": {"source": "GEO supplementary readCounts_miRNAmature_sense (exceRpt), filtered to mean CPM >= 1 by prep script (650/1205 miRNAs)", "paper_input": "raw read counts (S2.5.p1)"},
+          "reasoning": "100% integers, max ~1e6, data_processing says raw read counts for mature miRNA sense from exceRpt; paper runs DESeq2 on raw counts. The prep script only removes rows (paper's mean-CPM<1 filter), values unchanged.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["time"],
+          "references": {"time": "Pre"},
+          "subject": "subject",
+          "organism": "Human",
+          "planned": ["time_Post_vs_Pre"],
+          "covariate_candidates": ["subject"],
+          "final": {
+            "analysis_type": "paired two-group (repeated measures)",
+            "design_column": "time",
+            "control": "Pre",
+            "treatment": "Post",
+            "contrasts": [{"name": "time_Post_vs_Pre", "control": "Pre", "treatment": "Post", "role": "primary"}],
+            "estimand_type": "within-subject pre/post change (single-arm, no control group)"
+          },
+          "reasoning": "Single-arm pre/post design: time is the only factor and participant is the repeated-measure unit. n=7 per time point. No untreated control arm exists, so the change is not separated from seasonal/time effects (caveat, as in the paper).",
+          "confidence": "high"
+        },
+        "covariance": {
+          "final": {"status": "required", "blocking_terms": ["subject"], "covariates": [{"name": "subject", "disposition": "blocking term (paired pre/post)"}]},
+          "confounding_candidates": ["subject"],
+          "reasoning": "Each participant contributes pre and post samples; blocking on subject is the correct covariance for the within-person estimand. The paper does not state whether its DESeq2 design included participant, so an unpaired ~ time model is run as a sensitivity analysis. Batch is constant (1).",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "DESeq2 (pydeseq2 Wald)",
+            "formula": "~ subject + time",
+            "paper_route": {"method": "DESeq2 (R), design not stated", "status": "reproduced_with_assumption", "reason": "paper gives DESeq2 on raw counts with default independent filtering; pairing unstated, paired model chosen, unpaired run as sensitivity"},
+            "deviations": ["pydeseq2 instead of R DESeq2", "paired design assumed (subject block); unpaired ~ time as sensitivity"]
+          },
+          "transform": null,
+          "reasoning": "Raw counts support the paper's DESeq2 route directly.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true},
+            "threshold_source": "paper",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false, "effect_inclusive": true},
+            "audit_threshold": {"metric": "padj", "cutoff": 0.05, "effect_cutoff": null}
+          },
+          "reasoning": "S2.5.p1: absolute log2 fold change >= 1 and FDR < 0.05.",
+          "confidence": "high"
+        },
+        "study": {
+          "final": {"route": "paper_aligned", "caveats": ["single-arm pre/post pilot without control group; change is associated with, not proven caused by, the walking intervention", "n=7 pairs; the two paper miRNAs are near-absent post and absent in several pre samples, so their significance rests on zero-inflated counts", "paper's DESeq2 design (paired vs unpaired) is not stated"]},
+          "paper_counts": {"time_Post_vs_Pre_paired": 2, "time_Post_vs_Pre_unpaired": 2},
+          "paper_genes": {"time_Post_vs_Pre_paired": ["hsa-miR-516a-5p", "hsa-miR-518b"], "time_Post_vs_Pre_unpaired": ["hsa-miR-516a-5p", "hsa-miR-518b"]},
+          "reasoning": "Paper reports 2 down / 0 up (S3.2.p1, FIG4).",
+          "confidence": "high"
+        }
+      },
+      "discrepancies": [
+        {"item": "DESeq2 design formula", "paper": "DESeq2 default, pairing not stated (S2.5.p1)", "data": "7 subjects with pre and post", "disposition": "executable_without_change"},
+        {"item": "software", "paper": "R DESeq2", "data": "pydeseq2 available", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "time_Post_vs_Pre_paired",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "time", "control_group": "Pre", "treatment_group": "Post", "covariate_columns": "subject", "alpha": 0.05},
+          "role": "primary",
+          "reasoning": "Paired DESeq2 ~ subject + time on the mean-CPM-filtered raw counts."
+        },
+        {
+          "name": "time_Post_vs_Pre_unpaired",
+          "tool": "tools.deseq2_tools:run_deseq2_analysis",
+          "args": {"design_column": "time", "control_group": "Pre", "treatment_group": "Post", "alpha": 0.05},
+          "role": "sensitivity",
+          "reasoning": "Unpaired ~ time, the literal reading of the paper's unstated default DESeq2 design."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

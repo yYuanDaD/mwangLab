@@ -1,0 +1,82 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID23341572",
+ "request": "Analyze GSE43471 for PMID 23341572 (Gene expression changes in adipose tissue with diet- and/or exercise-induced weight loss): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "claude-sonnet-5-5 session",
+ "platform": "claude-code",
+ "data_root": "E:/agent/mwangLab_pdf/data",
+ "cases": [{
+  "case_id": "GSE43471", "accession": "GSE43471",
+  "inputs": {"paper": ["E:/agent/mwangLab/test/experiments/paper_screen_20261124/rescreen_a/papers/PMC3738189.paper.md"],
+   "metadata": "GSE43471/GSE43471_metadata.csv",
+   "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID23341572/prep/GSE43471_qn_log2.csv",
+   "raw_tar": false,
+   "prep_scripts": ["E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID23341572/prep/prep_quantile.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE43471"],
+     "primary_estimand": "Within-woman change in subcutaneous adipose expression from baseline to 6 months, each intervention arm (diet, exercise, diet+exercise) versus usual-lifestyle control (difference in change); exercise-only vs control is the exercise contrast.",
+     "planned_contrasts": ["exercise vs control change (S3.2.p1; no significant genes)", "diet vs control change (S3.2.p1)", "diet+exercise vs control change (S3.2.p1)"],
+     "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null, "source_locator": "S2.3.6.p1"},
+     "paper_method": "limma on pre/post change, control vs intervention; BH adjustment (82 candidate genes; 37,834 genes for discovery which was run by weight-change category, not arm); GEE/SAS for trend tests",
+     "samples": "45 women (control 7, diet 8, exercise 14, diet+exercise 16) after removing 2 with high baseline estradiol (S2.1.p2)"},
+    "reasoning": "S3.2.p1: arm-vs-control change in 82 candidate genes by limma, BH-adjusted; exercise arm showed no change even unadjusted. S2.3.6.p1 limma + BH. Whole-genome discovery (S2.3.8) was by weight-change category (needs weight data not in GEO), so no paper genome-wide DEG count by arm exists.",
+    "locator": "S3.2.p1", "confidence": "high"},
+   "ownership": {"final": {"owned": true}, "reasoning": "S2.3.3.p1 names GSE43471; metadata has 47 participants x 2 visits (+4 technical-replicate rows), Illumina HT-12 v3 GPL6947, matching the paper."},
+   "alignment": {
+     "key_column": "arrayid",
+     "key_patterns": {"arrayid": ["description", "([0-9]{6}-[0-9]{3})$"]},
+     "patterns": {"subject": ["characteristics_ch1.0.participant_id", "^(\\d+)$"],
+                  "grp": ["characteristics_ch1.3.sample group", "^(.+)$"],
+                  "time": ["characteristics_ch1.4.time point", "^(.+)$"]},
+     "recode": {"grp": {"control": "ctrl", "diet": "diet", "exercise": "ex", "diet+exercise": "dex"},
+                "time": {"baseline": "pre", "6 month": "post"}},
+     "aliases": {},
+     "exclude_samples": {"GSM1063277": "technical replicate 2 of participant 1 baseline; duplicate of GSM1063183 (kept rep1)",
+                         "GSM1063278": "technical replicate 2 of participant 1 6 month; duplicate of GSM1063184 (kept rep1)"},
+     "reasoning": "Matrix columns are Illumina array/sentrix IDs (e.g. 071116-702), which appear at the end of the metadata description field; exact match on that derived key. Technical replicate rep2 (971xxx IDs) dropped so participant 1 is not double counted."},
+   "matrix": {"matrix_type": "log-scale microarray intensity", "recommended_method": "limma",
+     "reasoning": "GSE43471_non_normalized.txt.gz holds linear AVG_Signal (median 56-96 per array, not quantile-normalized). Paper S2.3.3.p1: background-subtracted, quantile-normalized gene-level data; prep script quantile-normalizes the AVG_Signal columns and log2-transforms (probe level, no gene collapse)."},
+   "design": {"factors": ["grp", "time"], "references": {"grp": "ctrl", "time": "pre"}, "subject": "subject", "organism": "Human",
+     "planned": ["grp_ex_vs_ctrl", "grp_diet_vs_ctrl", "grp_dex_vs_ctrl"],
+     "final": {"analysis_type": "paired_change", "formula": "~ C(grp)",
+      "contrasts": [
+       {"name": "ex_vs_ctrl", "coefficients": {"C(grp)[T.ex]": 1}, "role": "primary"},
+       {"name": "diet_vs_ctrl", "coefficients": {"C(grp)[T.diet]": 1}, "role": "secondary"},
+       {"name": "dex_vs_ctrl", "coefficients": {"C(grp)[T.dex]": 1}, "role": "secondary"}]},
+     "reasoning": "Pre/post in the same women; the arm effect is the difference in within-woman change vs control (S3.2.p1). Rejected: cross-sectional 6-month comparison (ignores baseline and pairing); weight-change-category trend (needs weight data absent from GEO)."},
+   "covariance": {"final": {"status": "required", "blocking_terms": ["subject"], "covariates": []},
+     "confounding_candidates": ["subject"],
+     "reasoning": "Repeated measures per woman handled by within-subject change (paired_change). Paper used GEE/limma for repeated measures."},
+   "method": {"final": {"method": "limma (paired change, moderated t)", "formula": "~ C(grp) on per-subject post-pre differences",
+      "paper_route": {"method": "limma/GEE on change", "status": "reproduced"}},
+     "transform": null,
+     "reasoning": "log-scale array data -> limma on per-woman changes, as in S2.3.6.p1."},
+   "threshold": {"final": {
+      "paper_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null},
+      "threshold_source": "paper",
+      "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null},
+      "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": null, "effect_cutoff": null},
+      "deviation_note": "Paper BH-adjusts over 82 candidate genes; here over all probes (more stringent). Nominal p<0.05 given as audit rule (paper's unadjusted rule)."},
+    "reasoning": "S2.3.6.p1 BH adjusted p; S3.2.p1 also reports unadjusted p<0.05."},
+   "study": {"final": {"route": "declared_deviation",
+      "caveats": ["Paper analyzed 82 candidate genes (BH over 82) and gene sets, not genome-wide, by arm.", "47 GEO participants vs paper's 45 (2 high-estradiol women cannot be identified in GEO); control n=8 vs 7, diet n=9 vs 8.", "Probe-level analysis, no gene collapse."]},
+    "paper_counts": {"ex_vs_ctrl": 0, "diet_vs_ctrl": 0, "dex_vs_ctrl": 0},
+    "paper_genes": {"diet_vs_ctrl": ["HSD17B1", "LEP", "ESR1", "PTGS2", "IL1B"], "dex_vs_ctrl": ["HSD17B1", "LEP", "ESR1", "FABP1"]},
+    "reasoning": "Paper: no gene significant after adjustment in any arm; unadjusted hits in diet (9 genes) and diet+exercise (5), none in exercise."}
+  },
+  "discrepancies": [
+   {"item": "participants", "paper": "45 women (2 removed for high baseline estradiol)", "data": "47 participants in GEO; the removed women are not identified", "disposition": "declared_deviation"},
+   {"item": "multiple-testing universe", "paper": "BH over 82 candidate genes", "data": "BH over all probes", "disposition": "declared_deviation"},
+   {"item": "technical replicates", "paper": "not mentioned", "data": "participant 1 has 2 technical replicate arrays per visit", "disposition": "declared_deviation"}
+  ],
+  "executions": [
+   {"name": "paired", "tool": "tools.multigroup_tools:run_multigroup_analysis",
+    "args": {"plan": {"analysis_type": "paired_change", "subject_column": "subject", "time_column": "time", "baseline_level": "pre", "followup_levels": ["post"], "group_column": "grp", "formula": "~ C(grp)",
+      "contrasts": [{"name": "ex_vs_ctrl", "coefficients": {"C(grp)[T.ex]": 1}},
+                    {"name": "diet_vs_ctrl", "coefficients": {"C(grp)[T.diet]": 1}},
+                    {"name": "dex_vs_ctrl", "coefficients": {"C(grp)[T.dex]": 1}}]}},
+    "role": "primary", "reasoning": "one limma model on per-woman change; exercise vs control is the exercise contrast, other arms secondary."}
+  ],
+  "enrichment": []
+ }]
+}

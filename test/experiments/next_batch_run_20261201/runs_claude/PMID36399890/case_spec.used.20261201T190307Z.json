@@ -1,0 +1,166 @@
+{
+  "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID36399890",
+  "request": "Analyze GSE175390 (ncrna_array, screen route limma_array) for PMID 36399890 (A low-intensity lifelong exercise routine changes miRNA expression in aging and prevents osteosarcopenic obesity by modulating inflammation.): how exercise affects gene expression as the paper intends.",
+  "decision_maker": "Claude Sonnet 5.5 (claude-sonnet-5-5) Claude Code session",
+  "platform": "claude-code",
+  "data_root": "E:/agent/mwangLab_pdf/data",
+  "cases": [
+    {
+      "case_id": "GSE175390",
+      "accession": "GSE175390",
+      "inputs": {
+        "paper": ["test/experiments/next_batch_run_20261201/runs_claude/PMID36399890/abstract_PMID36399890.txt"],
+        "metadata": "GSE175390/GSE175390_metadata.csv",
+        "matrix": "GSE175390/GSE175390_soft_rma_signal.csv",
+        "raw_tar": false,
+        "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID36399890/prep_soft_matrix.py"]
+      },
+      "gates": {
+        "paper_reconstruction": {
+          "final": {
+            "accessions": ["GSE175390"],
+            "assay": "Affymetrix GeneChip miRNA 4.0 (GPL21572), female rat gastrocnemius, total RNA",
+            "sample_inclusion": "24 samples: sedentary vs lifelong low-intensity treadmill exercise (25 cm/s, 30 min, 5 d/wk from 4 months), sampled at 8, 12, 18, 24 months; n=3 per cell; no exclusions stated",
+            "factors": {"exercise": ["sedentary", "exercised"], "age_months": ["8", "12", "18", "24"]},
+            "primary_estimand": "Effect of lifelong low-intensity exercise on gastrocnemius miRNA expression (exercised vs sedentary) across aging; abstract: 'a set of miRNAs that changed their expression with exercise'",
+            "planned_contrasts": [
+              "exercised vs sedentary at 8 months (abstract; per-age comparison inferred from GEO design, not stated in abstract)",
+              "exercised vs sedentary at 12 months",
+              "exercised vs sedentary at 18 months",
+              "exercised vs sedentary at 24 months"
+            ],
+            "repeated_measure_unit": "none: different animals per age (cross-sectional sampling of independent rats)",
+            "normalization": "GEO data_processing: Transcriptome Analysis Console 4.0.2.15; sample VALUE = 'rma-dabg chp Signal' (log2 RMA)",
+            "paper_method": "TAC 4.0 (Affymetrix default: limma eBayes ANOVA on RMA log2 signal) - inferred, not stated in abstract",
+            "paper_threshold": {"metric": "not stated", "cutoff": null, "effect_metric": null, "effect_cutoff": null, "source_locator": "abstract has no threshold; full text unavailable"},
+            "paper_results": "abstract reports no DEG counts and names no miRNAs; enrichment of target pathways points to immune regulation",
+            "evidence_basis": "PubMed abstract + GEO series description only (no full text)"
+          },
+          "reasoning": "Only the PubMed abstract (efetch) and the GEO series record are available. Abstract: rats kept sedentary or under low-intensity exercise, miRNA arrays of gastrocnemius at different ages, 'a set of miRNAs that changed their expression with exercise'. GEO overall design: sedentary vs exercised at 8/12/18/24 months. The exercise estimand is therefore exercised vs sedentary; with age as a crossed factor, the per-age contrasts preserve the paper's 'during the lifespan' framing.",
+          "confidence": "medium",
+          "locator": "PubMed abstract; GEO GSE175390 overall design"
+        },
+        "ownership": {
+          "final": {"owned": true, "checks": ["GEO series contact (Pedraza-Vazquez, UAM Iztapalapa) is the paper's first author and institution", "GEO design (sedentary vs exercised rats, gastrocnemius, miRNA arrays, ages 8-24 months) matches the abstract", "matrix built from the 24 GSM SOFT sample tables of GSE175390 (no supplementary matrix deposited; RAW.tar holds CEL files only)"]},
+          "reasoning": "GSE175390 is the paper's deposit; the matrix is the submitter-processed per-sample signal from the same series.",
+          "confidence": "high"
+        },
+        "alignment": {
+          "key_column": null,
+          "patterns": {
+            "grp": ["source_name_ch1", "(no exercise|exercised)"],
+            "age": ["characteristics_ch1.3.age (months)", "^(\\d+)$"]
+          },
+          "recode": {
+            "grp": {"no exercise": "SED", "exercised": "EX"},
+            "age": {"8": "m8", "12": "m12", "18": "m18", "24": "m24"}
+          },
+          "combine": {"cell": ["grp", "age"]},
+          "aliases": {},
+          "exclude_samples": {},
+          "reasoning": "Matrix columns are GSM ids from the SOFT sample tables; they match the metadata index exactly. grp from source_name_ch1, age from the age characteristic; cell = grp_age for the cell-means model.",
+          "confidence": "high"
+        },
+        "matrix": {
+          "matrix_type": "log2 microarray signal (RMA-DABG, TAC 4.0)",
+          "recommended_method": "limma",
+          "final": {"source": "GEO SOFT sample tables, VALUE = 'rma-dabg chp Signal'", "paper_input": "TAC 4.0 processed RMA signal (same values the authors analysed)"},
+          "reasoning": "Values 0.19-14.62, non-integer, column header states rma-dabg chp Signal: log2 RMA-summarised Affymetrix signal. 1218 rat probe sets (728 mature miRNA, 490 stem-loop) after dropping 22 spike-ins and 10 5.8S rRNA control copies. Log scale -> limma.",
+          "confidence": "high"
+        },
+        "design": {
+          "factors": ["grp", "age"],
+          "references": {"grp": "SED", "age": "m8"},
+          "subject": null,
+          "organism": "Rat",
+          "planned": [],
+          "covariate_candidates": [],
+          "final": {
+            "analysis_type": "multilevel",
+            "formula": "~ 0 + C(cell)",
+            "contrasts": [
+              {"name": "EX_vs_SED_m8", "control": "SED_m8", "treatment": "EX_m8", "role": "primary"},
+              {"name": "EX_vs_SED_m12", "control": "SED_m12", "treatment": "EX_m12", "role": "primary"},
+              {"name": "EX_vs_SED_m18", "control": "SED_m18", "treatment": "EX_m18", "role": "primary"},
+              {"name": "EX_vs_SED_m24", "control": "SED_m24", "treatment": "EX_m24", "role": "primary"},
+              {"name": "EX_vs_SED_avg", "control": "SED (mean of ages)", "treatment": "EX (mean of ages)", "role": "secondary"}
+            ]
+          },
+          "reasoning": "2 x 4 factorial with independent animals (n=3 per cell). Exercise effect is estimated within each age from one cell-means limma model on all 24 arrays (shared variance), plus the age-averaged exercise main effect as a secondary summary. Ages are never pooled across exercise arms; the age (aging) contrasts are not the exercise estimand and are not run.",
+          "confidence": "medium",
+          "candidates": [
+            {"value": "pool all ages, EX vs SED two-group", "reason_rejected": "ignores the age factor that dominates miRNA change over the lifespan; the averaged main effect is computed instead within the cell-means model"},
+            {"value": "separate fits per age", "reason_rejected": "n=3 vs 3 per age; one model on all arrays gives more stable variance estimates"}
+          ]
+        },
+        "covariance": {
+          "final": {"status": "not_required", "blocking_terms": [], "covariates": []},
+          "confounding_candidates": null,
+          "reasoning": "Each array is a different rat; no subject repeats, no batch or scan date recorded. Age is a design factor inside the cell-means model, not a nuisance covariate. All rats female.",
+          "confidence": "medium"
+        },
+        "method": {
+          "final": {
+            "method": "limma (moderated t, eBayes; cell-means model)",
+            "formula": "~ 0 + C(cell)",
+            "paper_route": {"method": "TAC 4.0 limma/ANOVA on RMA signal (inferred)", "status": "approximated", "reason": "abstract does not state the test; TAC uses limma eBayes on the same RMA signal, reproduced here with one cell-means model"},
+            "deviations": ["one cell-means model over all 8 groups instead of TAC's pairwise group comparisons (variance pooled across all arrays)", "spike-in and rRNA control probe sets removed before fitting"]
+          },
+          "transform": null,
+          "reasoning": "Log2 RMA microarray signal -> limma, matching the TAC software route as closely as the runner allows.",
+          "confidence": "medium"
+        },
+        "threshold": {
+          "final": {
+            "paper_threshold": {"metric": "not stated", "cutoff": null, "effect_metric": null, "effect_cutoff": null},
+            "threshold_source": "workflow_default",
+            "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null, "inclusive": false},
+            "audit_threshold": {"metric": "pvalue", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": 1.0, "inclusive": false},
+            "deviation_note": "Abstract states no threshold; full text unavailable. Workflow default BH padj < 0.05 applied. Audit rule raw p < 0.05 and |log2FC| > 1 (FC 2) is TAC's common default, labelled audit only."
+          },
+          "reasoning": "No paper threshold available from the abstract.",
+          "confidence": "medium"
+        },
+        "study": {
+          "final": {
+            "route": "declared_deviation",
+            "caveats": [
+              "comparison with the paper rests on the PubMed abstract only; no paper DEG counts or named miRNAs are available",
+              "n=3 per cell; per-age contrasts are low-powered"
+            ]
+          },
+          "paper_counts": {},
+          "paper_genes": {},
+          "reasoning": "Paper method/threshold unknown (abstract only), so the run is a declared deviation using the workflow default threshold.",
+          "confidence": "medium"
+        }
+      },
+      "discrepancies": [
+        {"item": "threshold and DEG counts", "paper": "not given in the abstract", "data": "workflow default BH padj < 0.05 applied", "disposition": "executable_without_change"},
+        {"item": "matrix", "paper": "TAC 4.0 analysis of CEL files", "data": "no matrix deposited; TAC rma-dabg signal taken from GSM SOFT tables", "disposition": "executable_without_change"}
+      ],
+      "executions": [
+        {
+          "name": "exercise_by_age",
+          "tool": "tools.multigroup_tools:run_multigroup_analysis",
+          "args": {
+            "plan": {
+              "analysis_type": "multilevel",
+              "formula": "~ 0 + C(cell)",
+              "contrasts": [
+                {"name": "EX_vs_SED_m8", "coefficients": {"C(cell)[EX_m8]": 1, "C(cell)[SED_m8]": -1}},
+                {"name": "EX_vs_SED_m12", "coefficients": {"C(cell)[EX_m12]": 1, "C(cell)[SED_m12]": -1}},
+                {"name": "EX_vs_SED_m18", "coefficients": {"C(cell)[EX_m18]": 1, "C(cell)[SED_m18]": -1}},
+                {"name": "EX_vs_SED_m24", "coefficients": {"C(cell)[EX_m24]": 1, "C(cell)[SED_m24]": -1}},
+                {"name": "EX_vs_SED_avg", "coefficients": {"C(cell)[EX_m8]": 0.25, "C(cell)[EX_m12]": 0.25, "C(cell)[EX_m18]": 0.25, "C(cell)[EX_m24]": 0.25, "C(cell)[SED_m8]": -0.25, "C(cell)[SED_m12]": -0.25, "C(cell)[SED_m18]": -0.25, "C(cell)[SED_m24]": -0.25}}
+              ]
+            }
+          },
+          "role": "primary",
+          "reasoning": "Exercise vs sedentary within each age, plus the age-averaged exercise effect, from one limma cell-means model."
+        }
+      ],
+      "enrichment": []
+    }
+  ]
+}

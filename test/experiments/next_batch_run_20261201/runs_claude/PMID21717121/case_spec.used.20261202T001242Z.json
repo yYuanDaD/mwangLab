@@ -1,0 +1,70 @@
+{
+ "run_dir": "test/experiments/next_batch_run_20261201/runs_claude/PMID21717121",
+ "request": "Analyze GSE28498 for PMID 21717121 (Passing the anaerobic threshold is associated with substantial changes in the gene expression profile in white blood cells.): how exercise affects gene expression as the paper intends.",
+ "decision_maker": "claude-sonnet-5-5 session (claude-code)",
+ "platform": "claude-code",
+ "data_root": "data",
+ "cases": [{
+  "case_id": "GSE28498", "accession": "GSE28498",
+  "inputs": {"paper": [], "metadata": "GSE28498/GSE28498_metadata.csv",
+             "matrix": "E:/agent/mwangLab_pdf/test/experiments/next_batch_run_20261201/runs_claude/PMID21717121/GSE28498_gene_level_linear.csv",
+             "raw_tar": false,
+             "prep_scripts": ["test/experiments/next_batch_run_20261201/runs_claude/PMID21717121/prep_gse28498.py","test/experiments/next_batch_run_20261201/runs_claude/PMID21717121/prep_gene_level.py"]},
+  "gates": {
+   "paper_reconstruction": {"final": {
+     "accessions": ["GSE28498"],
+     "primary_estimand": "Within-athlete change in white-blood-cell gene expression immediately after exercise vs before: ramp test to exhaustion (RTE, above anaerobic threshold, n=19) and moderate test (MT, 80% VO2peak 30 min, below AnT, n=7).",
+     "planned_contrasts": ["RTE after vs before (abstract: 310 upregulated genes)", "MT after vs before (abstract: 69 upregulated genes; 64 shared with RTE)"],
+     "paper_threshold": {"stated": false, "note": "abstract gives no p/FDR/fold-change rule"},
+     "paper_method": "Affymetrix Gene 1.0 ST, RMA (xps), separately for RTE and MT; test not stated in abstract",
+     "paper_results": "310 up after RTE; 69 up after MT (64 identical)"},
+    "reasoning": "Only the PubMed abstract (PMID 21717121) and the GEO series description were available; no full text. Design, sample numbers and counts come from the abstract; threshold and statistical test are unknown.",
+    "confidence": "medium"},
+   "ownership": {"final": {"owned": true},
+    "reasoning": "GSE28498 samples are Athlete{n}_wbc_t0..t3, WBC, 19 RTE + 7 MT athletes, matching the abstract. The series has only CEL files in RAW.tar and per-sample VALUE tables in the family SOFT; no matrix file, so the matrix is assembled from the deposited VALUE tables (prep scripts), probes collapsed to gene symbol by highest mean.",
+    "confidence": "high"},
+   "alignment": {"key_column": "geo_accession",
+    "patterns": {"subject": ["title", "^(Athlete\\d+)_"], "tcode": ["title", "_wbc_(t\\d)$"]},
+    "recode": {"tcode": {"t0": "RTE_pre", "t1": "RTE_post", "t2": "MT_pre", "t3": "MT_post"}},
+    "aliases": {}, "exclude_samples": {},
+    "reasoning": "Matrix columns are GSM ids = metadata geo_accession. t0/t1 = before/after RTE, t2/t3 = before/after MT (treatment time field, description). subject from title = athlete identifier column.",
+    "confidence": "high"},
+   "matrix": {"matrix_type": "linear normalized expression (RMA-processed array intensities on linear scale, not log)", "recommended_method": "limma",
+    "reasoning": "data_processing says RMA via xps, but values range 3.3-20628 with median ~76 (a log2 RMA would be about 2-15), so the deposited VALUEs are linear. Log2 transform needed before limma; the limma guard rejects max>50.",
+    "confidence": "high"},
+   "design": {"factors": ["tcode"], "references": {"tcode": "RTE_pre"}, "subject": "subject", "organism": "Human",
+    "planned": ["tcode_RTE_post_vs_RTE_pre", "tcode_MT_post_vs_MT_pre"],
+    "final": {"analysis_type": "paired pre/post, two separate tests", "design_column": "tcode", "contrasts": [
+       {"name": "tcode_RTE_post_vs_RTE_pre", "control": "RTE_pre", "treatment": "RTE_post", "role": "primary"},
+       {"name": "tcode_MT_post_vs_MT_pre", "control": "MT_pre", "treatment": "MT_post", "role": "primary"}]},
+    "reasoning": "Within-subject before/after contrast for each test, subject as blocking factor. RTE and MT were normalized separately in the original deposit, so each is fitted separately on its own samples. Not pooled across tests.",
+    "confidence": "high"},
+   "covariance": {"final": {"status": "required", "blocking_terms": ["subject"], "covariates": []},
+    "reasoning": "Same athletes before and after: athlete as fixed block (paired design). No other covariates; all male, WBC, no batch recorded.", "confidence": "high"},
+   "method": {"transform": "log2(x+1)",
+    "final": {"method": "limma", "matrix_type": "linear normalized expression (RMA-processed array intensities on linear scale, not log)", "transform": "log2(x+1)", "formula": "~ tcode + subject",
+      "paper_route": {"method": "unstated in abstract (array differential expression)", "status": "blocked", "reason": "test and cutoff not in the abstract; full text unavailable"},
+      "deviations": ["log2(x+1) transform of linear values", "paired model with athlete block (paper pairing handling unknown)"]},
+    "reasoning": "limma with athlete block on log2 intensities is the validated array route.", "confidence": "medium"},
+   "threshold": {"final": {"paper_threshold": null, "threshold_source": "workflow_default",
+      "applied_threshold": {"metric": "padj", "cutoff": 0.05, "effect_metric": "log2FoldChange", "effect_cutoff": null},
+      "deviation_note": "Abstract states no threshold; BH padj<0.05, no fold-change cutoff, both directions counted."},
+    "reasoning": "No threshold available without full text."},
+   "study": {"final": {"route": "declared_deviation", "caveats": ["Comparison with the paper rests on the abstract only.", "Paper counts are upregulated genes only; ours are up+down, up reported separately.", "Threshold unknown; counts not comparable in exact terms."]},
+    "paper_counts": {"RTE_post_vs_pre": 310, "MT_post_vs_pre": 69},
+    "reasoning": "Declared deviation: unknown paper test/threshold, linear-to-log transform."}
+  },
+  "discrepancies": [
+   {"item": "paper threshold and test", "paper": "not in abstract", "data": "n/a", "disposition": "executable_without_change"}
+  ],
+  "executions": [
+   {"name": "RTE_post_vs_pre", "tool": "tools.limma_tools:run_limma_analysis",
+    "args": {"design_column": "tcode", "control_group": "RTE_pre", "treatment_group": "RTE_post", "covariate_columns": ["subject"], "subset": {"tcode": ["RTE_pre", "RTE_post"]}},
+    "role": "primary", "reasoning": "paired RTE"},
+   {"name": "MT_post_vs_pre", "tool": "tools.limma_tools:run_limma_analysis",
+    "args": {"design_column": "tcode", "control_group": "MT_pre", "treatment_group": "MT_post", "covariate_columns": ["subject"], "subset": {"tcode": ["MT_pre", "MT_post"]}},
+    "role": "primary", "reasoning": "paired MT"}
+  ],
+  "enrichment": []
+ }]
+}

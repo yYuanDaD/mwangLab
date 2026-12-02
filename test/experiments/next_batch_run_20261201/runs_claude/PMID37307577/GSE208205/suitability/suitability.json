@@ -1,0 +1,185 @@
+{
+  "case_id": "GSE208205",
+  "verdict": "analyzable",
+  "failed": [],
+  "warnings": [],
+  "factors": [
+    "grp"
+  ],
+  "checks": {
+    "data_type": {
+      "status": "pass",
+      "matrix_type": "raw counts",
+      "route": "DESeq2 / edgeR / limma-voom",
+      "required": {
+        "data_type": "raw counts",
+        "key": "bulk_rnaseq_counts",
+        "files": [
+          "gene x sample raw (or estimated) count matrix",
+          "sample metadata table"
+        ],
+        "fields": [
+          "sample ID matching the matrix columns",
+          "group / condition per sample",
+          "subject or animal ID when samples are repeated",
+          "sex (for the sex check)",
+          "batch, lane or sequencing run when the paper used it"
+        ],
+        "route": "DESeq2 / edgeR / limma-voom"
+      },
+      "count_evidence": {
+        "verdict": "raw_counts_likely",
+        "reasons": [
+          "integers, unequal library sizes, Poisson-or-wider dispersion",
+          "estimated counts (RSEM, salmon) saved as integers look the same: confirm provenance"
+        ]
+      }
+    },
+    "grouping": {
+      "status": "pass",
+      "factors": [
+        "grp"
+      ],
+      "levels": {
+        "grp": {
+          "SED": 9,
+          "EX": 9
+        }
+      },
+      "problems": []
+    },
+    "covariance": {
+      "status": "pass",
+      "covariance_status": "not_required",
+      "blocking_terms": [],
+      "covariates": [],
+      "stopping_columns": [],
+      "check_columns": [],
+      "between_subject_factors": [],
+      "decisions": [],
+      "design": {
+        "formula_equivalent": "~ C(grp)",
+        "rank": 2,
+        "full_rank": true,
+        "residual_df": 16,
+        "min_cell_size": 9
+      }
+    },
+    "sample_size": {
+      "status": "pass",
+      "n_comparisons": 3,
+      "n_analyzable": 3,
+      "too_small": [],
+      "planned_analyzable": [
+        "grp_EX_vs_SED_ct-all",
+        "grp_EX_vs_SED_ct-tumor",
+        "grp_EX_vs_SED_ct-immune"
+      ],
+      "unknown_planned": []
+    },
+    "sex": {
+      "status": "pass",
+      "summary": "Sex inference completed on 18 samples.",
+      "metadata_sex_column": "",
+      "predicted": {
+        "male": 18
+      },
+      "mismatched": [],
+      "uncertain": [],
+      "table": "test\\experiments\\next_batch_run_20261201\\runs_claude\\PMID37307577\\GSE208205\\suitability\\aligned_matrix_sex_check.tsv",
+      "sexes": [
+        "male"
+      ],
+      "split_plan": {
+        "split": false,
+        "sexes": [
+          "male"
+        ],
+        "reason": "one sex only"
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "name": "grp_EX_vs_SED_ct-all",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "EX",
+      "reference": "SED",
+      "within": {
+        "ct": "all"
+      },
+      "cells": [
+        {
+          "cell": {
+            "ct": "all",
+            "grp": "EX"
+          },
+          "n": 3
+        },
+        {
+          "cell": {
+            "ct": "all",
+            "grp": "SED"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_EX_vs_SED_ct-immune",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "EX",
+      "reference": "SED",
+      "within": {
+        "ct": "immune"
+      },
+      "cells": [
+        {
+          "cell": {
+            "ct": "immune",
+            "grp": "EX"
+          },
+          "n": 3
+        },
+        {
+          "cell": {
+            "ct": "immune",
+            "grp": "SED"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": true
+    },
+    {
+      "name": "grp_EX_vs_SED_ct-tumor",
+      "kind": "simple",
+      "factor": "grp",
+      "test": "EX",
+      "reference": "SED",
+      "within": {
+        "ct": "tumor"
+      },
+      "cells": [
+        {
+          "cell": {
+            "ct": "tumor",
+            "grp": "EX"
+          },
+          "n": 3
+        },
+        {
+          "cell": {
+            "ct": "tumor",
+            "grp": "SED"
+          },
+          "n": 3
+        }
+      ],
+      "analyzable": true
+    }
+  ]
+}
